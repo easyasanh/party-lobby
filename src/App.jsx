@@ -1,0 +1,106 @@
+import React, { useState } from 'react';
+import { Tv, Smartphone, Sparkles, ExternalLink } from 'lucide-react';
+import { getInitialLang, saveLang, t } from './i18n';
+import LangToggle from './components/LangToggle';
+import HostLobby from './components/HostLobby';
+import PlayerLobby from './components/PlayerLobby';
+
+function getUrlParams() {
+  if (typeof window === 'undefined') return {};
+  const p = new URLSearchParams(window.location.search);
+  return {
+    host: p.get('host') === '1',
+    room: (p.get('room') || '').toUpperCase().trim(),
+    pid: p.get('pid') || '',
+    name: p.get('name') || '',
+    color: p.get('color') || '',
+  };
+}
+
+export default function App() {
+  const initial = getUrlParams();
+  const [lang, setLang] = useState(getInitialLang);
+  const [role, setRole] = useState(() => {
+    if (initial.host) return 'host';
+    if (initial.room) return 'player';
+    return 'landing';
+  });
+
+  const handleLangChange = (next) => {
+    setLang(next);
+    saveLang(next);
+  };
+
+  if (role === 'host') {
+    return (
+      <HostLobby
+        initialRoomCode={initial.room}
+        lang={lang}
+        onLangChange={handleLangChange}
+        onBack={() => {
+          if (window.location.search) {
+            window.history.replaceState({}, '', window.location.pathname);
+          }
+          setRole('landing');
+        }}
+      />
+    );
+  }
+
+  if (role === 'player') {
+    return (
+      <PlayerLobby
+        initialRoomCode={initial.room}
+        initialPid={initial.pid}
+        initialName={initial.name}
+        initialColor={initial.color}
+        lang={lang}
+        onLangChange={handleLangChange}
+        onBack={() => {
+          if (window.location.search) {
+            window.history.replaceState({}, '', window.location.pathname);
+          }
+          setRole('landing');
+        }}
+      />
+    );
+  }
+
+  return (
+    <div className="landing">
+      <div className="landing-lang">
+        <LangToggle lang={lang} onChange={handleLangChange} />
+      </div>
+
+      <div className="brand-badge">
+        <Sparkles size={15} /> {t(lang, 'badge')}
+      </div>
+      <h1 className="landing-title">{t(lang, 'title')}</h1>
+      <p className="landing-sub">{t(lang, 'subtitle')}</p>
+
+      <div className="landing-cards">
+        <button className="mode-card" onClick={() => setRole('host')}>
+          <div className="mode-icon">
+            <Tv size={28} />
+          </div>
+          <h2>{t(lang, 'hostTitle')}</h2>
+          <p>{t(lang, 'hostDesc')}</p>
+        </button>
+
+        <button className="mode-card secondary" onClick={() => setRole('player')}>
+          <div className="mode-icon">
+            <Smartphone size={28} />
+          </div>
+          <h2>{t(lang, 'joinTitle')}</h2>
+          <p>{t(lang, 'joinDesc')}</p>
+        </button>
+      </div>
+
+      <footer className="landing-footer">
+        <a href="https://oliveyou.hariz.co.uk" className="subtle-link">
+          {t(lang, 'oliveYouLink')} <span>oliveyou.hariz.co.uk</span> <ExternalLink size={12} />
+        </a>
+      </footer>
+    </div>
+  );
+}

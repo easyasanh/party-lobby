@@ -1,0 +1,298 @@
+import {
+  ref,
+  get,
+  set,
+  update,
+  remove,
+  onValue,
+  onDisconnect,
+} from 'firebase/database';
+import { db, sanitizeForRtdb } from './firebaseConfig';
+
+const SESSION_KEY = 'hariz_party_lobby_session_v1';
+
+export function generateRoomCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 4; i++) {
+    code += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return code;
+}
+
+export function generatePlayerId() {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+  return `p-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+export function saveSession(session) {
+  try {
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function loadSession() {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearSession() {
+  try {
+    localStorage.removeItem(SESSION_KEY);
+  } catch {
+    // Ignore
+  }
+}
+
+export class LobbyHostNet {
+  constructor({ roomCode, selectedGameId, onPlayersChange, onError }) {
+    this.roomCode = roomCode.toUpperCase();
+    this.selectedGameId = selectedGameId;
+    this.onPlayersChange = onPlayersChange;
+    this.onError = onError;
+    this.destroyed = false;
+    this.unsubs = [];
+    this._init();
+  }
+
+  async _init() {
+    try {
+      const lobbyRef = ref(db, `lobbies/${this.roomCode}`);
+      const metaRef = ref(db, `lobbies/${this.roomCode}/meta`);
+      const playersRef = ref(db, `lobbies/${this.roomCode}/players`);
+
+      // Preserve existing players if host is returning from a game!
+      const snap = await get(lobbyRef);
+      if (this.destroyed) return;
+
+      if (snap.exists()) {
+        await update(lobbyRef, {
+          meta: {
+            roomCode: this.roomCode,
+            hostOnline: true,
+            selectedGameId: this.selectedGameId,
+            updatedAt: Date.now(),
+          },
+          launch: null,
+        });
+      } else {
+        await set(lobbyRef, {
+          meta: {
+            roomCode: this.roomCode,
+            hostOnline: true,
+            selectedGameId: this.selectedGameId,
+            createdAt: Date.now(),
+          },
+          launch: null,
+        });
+      }
+
+      onDisconnect(metaRef).update({ hostOnline: false }).catch(() => {});
+
+      const unsubPlayers = onValue(
+        playersRef,
+        (pSnap) => {
+          if (this.destroyed) return;
+          const val = pSnap.val() || {};
+          const list = Object.values(val)
+            .filter((p) => p && p.id)
+            .sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+          this.onPlayersChange?.(list);
+        },
+        (err) => {
+          if (!this.destroyed) this.onError?.(err);
+        }
+      );
+      this.unsubs.push(unsubPlayers);
+    } catch (err) {
+      if (!this.destroyed) this.onError?.(err);
+    }
+  }
+
+  setSelectedGame(gameId) {
+    if (this.destroyed) return;
+    this.selectedGameId = gameId;
+    const metaRef = ref(db, `lobbies/${this.roomCode}/meta`);
+    update(metaRef, { selectedGameId: gameId, updatedAt: Date.now() }).catch(() => {});
+  }
+
+  kickPlayer(playerId) {
+    if (this.destroyed || !playerId) return;
+    const pRef = ref(db, `lobbies/${this.roomCode}/players/${playerId}`);
+    remove(pRef).catch(() => {});
+  }
+
+  async launchGame({ gameId, gameUrl, settings }) {
+    if (this.destroyed) return;
+    const launchRef = ref(db, `lobbies/${this.roomCode}/launch`);
+    const payload = sanitizeForRtdb({
+      gameId,
+      gameUrl,
+      settings,
+      launchedAt: Date.now(),
+      nonce: Math.random().toString(36).slice(2, 10),
+    });
+    await set(launchRef, payload);
+  }
+
+  destroy() {
+    this.destroyed = true;
+    for (const unsub of this.unsubs) {
+      try {
+        unsub();
+      } catch {
+        // Ignore
+      }
+    }
+    this.unsubs = [];
+  }
+}
+
+export class LobbyClientNet {
+  constructor({
+    roomCode,
+    playerId,
+    name,
+    color,
+    lang,
+    onStatusChange,
+    onLobbyMeta,
+    onPlayersChange,
+    onLaunch,
+    onKicked,
+  }) {
+    this.roomCode = roomCode.toUpperCase().trim();
+    this.playerId = playerId;
+    this.name = name;
+    this.color = color;
+    this.lang = lang;
+    this.onStatusChange = onStatusChange;
+    this.onLobbyMeta = onLobbyMeta;
+    this.onPlayersChange = onPlayersChange;
+    this.onLaunch = onLaunch;
+    this.onKicked = onKicked;
+
+    this.destroyed = false;
+    this.unsubs = [];
+    this.joinedOnce = false;
+    this.connectedAt = Date.now();
+    this.launchedNonce = null;
+
+    this._connect();
+  }
+
+  async _connect() {
+    if (this.destroyed) return;
+    this.onStatusChange?.('connecting');
+
+    try {
+      const metaRef = ref(db, `lobbies/${this.roomCode}/meta`);
+      const snap = await get(metaRef);
+      if (this.destroyed) return;
+
+      if (!snap.exists()) {
+        this.onStatusChange?.('not_found');
+        return;
+      }
+
+      const playerRef = ref(db, `lobbies/${this.roomCode}/players/${this.playerId}`);
+      await set(
+        playerRef,
+        sanitizeForRtdb({
+          id: this.playerId,
+          name: this.name,
+          color: this.color,
+          lang: this.lang,
+          connected: true,
+          joinedAt: Date.now(),
+        })
+      );
+      this.joinedOnce = true;
+
+      onDisconnect(playerRef).update({ connected: false }).catch(() => {});
+
+      const connRef = ref(db, '.info/connected');
+      const unsubConn = onValue(connRef, (cSnap) => {
+        if (this.destroyed) return;
+        if (cSnap.val()) {
+          this.onStatusChange?.('connected');
+          update(playerRef, { connected: true }).catch(() => {});
+        } else {
+          this.onStatusChange?.('reconnecting');
+        }
+      });
+      this.unsubs.push(unsubConn);
+
+      const unsubMeta = onValue(metaRef, (mSnap) => {
+        if (this.destroyed) return;
+        this.onLobbyMeta?.(mSnap.val() || null);
+      });
+      this.unsubs.push(unsubMeta);
+
+      const playersRef = ref(db, `lobbies/${this.roomCode}/players`);
+      const unsubPlayers = onValue(playersRef, (pSnap) => {
+        if (this.destroyed) return;
+        const val = pSnap.val() || {};
+        if (this.joinedOnce && !val[this.playerId]) {
+          this.destroy();
+          this.onKicked?.();
+          return;
+        }
+        const list = Object.values(val)
+          .filter((p) => p && p.id)
+          .sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+        this.onPlayersChange?.(list);
+      });
+      this.unsubs.push(unsubPlayers);
+
+      const launchRef = ref(db, `lobbies/${this.roomCode}/launch`);
+      const unsubLaunch = onValue(launchRef, (lSnap) => {
+        if (this.destroyed) return;
+        const launch = lSnap.val();
+        if (!launch || !launch.gameUrl || !launch.nonce) return;
+        // Ignore stale launches older than 30 seconds before joining
+        if (launch.launchedAt && launch.launchedAt < this.connectedAt - 30000) return;
+        if (this.launchedNonce === launch.nonce) return;
+        this.launchedNonce = launch.nonce;
+        this.onLaunch?.(launch);
+      });
+      this.unsubs.push(unsubLaunch);
+    } catch {
+      if (!this.destroyed) this.onStatusChange?.('reconnecting');
+    }
+  }
+
+  updateLang(newLang) {
+    this.lang = newLang;
+    if (this.destroyed) return;
+    const playerRef = ref(db, `lobbies/${this.roomCode}/players/${this.playerId}`);
+    update(playerRef, { lang: newLang }).catch(() => {});
+  }
+
+  leave() {
+    if (this.destroyed) return;
+    const playerRef = ref(db, `lobbies/${this.roomCode}/players/${this.playerId}`);
+    remove(playerRef).catch(() => {});
+    this.destroy();
+  }
+
+  destroy() {
+    this.destroyed = true;
+    for (const unsub of this.unsubs) {
+      try {
+        unsub();
+      } catch {
+        // Ignore
+      }
+    }
+    this.unsubs = [];
+  }
+}

@@ -1,0 +1,269 @@
+import React, { useEffect, useRef, useState } from 'react';
+import QRCode from 'qrcode';
+import {
+  ArrowLeft,
+  Disc3,
+  Gauge,
+  Brush,
+  Sparkles,
+  Play,
+  Users,
+  X,
+  RefreshCw,
+} from 'lucide-react';
+import { GAMES } from '../gamesCatalog';
+import { LobbyHostNet, generateRoomCode } from '../net/lobbyNet';
+import { t } from '../i18n';
+import LangToggle from './LangToggle';
+
+const GAME_ICONS = {
+  wavelength: Gauge,
+  fakeartist: Brush,
+  justone: Sparkles,
+  hitster: Disc3,
+};
+
+export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack }) {
+  const [roomCode, setRoomCode] = useState(
+    () => (initialRoomCode || generateRoomCode()).toUpperCase()
+  );
+  const [players, setPlayers] = useState([]);
+  const [selectedGameId, setSelectedGameId] = useState(GAMES[0].id);
+  const [settingsByGame, setSettingsByGame] = useState(() => {
+    const map = {};
+    for (const g of GAMES) {
+      map[g.id] = { ...g.defaultSettings };
+    }
+    return map;
+  });
+  const [qrDataUrl, setQrDataUrl] = useState('');
+  const [launching, setLaunching] = useState(false);
+  const [error, setError] = useState(null);
+
+  const netRef = useRef(null);
+
+  const selectedGame = GAMES.find((g) => g.id === selectedGameId) || GAMES[0];
+  const currentSettings = settingsByGame[selectedGame.id] || selectedGame.defaultSettings;
+
+  // Generate QR code for current roomCode
+  useEffect(() => {
+    const joinUrl = `${window.location.origin}/?room=${roomCode}`;
+    QRCode.toDataURL(joinUrl, {
+      width: 260,
+      margin: 1,
+      color: { dark: '#0b0e1a', light: '#ffffff' },
+    })
+      .then(setQrDataUrl)
+      .catch(() => {});
+  }, [roomCode]);
+
+  // Connect LobbyHostNet
+  useEffect(() => {
+    const net = new LobbyHostNet({
+      roomCode,
+      selectedGameId,
+      onPlayersChange: (list) => setPlayers(list),
+      onError: (err) => setError(err?.message || 'Connection error'),
+    });
+    netRef.current = net;
+    return () => {
+      net.destroy();
+      netRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roomCode]);
+
+  const handleSelectGame = (gameId) => {
+    setSelectedGameId(gameId);
+    netRef.current?.setSelectedGame(gameId);
+  };
+
+  const handleSettingChange = (key, value) => {
+    setSettingsByGame((prev) => ({
+      ...prev,
+      [selectedGame.id]: {
+        ...(prev[selectedGame.id] || selectedGame.defaultSettings),
+        [key]: value,
+      },
+    }));
+  };
+
+  const handleNewRoom = () => {
+    const nextCode = generateRoomCode();
+    setPlayers([]);
+    setRoomCode(nextCode);
+    window.history.replaceState({}, '', `/?host=1&room=${nextCode}`);
+  };
+
+  const handleLaunch = async () => {
+    if (launching) return;
+    setLaunching(true);
+    try {
+      await netRef.current?.launchGame({
+        gameId: selectedGame.id,
+        gameUrl: selectedGame.url,
+        settings: currentSettings,
+      });
+      // Give phones a brief moment to receive the launch event before host redirects
+      setTimeout(() => {
+        const target = `${selectedGame.url}/?host=1&room=${encodeURIComponent(
+          roomCode
+        )}&from=lobby&lang=${encodeURIComponent(lang)}`;
+        window.location.href = target;
+      }, 450);
+    } catch (err) {
+      setError(err?.message || 'Failed to launch');
+      setLaunching(false);
+    }
+  };
+
+  return (
+    <div className="host-shell">
+      <header className="topbar">
+        <div className="topbar-left">
+          <button className="ghost-btn" onClick={onBack}>
+            <ArrowLeft size={16} /> {t(lang, 'backHome')}
+          </button>
+          <span className="brand-inline">HARIZ PARTY</span>
+        </div>
+        <div className="topbar-right">
+          <button className="ghost-btn" onClick={handleNewRoom}>
+            <RefreshCw size={15} /> {t(lang, 'newRoom')}
+          </button>
+          <LangToggle lang={lang} onChange={onLangChange} />
+        </div>
+      </header>
+
+      {error && <div className="error-banner">{error}</div>}
+
+      <main className="host-grid">
+        {/* Left Column: Room QR + Players */}
+        <section className="panel room-panel">
+          <div className="room-code-box">
+            <span className="eyebrow">{t(lang, 'roomCode')}</span>
+            <div className="room-code-big">{roomCode}</div>
+            <p className="muted-sm">{t(lang, 'scanToJoin')}</p>
+            {qrDataUrl && (
+              <div className="qr-frame">
+                <img src={qrDataUrl} alt={`QR for room ${roomCode}`} />
+              </div>
+            )}
+          </div>
+
+          <div className="players-section">
+            <div className="section-head">
+              <Users size={17} />
+              <h3>
+                {t(lang, 'playersInLobby')} ({players.length})
+              </h3>
+            </div>
+
+            {players.length === 0 ? (
+              <div className="empty-players">{t(lang, 'noPlayersYet')}</div>
+            ) : (
+              <ul className="player-list">
+                {players.map((p) => (
+                  <li key={p.id} className={`player-chip ${p.connected === false ? 'offline' : ''}`}>
+                    <span className="player-dot" style={{ background: p.color || '#3A86FF' }} />
+                    <span className="player-name">{p.name}</span>
+                    <span className="player-lang-pill">{(p.lang || 'en').toUpperCase()}</span>
+                    <button
+                      className="kick-btn"
+                      onClick={() => netRef.current?.kickPlayer(p.id)}
+                      title="Remove"
+                    >
+                      <X size={14} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+
+        {/* Right Column: Game Picker + Settings + Launch */}
+        <section className="panel games-panel">
+          <div className="section-head">
+            <h2>{t(lang, 'chooseGame')}</h2>
+          </div>
+
+          <div className="games-grid">
+            {GAMES.map((g) => {
+              const Icon = GAME_ICONS[g.id] || Sparkles;
+              const isSelected = g.id === selectedGame.id;
+              return (
+                <button
+                  key={g.id}
+                  type="button"
+                  className={`game-card ${isSelected ? 'selected' : ''}`}
+                  style={{ '--accent': g.accent }}
+                  onClick={() => handleSelectGame(g.id)}
+                >
+                  <div className="game-card-top">
+                    <div className="game-icon" style={{ background: `${g.accent}22`, color: g.accent }}>
+                      <Icon size={24} />
+                    </div>
+                    <span className="players-pill">
+                      {g.players} {t(lang, 'playersCount')}
+                    </span>
+                  </div>
+                  <h3>{g.name[lang] || g.name.en}</h3>
+                  <p>{g.tagline[lang] || g.tagline.en}</p>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="settings-box" style={{ '--accent': selectedGame.accent }}>
+            <div className="settings-header">
+              <h3>
+                {t(lang, 'gameSettings')} — <span>{selectedGame.name[lang]}</span>
+              </h3>
+            </div>
+
+            <div className="settings-rows">
+              {selectedGame.settingsSchema.map((field) => (
+                <div key={field.key} className="setting-row">
+                  <label className="setting-label">{field.label[lang] || field.label.en}</label>
+                  <div className="seg-group">
+                    {field.options.map((opt) => {
+                      const active = currentSettings[field.key] === opt.value;
+                      return (
+                        <button
+                          key={String(opt.value)}
+                          type="button"
+                          className={`seg-btn ${active ? 'active' : ''}`}
+                          onClick={() => handleSettingChange(field.key, opt.value)}
+                        >
+                          {opt.label[lang] || opt.label.en}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="launch-bar">
+              {players.length === 0 && (
+                <span className="muted-sm">{t(lang, 'needPlayers')}</span>
+              )}
+              <button
+                type="button"
+                className="launch-btn"
+                style={{ background: selectedGame.accent }}
+                disabled={launching}
+                onClick={handleLaunch}
+              >
+                <Play size={20} fill="currentColor" />
+                {launching
+                  ? t(lang, 'launching')
+                  : `${t(lang, 'launchGame')}: ${selectedGame.name[lang]}`}
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}
