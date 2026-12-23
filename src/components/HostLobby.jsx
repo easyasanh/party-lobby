@@ -200,7 +200,7 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack 
           <button className="ghost-btn" onClick={onBack}>
             <ArrowLeft size={16} /> {t(lang, 'backHome')}
           </button>
-          <span className="brand-inline">HARIZ PARTY</span>
+          <span className="brand-inline">BOARDROOM GAMES</span>
         </div>
         <div className="topbar-right">
           {highlights.length > 0 && (
