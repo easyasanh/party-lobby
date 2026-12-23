@@ -404,36 +404,7 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack 
           </div>
 
           <div className="settings-box" style={{ '--accent': selectedGame.accent }}>
-            <div className="settings-header">
-              <h3>
-                {t(lang, 'gameSettings')} — <span>{selectedGame.name[lang]}</span>
-              </h3>
-            </div>
-
-            <div className="settings-rows">
-              {selectedGame.settingsSchema.map((field) => (
-                <div key={field.key} className="setting-row">
-                  <label className="setting-label">{field.label[lang] || field.label.en}</label>
-                  <div className="seg-group">
-                    {field.options.map((opt) => {
-                      const active = currentSettings[field.key] === opt.value;
-                      return (
-                        <button
-                          key={String(opt.value)}
-                          type="button"
-                          className={`seg-btn ${active ? 'active' : ''}`}
-                          onClick={() => handleSettingChange(field.key, opt.value)}
-                        >
-                          {opt.label[lang] || opt.label.en}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="launch-bar">
+            <div className="launch-bar" style={{ marginTop: 0 }}>
               {players.length === 0 && (
                 <span className="muted-sm">{t(lang, 'needPlayers')}</span>
               )}
