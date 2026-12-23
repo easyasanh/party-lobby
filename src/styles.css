@@ -892,3 +892,317 @@ button {
   align-items: center;
   gap: 0.4rem;
 }
+
+/* ==========================================================================
+   PINE & OCHRE — SAUL BASS CUT-PAPER THEME (STAGE 1: WHISPER ACCENT)
+   All structural UI is 100% straight; only variable in-game cards tilt ±0.7°.
+   ========================================================================== */
+:root {
+  --bg: #14453a;
+  --pine: #14453a;
+  --pine-deep: #0e332b;
+  --ink: #111312;
+  --paper: #f4ebd9;
+  --ochre: #e59f3c;
+  --crimson: #d64545;
+  --sage: #2c6e5d;
+  --surface: #111312;
+  --surface-strong: #111312;
+  --border: rgba(244, 235, 217, 0.22);
+  --text: #f4ebd9;
+  --muted: #b8c7be;
+  --accent: #e59f3c;
+  --radius: 6px;
+}
+
+html,
+body {
+  background-color: #14453a !important;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.085) 1px, transparent 0) !important;
+  background-size: 7px 7px !important;
+  color: #f4ebd9 !important;
+}
+
+.lang-quiet-btn {
+  opacity: 0.72;
+  font-size: 0.75rem !important;
+  letter-spacing: 0.08em;
+  padding: 6px 10px !important;
+}
+
+.lang-quiet-btn:hover {
+  opacity: 1;
+}
+
+/* Landing */
+.brand-badge {
+  background: #111312 !important;
+  border: none !important;
+  border-radius: 3px !important;
+  color: #e59f3c !important;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.28);
+}
+
+.landing-title {
+  background: none !important;
+  -webkit-text-fill-color: #f4ebd9 !important;
+  color: #f4ebd9 !important;
+  text-shadow: 4px 4px 0 #111312;
+  letter-spacing: 0.01em !important;
+}
+
+.landing-sub {
+  color: #d6e2db !important;
+}
+
+.mode-card {
+  background: #f4ebd9 !important;
+  color: #111312 !important;
+  border: 3px solid #111312 !important;
+  border-radius: 4px !important;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.32) !important;
+}
+
+.mode-card p {
+  color: #4a524d !important;
+}
+
+.mode-card:hover {
+  transform: translateY(-3px) !important;
+  border-color: #e59f3c !important;
+}
+
+.mode-icon {
+  background: #111312 !important;
+  color: #e59f3c !important;
+  border-radius: 4px !important;
+}
+
+/* Topbar & Buttons (Strictly Straight) */
+.brand-inline {
+  background: #111312;
+  color: #f4ebd9;
+  padding: 6px 14px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.28);
+}
+
+.ghost-btn {
+  background: #111312 !important;
+  color: #f4ebd9 !important;
+  border: 1px solid rgba(244, 235, 217, 0.22) !important;
+  border-radius: 4px !important;
+  font-weight: 800 !important;
+}
+
+.ghost-btn:hover {
+  border-color: #e59f3c !important;
+  color: #e59f3c !important;
+}
+
+/* Panels (Strictly Straight Cut-Paper Blocks) */
+.panel {
+  background: #111312 !important;
+  border: 2px solid #0b0d0c !important;
+  border-radius: 4px !important;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.3) !important;
+}
+
+.room-code-box {
+  background: #f4ebd9 !important;
+  color: #111312 !important;
+  border-radius: 4px !important;
+  border: none !important;
+  padding: 16px !important;
+}
+
+.room-code-box .eyebrow,
+.room-code-box .muted-sm {
+  color: #4f5752 !important;
+}
+
+.room-code-big {
+  color: #111312 !important;
+  letter-spacing: 0.14em !important;
+}
+
+.player-chip {
+  background: #f4ebd9 !important;
+  color: #111312 !important;
+  border: none !important;
+  border-radius: 4px !important;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
+}
+
+.player-chip .kick-btn {
+  color: #575e59 !important;
+}
+
+/* Game Menu Cards (Strictly Straight — Stage 1 Whisper Accent) */
+.game-card {
+  background: #f4ebd9 !important;
+  color: #111312 !important;
+  border: 2px solid #111312 !important;
+  border-radius: 4px !important;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.28) !important;
+}
+
+.game-card p {
+  color: #4d544f !important;
+}
+
+.game-card .players-pill {
+  background: rgba(17, 19, 18, 0.1) !important;
+  color: #111312 !important;
+  border-radius: 3px !important;
+}
+
+.game-card.selected {
+  background: #e59f3c !important;
+  color: #111312 !important;
+  border-color: #f4ebd9 !important;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.4) !important;
+}
+
+.game-card.selected p {
+  color: #241b0c !important;
+}
+
+.game-card.selected .game-icon {
+  background: #111312 !important;
+  color: #e59f3c !important;
+}
+
+.settings-box {
+  background: #17231f !important;
+  border: 2px solid rgba(244, 235, 217, 0.18) !important;
+  border-radius: 4px !important;
+}
+
+.seg-btn {
+  border-radius: 4px !important;
+  background: #111312 !important;
+  color: #d6e2db !important;
+  border: 1px solid rgba(244, 235, 217, 0.2) !important;
+}
+
+.seg-btn.active {
+  background: #e59f3c !important;
+  color: #111312 !important;
+  border-color: #e59f3c !important;
+  font-weight: 900 !important;
+}
+
+.launch-btn {
+  background: #e59f3c !important;
+  color: #111312 !important;
+  border-radius: 4px !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.04em;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35) !important;
+}
+
+.launch-btn:hover:not(:disabled) {
+  background: #f0b152 !important;
+}
+
+/* Phone Lobby & Waiting Card */
+.join-card,
+.waiting-card {
+  background: #f4ebd9 !important;
+  color: #111312 !important;
+  border: 3px solid #111312 !important;
+  border-radius: 4px !important;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.32) !important;
+}
+
+.join-card .field-label,
+.waiting-card .waiting-text,
+.waiting-card .muted-xs {
+  color: #4d544f !important;
+}
+
+.join-card input {
+  background: #ffffff !important;
+  color: #111312 !important;
+  border: 2px solid #111312 !important;
+  border-radius: 4px !important;
+}
+
+.primary-btn {
+  background: #111312 !important;
+  color: #f4ebd9 !important;
+  border-radius: 4px !important;
+  font-weight: 900 !important;
+}
+
+.preview-game-pill {
+  background: #e59f3c !important;
+  color: #111312 !important;
+  border: 2px solid #111312 !important;
+  border-radius: 4px !important;
+}
+
+.trophy-row {
+  background: rgba(244, 235, 217, 0.08) !important;
+  border-radius: 4px !important;
+}
+
+.trophy-pts {
+  color: #e59f3c !important;
+}
+
+.reaction-bar {
+  background: #111312 !important;
+  border: 2px solid rgba(244, 235, 217, 0.25) !important;
+  border-radius: 4px !important;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35) !important;
+}
+
+.reaction-btn {
+  border-radius: 4px !important;
+}
+
+/* ================= NATIVE GAMES: PINE & OCHRE + WHISPER ACCENT (±0.7°) ================= */
+/* VibeCheck: generous 16px spacing between ranking cards so tilted ends never feel thin! */
+.vc-shell,
+.bsq-shell,
+.er-shell,
+.rn-shell,
+.wr-shell {
+  background-color: #14453a !important;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.085) 1px, transparent 0) !important;
+  background-size: 7px 7px !important;
+  color: #f4ebd9 !important;
+}
+
+.vc-true-list,
+.vc-rank-list,
+.vc-slots-list,
+.vc-items-grid {
+  gap: 16px !important;
+}
+
+.vc-true-item,
+.vc-rank-item,
+.vc-slot-row,
+.vc-item-card {
+  background: #f4ebd9 !important;
+  color: #111312 !important;
+  border: 2px solid #111312 !important;
+  border-radius: 4px !important;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.28) !important;
+}
+
+.vc-true-item:nth-child(odd),
+.vc-rank-item:nth-child(odd),
+.vc-item-card:nth-child(odd) {
+  transform: rotate(-0.7deg);
+}
+
+.vc-true-item:nth-child(even),
+.vc-rank-item:nth-child(even),
+.vc-item-card:nth-child(even) {
+  transform: rotate(0.7deg);
+}

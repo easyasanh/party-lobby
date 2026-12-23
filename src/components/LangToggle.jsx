@@ -1,24 +1,16 @@
 import React from 'react';
-import { Globe } from 'lucide-react';
 
+// Quiet single-button language toggle: only shows the target language to switch to (never both).
 export default function LangToggle({ lang, onChange }) {
+  const next = lang === 'fr' ? 'en' : 'fr';
   return (
-    <div className="lang-toggle" role="group" aria-label="Language">
-      <Globe size={14} className="lang-globe" />
-      <button
-        type="button"
-        className={`lang-btn ${lang === 'en' ? 'active' : ''}`}
-        onClick={() => onChange('en')}
-      >
-        EN
-      </button>
-      <button
-        type="button"
-        className={`lang-btn ${lang === 'fr' ? 'active' : ''}`}
-        onClick={() => onChange('fr')}
-      >
-        FR
-      </button>
-    </div>
+    <button
+      type="button"
+      className="ghost-btn lang-quiet-btn"
+      onClick={() => onChange(next)}
+      title={next === 'fr' ? 'Passer en français' : 'Switch to English'}
+    >
+      {next.toUpperCase()}
+    </button>
   );
 }

@@ -292,14 +292,13 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack 
                         {isChamp && (
                           <Crown
                             size={14}
-                            color="#FFD166"
-                            style={{ marginRight: 4, verticalAlign: '-2px' }}
+                            color="#e59f3c"
+                            style={{ marginRight: 5, verticalAlign: '-2px' }}
                             title="Defending Champ"
                           />
                         )}
                         {p.name}
                       </span>
-                      <span className="player-lang-pill">{(p.lang || 'en').toUpperCase()}</span>
                       <button
                         className="kick-btn"
                         onClick={() => netRef.current?.kickPlayer(p.id)}
