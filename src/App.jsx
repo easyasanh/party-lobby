@@ -99,8 +99,8 @@ export default function App() {
       </div>
 
       <footer className="landing-footer">
-        <a href="https://oliveyou.hariz.co.uk" className="subtle-link">
-          {t(lang, 'oliveYouLink')} <span>oliveyou.hariz.co.uk</span> <ExternalLink size={12} />
+        <a href="https://hariz.co.uk" className="subtle-link">
+          <span>hariz.co.uk</span> <ExternalLink size={12} />
         </a>
       </footer>
     </div>
