@@ -35,7 +35,7 @@ export const STRINGS = {
     badge: 'Family Game Night Hub',
     title: 'BOARDROOM ARCADE',
     subtitle:
-      'Put this on the TV, scan in on your phones, pick a game, and play together — in English or Français.',
+      'Open this on the main screen, scan in on your phones, pick a game, and play together.',
     hostTitle: 'Host on TV / Laptop',
     hostDesc:
       'Open on the big screen to display the QR code, choose a game, configure settings, and run the show.',
@@ -75,7 +75,7 @@ export const STRINGS = {
     badge: 'Salon de Jeux en Famille',
     title: 'BOARDROOM ARCADE',
     subtitle:
-      'Affichez sur la télé, scannez avec vos téléphones, choisissez un jeu et jouez ensemble — en français ou en anglais.',
+      'Affichez sur l’écran principal, scannez avec vos téléphones, choisissez un jeu et jouez ensemble.',
     hostTitle: 'Animer sur la Télé',
     hostDesc:
       'Ouvrez sur l’écran principal pour afficher le code QR, choisir le jeu, régler les options et lancer la partie.',
