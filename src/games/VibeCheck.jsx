@@ -66,7 +66,7 @@ const UI = {
     perfectBadge: 'PERFECT MIND-READ! +150',
     masterBonusLabel: 'Vibe Master Readability Bonus',
     masterBonusDetail: '{count} player(s) got 3+/5 → +{pts} pts',
-    masterBonusZero: 'Nobody got 3+/5 — mysterious taste! +0 pts',
+    masterBonusZero: 'Nobody got 3+/5. +0 pts',
     nextVibeMaster: 'Next Vibe Master →',
     finalPodium: 'Final Podium 🏆',
     youScored: 'You earned',
@@ -125,7 +125,7 @@ const UI = {
     perfectBadge: 'TÉLÉPATHIE PARFAITE ! +150',
     masterBonusLabel: 'Bonus Maître du Vibe',
     masterBonusDetail: '{count} joueur(s) à 3+/5 → +{pts} pts',
-    masterBonusZero: 'Personne à 3+/5 — goûts mystérieux ! +0 pts',
+    masterBonusZero: 'Personne à 3+/5. +0 pts',
     nextVibeMaster: 'Prochain Maître du Vibe →',
     finalPodium: 'Podium final 🏆',
     youScored: 'Tu as gagné',
@@ -1740,7 +1740,7 @@ export default function VibeCheck({
                 <Crown size={18} style={{ color: '#fbbf24' }} />
                 <div>
                   <div className="vc-mb-title">
-                    {masterPlayer.name} — {L.masterBonusLabel}
+                    {masterPlayer.name}: {L.masterBonusLabel}
                   </div>
                   <div className="vc-mb-sub">
                     {gameState.roundResults?.readableCount > 0
@@ -1931,7 +1931,7 @@ export default function VibeCheck({
                     <strong style={{ color: bestMindReader.color || '#fff' }}>
                       {bestMindReader.name}
                     </strong>{' '}
-                    — {bestMindReader.exactMatches} {L.exactTotal}
+                    ({bestMindReader.exactMatches} {L.exactTotal})
                     {bestMindReader.perfects > 0
                       ? ` • ${bestMindReader.perfects}× ${L.perfectCount}`
                       : ''}

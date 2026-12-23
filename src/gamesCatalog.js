@@ -64,8 +64,8 @@ export const GAMES = [
     players: '3–10',
     name: { en: 'Fake Artist', fr: 'Faux Artiste' },
     tagline: {
-      en: 'Draw one stroke each — spot who doesn’t know the word!',
-      fr: 'Un trait chacun — démasquez celui qui ne connaît pas le mot !',
+      en: 'Draw one stroke each and spot who does not know the word',
+      fr: 'Un trait chacun pour démasquer celui qui ne connaît pas le mot',
     },
     defaultSettings: {
       strokesPerPlayer: 2,
@@ -112,8 +112,8 @@ export const GAMES = [
     players: '3–10',
     name: { en: 'Just One', fr: 'Just One' },
     tagline: {
-      en: 'Co-op word guessing — duplicate clues cancel out!',
-      fr: 'Jeu coopératif — les indices identiques s’annulent !',
+      en: 'Co-op word guessing where duplicate clues cancel out',
+      fr: 'Jeu coopératif où les indices identiques s’annulent',
     },
     defaultSettings: {
       totalCards: 13,
@@ -193,8 +193,8 @@ export const GAMES = [
     players: '2–10',
     name: { en: 'SketchChain', fr: 'SketchChain' },
     tagline: {
-      en: 'Drawing telephone — sketch, guess & laugh at the wild reveal!',
-      fr: 'Téléphone dessiné — dessinez, devinez et riez au dévoilement !',
+      en: 'Drawing telephone. Sketch, guess, and see how the chain changed.',
+      fr: 'Téléphone dessiné. Dessinez, devinez et découvrez le résultat.',
     },
     defaultSettings: {
       mode: 'classic',
@@ -228,8 +228,8 @@ export const GAMES = [
     players: '3–12',
     name: { en: 'HotSeat', fr: 'HotSeat' },
     tagline: {
-      en: 'Most Likely To — secretly vote & watch the live bar chart!',
-      fr: 'Qui est le plus susceptible — votez en secret et découvrez le verdict !',
+      en: 'Most Likely To. Vote secretly on your phone and see the results live.',
+      fr: 'Qui est le plus susceptible. Votez en secret et voyez les résultats en direct.',
     },
     defaultSettings: {
       rounds: 10,
@@ -266,8 +266,8 @@ export const GAMES = [
     players: '2–12',
     name: { en: 'HighLow', fr: 'HighLow' },
     tagline: {
-      en: 'Higher or Lower — bet your chips live on wild real-world stats!',
-      fr: 'Plus ou Moins — pariez vos jetons en direct sur des stats folles !',
+      en: 'Higher or Lower. Bet your chips on real-world numbers and stats.',
+      fr: 'Plus ou Moins. Pariez vos jetons sur des chiffres et stats réels.',
     },
     defaultSettings: {
       rounds: 10,
@@ -304,8 +304,8 @@ export const GAMES = [
     players: '2–8',
     name: { en: 'BombSquad', fr: 'BombSquad' },
     tagline: {
-      en: 'Asymmetric co-op defusal — bomb on TV, split manual pages on phones!',
-      fr: 'Désamorçage coopératif — bombe à l’écran, manuel réparti sur les téléphones !',
+      en: 'Co-op bomb defusal. Bomb on the main screen, manual split across phones.',
+      fr: 'Désamorçage en équipe. La bombe sur l’écran principal, le manuel sur vos téléphones.',
     },
     defaultSettings: {
       difficulty: 'normal',
@@ -337,8 +337,8 @@ export const GAMES = [
     players: '3–10',
     name: { en: 'EmojiRush', fr: 'EmojiRush' },
     tagline: {
-      en: 'Build a movie or song live in emojis — race to buzz in & guess!',
-      fr: 'Faites deviner un film ou une chanson en emojis — buzzez le plus vite !',
+      en: 'Describe a movie or song using only emojis while everyone races to buzz in',
+      fr: 'Faites deviner un film ou une chanson en emojis pendant que les autres buzzent',
     },
     defaultSettings: {
       rounds: 8,
@@ -370,8 +370,8 @@ export const GAMES = [
     players: '3–10',
     name: { en: 'RansomNote', fr: 'RansomNote' },
     tagline: {
-      en: 'Craft chaotic funny answers using random fridge-magnet word tiles!',
-      fr: 'Créez des réponses hilarantes avec des mots magnétiques aléatoires !',
+      en: 'Build funny answers using random fridge-magnet word tiles',
+      fr: 'Composez des réponses avec des mots magnétiques tirés au hasard',
     },
     defaultSettings: {
       rounds: 5,
@@ -403,8 +403,8 @@ export const GAMES = [
     players: '2–10',
     name: { en: 'WikiRedact', fr: 'WikiRedact' },
     tagline: {
-      en: 'Uncover a redacted Wikipedia article word by word & race to solve it!',
-      fr: 'Dévoilez un article Wikipédia censuré mot par mot et trouvez le titre !',
+      en: 'Reveal a redacted Wikipedia article word by word and race to guess the title',
+      fr: 'Dévoilez un article Wikipédia censuré mot par mot et trouvez le titre',
     },
     defaultSettings: {
       rounds: 5,
@@ -427,8 +427,8 @@ export const GAMES = [
     players: '3–10',
     name: { en: 'VibeCheck', fr: 'VibeCheck' },
     tagline: {
-      en: 'Secretly rank 5 items #1–#5 — see who reads the Vibe Master’s mind!',
-      fr: 'Classez secrètement 5 choix de #1 à #5 — devinez l’ordre du Vibe Master !',
+      en: 'Secretly rank 5 items from 1 to 5 and see who matches the Vibe Master',
+      fr: 'Classez 5 choix de 1 à 5 et devinez l’ordre du Vibe Master',
     },
     defaultSettings: {
       rounds: 5,

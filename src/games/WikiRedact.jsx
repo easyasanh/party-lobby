@@ -485,7 +485,7 @@ const ARTICLES = [
     title: 'Japan',
     aliases: ['japon'],
     category: 'Country',
-    text: 'Japan is an island country in East Asia situated in the northwest Pacific Ocean, comprising four main islands—Honshu, Hokkaido, Kyushu, and Shikoku—and thousands of smaller islets. Known as the Land of the Rising Sun, it blends centuries-old traditions like samurai heritage, Zen temples, and spring cherry blossoms with bullet trains, robotics, and neon-lit skyscrapers. Its capital, Tokyo, is the most populous metropolitan area in the world, while snow-capped Mount Fuji stands as its sacred national symbol. Globally celebrated for anime, cuisine, and precision craftsmanship, it is one of the world largest economies.',
+    text: 'Japan is an island country in East Asia situated in the northwest Pacific Ocean, comprising four main islands (Honshu, Hokkaido, Kyushu, and Shikoku) and thousands of smaller islets. Known as the Land of the Rising Sun, it blends centuries-old traditions like samurai heritage, Zen temples, and spring cherry blossoms with bullet trains, robotics, and neon-lit skyscrapers. Its capital, Tokyo, is the most populous metropolitan area in the world, while snow-capped Mount Fuji stands as its sacred national symbol. Globally celebrated for anime, cuisine, and precision craftsmanship, it is one of the world largest economies.',
   },
   {
     id: 'antarctica',
@@ -499,7 +499,7 @@ const ARTICLES = [
     title: 'Venice',
     aliases: ['venise', 'venezia'],
     category: 'Place',
-    text: 'Venice is a historic city in northeastern Italy built across more than 100 small islands inside a shallow lagoon of the Adriatic Sea. Instead of paved roads and cars, the city relies on winding canals—including the famous Grand Canal—navigated by sleek black gondolas, water buses, and over 400 pedestrian bridges. Once a wealthy maritime republic connecting Europe with Asian spice trade, it dazzles visitors with St. Mark Basilica, Renaissance palaces, and ornate Carnival masks. Rising sea levels and seasonal high tides called acqua alta have prompted massive flood barriers to protect its fragile foundations.',
+    text: 'Venice is a historic city in northeastern Italy built across more than 100 small islands inside a shallow lagoon of the Adriatic Sea. Instead of paved roads and cars, the city relies on winding canals, including the famous Grand Canal, navigated by sleek black gondolas, water buses, and over 400 pedestrian bridges. Once a wealthy maritime republic connecting Europe with Asian spice trade, it dazzles visitors with St. Mark Basilica, Renaissance palaces, and ornate Carnival masks. Rising sea levels and seasonal high tides called acqua alta have prompted massive flood barriers to protect its fragile foundations.',
   },
 ];
 
@@ -1547,7 +1547,7 @@ export default function WikiRedact({
         <style>{STYLES}</style>
         <div className="wr-gameover">
           <div className="wr-gameover-badge">
-            <Trophy size={18} /> {t.title} — {t.gameOver}
+            <Trophy size={18} /> {t.title} · {t.gameOver}
           </div>
           <h1 className="wr-gameover-title">
             {podium[0] ? `${podium[0].name} ${t.wins}` : t.gameOver}
@@ -1964,7 +1964,7 @@ export default function WikiRedact({
                   <>
                     <CheckCircle2 size={18} />
                     <span>
-                      <strong>“{myFeedback.word}”</strong> — {myFeedback.count}{' '}
+                      <strong>“{myFeedback.word}”</strong>: {myFeedback.count}{' '}
                       {myFeedback.count === 1 ? t.hitSingular : t.hits}!{' '}
                       <strong>+{myFeedback.pts} {t.pts}</strong>
                     </span>
@@ -1974,18 +1974,18 @@ export default function WikiRedact({
                   <>
                     <XCircle size={18} />
                     <span>
-                      <strong>“{myFeedback.word}”</strong> — {t.noMatches}
+                      <strong>“{myFeedback.word}”</strong>: {t.noMatches}
                     </span>
                   </>
                 )}
                 {myFeedback.status === 'already' && (
                   <span>
-                    <strong>“{myFeedback.word}”</strong> — {t.alreadyGuessed}
+                    <strong>“{myFeedback.word}”</strong>: {t.alreadyGuessed}
                   </span>
                 )}
                 {myFeedback.status === 'stop' && (
                   <span>
-                    <strong>“{myFeedback.word}”</strong> — {t.stopWordMsg}
+                    <strong>“{myFeedback.word}”</strong>: {t.stopWordMsg}
                   </span>
                 )}
                 {myFeedback.status === 'wrong_title' && (
