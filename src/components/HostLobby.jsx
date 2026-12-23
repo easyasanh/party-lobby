@@ -67,6 +67,7 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack 
   const [activeNativeGame, setActiveNativeGame] = useState(null);
   const [scoreScope, setScoreScope] = useState('tonight'); // 'tonight' | 'alltime'
   const [scores, setScores] = useState([]);
+  const [tonightScores, setTonightScores] = useState([]);
   const [highlights, setHighlights] = useState([]);
   const [showHighlights, setShowHighlights] = useState(false);
   const [error, setError] = useState(null);
@@ -90,11 +91,16 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack 
       .catch(() => {});
   }, [roomCode]);
 
-  // Subscribe to Persistent Trophy Leaderboard & Night Highlights
+  // Subscribe to Persistent Trophy Leaderboard & Per-Lobby Defending Champ
   useEffect(() => {
     const unsub = subscribeScoreboard(roomCode, scoreScope, setScores);
     return () => unsub();
   }, [roomCode, scoreScope]);
+
+  useEffect(() => {
+    const unsub = subscribeScoreboard(roomCode, 'tonight', setTonightScores);
+    return () => unsub();
+  }, [roomCode]);
 
   useEffect(() => {
     const unsub = subscribeHighlights(roomCode, setHighlights);
@@ -277,8 +283,8 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack 
               <ul className="player-list">
                 {players.map((p) => {
                   const isChamp =
-                    scores.length > 0 &&
-                    scores[0].name.toLowerCase().trim() === (p.name || '').toLowerCase().trim();
+                    tonightScores.length > 0 &&
+                    tonightScores[0].name.toLowerCase().trim() === (p.name || '').toLowerCase().trim();
                   return (
                     <li key={p.id} className={`player-chip ${p.connected === false ? 'offline' : ''}`}>
                       <span className="player-dot" style={{ background: p.color || '#3A86FF' }} />
