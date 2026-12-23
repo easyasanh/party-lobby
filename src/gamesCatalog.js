@@ -172,4 +172,113 @@ export const GAMES = [
       },
     ],
   },
+  {
+    id: 'sketchchain',
+    url: 'https://sketchchain.hariz.co.uk',
+    accent: '#06D6A0',
+    players: '2–10',
+    name: { en: 'SketchChain', fr: 'SketchChain' },
+    tagline: {
+      en: 'Drawing telephone — sketch, guess & laugh at the wild reveal!',
+      fr: 'Téléphone dessiné — dessinez, devinez et riez au dévoilement !',
+    },
+    defaultSettings: {
+      mode: 'classic',
+      drawSeconds: 60,
+    },
+    settingsSchema: [
+      {
+        key: 'mode',
+        label: { en: 'Start Mode', fr: 'Mode de départ' },
+        options: [
+          { value: 'classic', label: { en: 'Write Prompts', fr: 'Écrire les thèmes' } },
+          { value: 'random', label: { en: 'Random Prompts', fr: 'Thèmes aléatoires' } },
+        ],
+      },
+      {
+        key: 'drawSeconds',
+        label: { en: 'Draw Timer', fr: 'Temps de dessin' },
+        options: [
+          { value: 45, label: { en: '45s (Fast)', fr: '45s (Rapide)' } },
+          { value: 60, label: { en: '60s (Classic)', fr: '60s (Classique)' } },
+          { value: 90, label: { en: '90s (Chill)', fr: '90s (Détente)' } },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'hotseat',
+    url: 'https://hotseat.hariz.co.uk',
+    accent: '#F15BB5',
+    players: '3–12',
+    name: { en: 'HotSeat', fr: 'HotSeat' },
+    tagline: {
+      en: 'Most Likely To — secretly vote & watch the live bar chart!',
+      fr: 'Qui est le plus susceptible — votez en secret et découvrez le verdict !',
+    },
+    defaultSettings: {
+      rounds: 10,
+      pack: 'all',
+      voteSeconds: 25,
+    },
+    settingsSchema: [
+      {
+        key: 'rounds',
+        label: { en: 'Rounds', fr: 'Manches' },
+        options: [
+          { value: 8, label: { en: '8', fr: '8' } },
+          { value: 10, label: { en: '10', fr: '10' } },
+          { value: 15, label: { en: '15', fr: '15' } },
+        ],
+      },
+      {
+        key: 'pack',
+        label: { en: 'Prompt Pack', fr: 'Pack de questions' },
+        options: [
+          { value: 'all', label: { en: 'All Packs', fr: 'Tous' } },
+          { value: 'family', label: { en: 'Family', fr: 'Famille' } },
+          { value: 'chaos', label: { en: 'Party Chaos', fr: 'Chaos' } },
+          { value: 'deep', label: { en: 'Spicy / Deep', fr: 'Pimenté' } },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'highlow',
+    url: 'https://highlow.hariz.co.uk',
+    accent: '#FFD166',
+    players: '2–12',
+    name: { en: 'HighLow', fr: 'HighLow' },
+    tagline: {
+      en: 'Higher or Lower — bet your chips live on wild real-world stats!',
+      fr: 'Plus ou Moins — pariez vos jetons en direct sur des stats folles !',
+    },
+    defaultSettings: {
+      rounds: 10,
+      category: 'all',
+      betSeconds: 20,
+    },
+    settingsSchema: [
+      {
+        key: 'rounds',
+        label: { en: 'Rounds', fr: 'Manches' },
+        options: [
+          { value: 8, label: { en: '8', fr: '8' } },
+          { value: 10, label: { en: '10', fr: '10' } },
+          { value: 15, label: { en: '15', fr: '15' } },
+        ],
+      },
+      {
+        key: 'category',
+        label: { en: 'Category', fr: 'Catégorie' },
+        options: [
+          { value: 'all', label: { en: 'All Mixed', fr: 'Tout mélangé' } },
+          { value: 'geography', label: { en: 'Populations', fr: 'Populations' } },
+          { value: 'movies', label: { en: 'Box Office', fr: 'Box-Office' } },
+          { value: 'music', label: { en: 'Spotify Streams', fr: 'Streams Spotify' } },
+          { value: 'world', label: { en: 'World Records', fr: 'Records du monde' } },
+        ],
+      },
+    ],
+  },
 ];
