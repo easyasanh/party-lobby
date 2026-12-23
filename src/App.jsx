@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Tv, Smartphone, Sparkles, ExternalLink } from 'lucide-react';
+import { Tv, Smartphone, Sparkles } from 'lucide-react';
 import { getInitialLang, saveLang, t } from './i18n';
 import { useAutoUpdate } from './hooks/useAutoUpdate';
 import LangToggle from './components/LangToggle';
@@ -99,12 +99,6 @@ export default function App() {
           <p>{t(lang, 'joinDesc')}</p>
         </button>
       </div>
-
-      <footer className="landing-footer">
-        <a href="https://hariz.co.uk" className="subtle-link">
-          <span>hariz.co.uk</span> <ExternalLink size={12} />
-        </a>
-      </footer>
     </div>
   );
 }

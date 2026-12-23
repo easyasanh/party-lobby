@@ -12,7 +12,7 @@ export const PLAYER_COLORS = [
 export const GAMES = [
   {
     id: 'wavelength',
-    url: 'https://wavelength.hariz.co.uk',
+    url: 'https://boardroomarcade.com/games/wavelength/',
     embeddedPath: './games/wavelength/',
     accent: '#FF4D6D',
     players: '2–12',
@@ -58,7 +58,7 @@ export const GAMES = [
   },
   {
     id: 'fakeartist',
-    url: 'https://fakeartist.hariz.co.uk',
+    url: 'https://boardroomarcade.com/games/fakeartist/',
     embeddedPath: './games/fakeartist/',
     accent: '#FF9F1C',
     players: '3–10',
@@ -106,7 +106,7 @@ export const GAMES = [
   },
   {
     id: 'justone',
-    url: 'https://justone.hariz.co.uk',
+    url: 'https://boardroomarcade.com/games/justone/',
     embeddedPath: './games/justone/',
     accent: '#3A86FF',
     players: '3–10',
@@ -143,7 +143,7 @@ export const GAMES = [
   },
   {
     id: 'hitster',
-    url: 'https://hitster.hariz.co.uk',
+    url: 'https://boardroomarcade.com/games/hitster/',
     embeddedPath: './games/hitster/',
     accent: '#9B5DE5',
     players: '2–10',
@@ -187,7 +187,7 @@ export const GAMES = [
   },
   {
     id: 'sketchchain',
-    url: 'https://sketchchain.hariz.co.uk',
+    url: 'https://boardroomarcade.com/games/sketchchain/',
     embeddedPath: './games/sketchchain/',
     accent: '#06D6A0',
     players: '2–10',
@@ -222,7 +222,7 @@ export const GAMES = [
   },
   {
     id: 'hotseat',
-    url: 'https://hotseat.hariz.co.uk',
+    url: 'https://boardroomarcade.com/games/hotseat/',
     embeddedPath: './games/hotseat/',
     accent: '#F15BB5',
     players: '3–12',
@@ -260,7 +260,7 @@ export const GAMES = [
   },
   {
     id: 'highlow',
-    url: 'https://highlow.hariz.co.uk',
+    url: 'https://boardroomarcade.com/games/highlow/',
     embeddedPath: './games/highlow/',
     accent: '#FFD166',
     players: '2–12',

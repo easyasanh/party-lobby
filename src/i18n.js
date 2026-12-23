@@ -42,9 +42,8 @@ export const STRINGS = {
     joinTitle: 'Join on Phone',
     joinDesc:
       'Scan the QR code or enter the 4-letter room code to join the lobby and play from your phone.',
-    oliveYouLink: 'Looking for Olive You?',
     roomCode: 'Room Code',
-    scanToJoin: 'Scan with your phone or go to hariz.co.uk',
+    scanToJoin: 'Scan with your phone or go to boardroomarcade.com',
     playersInLobby: 'Players in Lobby',
     noPlayersYet: 'Waiting for players to scan in...',
     chooseGame: 'Choose a Game',
@@ -82,9 +81,8 @@ export const STRINGS = {
     joinTitle: 'Rejoindre sur Téléphone',
     joinDesc:
       'Scannez le code QR ou entrez le code à 4 lettres pour rejoindre le salon et jouer depuis votre téléphone.',
-    oliveYouLink: 'Vous cherchez Olive You ?',
     roomCode: 'Code du Salon',
-    scanToJoin: 'Scannez avec votre téléphone ou allez sur hariz.co.uk',
+    scanToJoin: 'Scannez avec votre téléphone ou allez sur boardroomarcade.com',
     playersInLobby: 'Joueurs dans le salon',
     noPlayersYet: 'En attente des joueurs...',
     chooseGame: 'Choisir un jeu',
