@@ -5,6 +5,7 @@ import { awardTrophyPoints } from '../net/scoreboard';
 import { recordHighlight } from '../net/highlights';
 import { useWakeLock } from '../hooks/useWakeLock';
 import FullscreenBtn from '../components/FullscreenBtn';
+import LangToggle from '../components/LangToggle';
 import { HostReactionOverlay, PlayerReactionBar } from '../components/ReactionOverlay';
 
 const BombSquad = lazy(() => import('./BombSquad'));
@@ -29,85 +30,14 @@ export default function NativeGameShell({
   me,
   settings,
   lang,
+  onLangChange,
   onReturnToLobby,
 }) {
   useWakeLock(true);
 
   const gameMeta = GAMES.find((g) => g.id === gameId);
+  const gameTitle = gameMeta ? gameMeta.name[lang] || gameMeta.name.en : gameId;
   const Component = GAME_COMPONENTS[gameId];
-
-  // Same-origin zero-reload embedded game (all 7 classic Hariz Party games!)
-  if (!Component && gameMeta?.embeddedPath) {
-    const query =
-      role === 'host'
-        ? `?host=1&room=${encodeURIComponent(roomCode)}&from=lobby&lang=${encodeURIComponent(lang)}`
-        : `?room=${encodeURIComponent(roomCode)}&pid=${encodeURIComponent(
-            me?.id || ''
-          )}&name=${encodeURIComponent(me?.name || '')}&color=${encodeURIComponent(
-            me?.color || '#3A86FF'
-          )}&lang=${encodeURIComponent(lang)}&from=lobby`;
-
-    const iframeSrc = `${gameMeta.embeddedPath}${query}`;
-
-    return (
-      <div style={{ position: 'fixed', inset: 0, background: '#0b0e1a', zIndex: 50 }}>
-        {role === 'host' && <HostReactionOverlay roomCode={roomCode} soundEnabled />}
-
-        {/* Top-right icon-only Fullscreen toggle */}
-        <div className="shell-fs-corner">
-          <FullscreenBtn />
-        </div>
-
-        {/* Bottom-left subtle Back to Lobby button (never covers top game logos/headers) */}
-        {role === 'host' && (
-          <div className="shell-lobby-corner">
-            <button
-              type="button"
-              className="ghost-btn"
-              onClick={onReturnToLobby}
-              style={{
-                background: 'rgba(17, 19, 18, 0.9)',
-                borderColor: 'rgba(244,235,217,0.25)',
-                backdropFilter: 'blur(8px)',
-              }}
-            >
-              <ArrowLeft size={14} /> Lobby
-            </button>
-          </div>
-        )}
-
-        <iframe
-          key={`${gameId}-${roomCode}-${role}`}
-          src={iframeSrc}
-          title={gameMeta.name.en}
-          allow="autoplay; encrypted-media; fullscreen"
-          style={{
-            width: '100%',
-            height: '100%',
-            border: 'none',
-            display: 'block',
-          }}
-        />
-
-        {role === 'player' && me?.name && (
-          <PlayerReactionBar roomCode={roomCode} playerName={me.name} />
-        )}
-      </div>
-    );
-  }
-
-  if (!Component) {
-    return (
-      <div style={{ padding: '2rem', textAlign: 'center', color: '#fff' }}>
-        <p>Unknown game: {gameId}</p>
-        {role === 'host' && (
-          <button className="ghost-btn" onClick={onReturnToLobby}>
-            ← Back to Lobby
-          </button>
-        )}
-      </div>
-    );
-  }
 
   const handleAwardPoints = (entries = []) => {
     awardTrophyPoints(roomCode, entries);
@@ -122,38 +52,100 @@ export default function NativeGameShell({
     }
   };
 
-  return (
-    <div style={{ position: 'relative', minHeight: '100vh' }}>
-      <div className="shell-fs-corner">
+  // Unified top bar matching the Game Selector layout (consistent icons & positions everywhere, zero bottom floating buttons)
+  const renderUnifiedBar = () => (
+    <header className="unified-topbar">
+      <div className="unified-topbar-left">
+        {role === 'host' ? (
+          <button type="button" className="ghost-btn" onClick={onReturnToLobby}>
+            <ArrowLeft size={15} /> {lang === 'fr' ? 'Jeux' : 'Games'}
+          </button>
+        ) : (
+          <span className="unified-player-pill">
+            <span className="player-dot" style={{ background: me?.color || '#e59f3c' }} />
+            <span>{me?.name || 'Player'}</span>
+          </span>
+        )}
+        <span className="brand-inline unified-brand">HARIZ PARTY</span>
+        <span className="unified-game-crumb">{gameTitle}</span>
+      </div>
+
+      <div className="unified-topbar-right">
+        <span className="unified-room-badge">{roomCode}</span>
+        {onLangChange && <LangToggle lang={lang} onChange={onLangChange} />}
         <FullscreenBtn />
       </div>
+    </header>
+  );
+
+  // Embedded same-origin game (all 7 classic Hariz Party games)
+  if (!Component && gameMeta?.embeddedPath) {
+    const query =
+      role === 'host'
+        ? `?host=1&room=${encodeURIComponent(roomCode)}&from=lobby&lang=${encodeURIComponent(lang)}`
+        : `?room=${encodeURIComponent(roomCode)}&pid=${encodeURIComponent(
+            me?.id || ''
+          )}&name=${encodeURIComponent(me?.name || '')}&color=${encodeURIComponent(
+            me?.color || '#3A86FF'
+          )}&lang=${encodeURIComponent(lang)}&from=lobby`;
+
+    const iframeSrc = `${gameMeta.embeddedPath}${query}`;
+
+    return (
+      <div className="unified-shell">
+        {renderUnifiedBar()}
+        {role === 'host' && <HostReactionOverlay roomCode={roomCode} soundEnabled />}
+        <div className="unified-stage">
+          <iframe
+            key={`${gameId}-${roomCode}-${role}-${lang}`}
+            src={iframeSrc}
+            title={gameTitle}
+            allow="autoplay; encrypted-media; fullscreen"
+            className="unified-iframe"
+          />
+        </div>
+        {role === 'player' && me?.name && (
+          <PlayerReactionBar roomCode={roomCode} playerName={me.name} />
+        )}
+      </div>
+    );
+  }
+
+  if (!Component) {
+    return (
+      <div className="unified-shell">
+        {renderUnifiedBar()}
+        <div style={{ padding: '2rem', textAlign: 'center' }}>
+          <p>Unknown game: {gameId}</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="unified-shell">
+      {renderUnifiedBar()}
       {role === 'host' && <HostReactionOverlay roomCode={roomCode} soundEnabled />}
-      <Suspense
-        fallback={
-          <div
-            style={{
-              minHeight: '100vh',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#94a3b8',
-            }}
-          >
-            Loading game...
-          </div>
-        }
-      >
-        <Component
-          role={role}
-          roomCode={roomCode}
-          players={players}
-          me={me}
-          settings={settings || {}}
-          lang={lang}
-          onAwardPoints={handleAwardPoints}
-          onReturnToLobby={onReturnToLobby}
-        />
-      </Suspense>
+      <div className="unified-stage unified-stage-scroll">
+        <Suspense
+          fallback={
+            <div style={{ padding: '3rem', textAlign: 'center', color: '#b8c7be' }}>
+              Loading {gameTitle}...
+            </div>
+          }
+        >
+          <Component
+            role={role}
+            roomCode={roomCode}
+            players={players}
+            me={me}
+            settings={settings || {}}
+            lang={lang}
+            onAwardPoints={handleAwardPoints}
+            onReturnToLobby={onReturnToLobby}
+          />
+        </Suspense>
+      </div>
       {role === 'player' && me?.name && (
         <PlayerReactionBar roomCode={roomCode} playerName={me.name} />
       )}

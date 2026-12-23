@@ -148,6 +148,7 @@ export default function PlayerLobby({
         me={{ id: playerId, name, color }}
         settings={activeNativeGame.settings}
         lang={lang}
+        onLangChange={handleLangChange}
         onReturnToLobby={() => setActiveNativeGame(null)}
       />
     );

@@ -892,18 +892,97 @@ button {
   justify-content: center;
 }
 
-.shell-fs-corner {
+/* Unified Persistent Top Bar across ALL 12 games (zero bottom floating buttons) */
+.unified-shell {
   position: fixed;
-  bottom: 14px;
-  right: 14px;
-  z-index: 650;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: #14453a;
+  z-index: 50;
 }
 
-.shell-lobby-corner {
-  position: fixed;
-  bottom: 14px;
-  left: 14px;
-  z-index: 650;
+.unified-topbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  background: #0e332b;
+  border-bottom: 2px solid #111312;
+  z-index: 100;
+}
+
+.unified-topbar-left,
+.unified-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.unified-brand {
+  font-size: 0.9rem;
+  padding: 5px 10px !important;
+}
+
+.unified-game-crumb {
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: #e59f3c;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.unified-room-badge {
+  background: #f4ebd9;
+  color: #111312;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-family: 'Space Grotesk', monospace;
+  font-weight: 900;
+  font-size: 0.82rem;
+  letter-spacing: 0.1em;
+}
+
+.unified-player-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: #111312;
+  color: #f4ebd9;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.unified-stage {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+.unified-stage-scroll {
+  overflow-y: auto;
+}
+
+.unified-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .unified-brand {
+    display: none;
+  }
+  .unified-topbar {
+    padding: 0.5rem 0.65rem;
+  }
 }
 
 /* ==========================================================================

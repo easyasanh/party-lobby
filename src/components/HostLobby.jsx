@@ -183,6 +183,7 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack 
         players={players}
         settings={activeNativeGame.settings}
         lang={lang}
+        onLangChange={onLangChange}
         onReturnToLobby={async () => {
           await netRef.current?.stopNativeGame();
           setActiveNativeGame(null);
