@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { GAMES } from '../gamesCatalog';
 import { awardTrophyPoints } from '../net/scoreboard';
@@ -35,6 +35,17 @@ export default function NativeGameShell({
 }) {
   useWakeLock(true);
 
+  // If any embedded iframe posts HARIZ_RETURN_LOBBY, cleanly step 1 level back in the parent shell
+  useEffect(() => {
+    const onMsg = (e) => {
+      if (e.data && e.data.type === 'HARIZ_RETURN_LOBBY') {
+        onReturnToLobby?.();
+      }
+    };
+    window.addEventListener('message', onMsg);
+    return () => window.removeEventListener('message', onMsg);
+  }, [onReturnToLobby]);
+
   const gameMeta = GAMES.find((g) => g.id === gameId);
   const gameTitle = gameMeta ? gameMeta.name[lang] || gameMeta.name.en : gameId;
   const Component = GAME_COMPONENTS[gameId];
@@ -58,7 +69,7 @@ export default function NativeGameShell({
       <div className="unified-topbar-left">
         {role === 'host' ? (
           <button type="button" className="ghost-btn" onClick={onReturnToLobby}>
-            <ArrowLeft size={15} /> {lang === 'fr' ? 'Accueil' : 'Home'}
+            <ArrowLeft size={15} /> {lang === 'fr' ? 'Jeux' : 'Games'}
           </button>
         ) : (
           <span className="unified-player-pill">
