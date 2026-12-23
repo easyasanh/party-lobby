@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { ref, set, onValue, push, remove } from 'firebase/database';
+import { ref, set, onValue, onChildAdded, push, remove } from 'firebase/database';
 import {
   Volume2,
   VolumeX,
@@ -853,23 +853,27 @@ export default function BombSquad({
   gameStateRef.current = gameState;
 
   const awardedRoundRef = useRef(null);
+  const processedInboxRef = useRef(new Set());
+  const holdingButtonRef = useRef(false);
   const holdStartRef = useRef(null);
   const holdTimerRef = useRef(null);
   const strikeTimerRef = useRef(null);
   const playersRef = useRef(players);
   playersRef.current = players;
 
-  const statePath = `lobbies/${roomCode}/gameState_bombsquad`;
-  const inboxPath = `lobbies/${roomCode}/gameInbox_bombsquad`;
+  const cleanRoom = (roomCode || '').toUpperCase().trim();
+  const statePath = `lobbies/${cleanRoom}/gameState_bombsquad`;
+  const inboxPath = `lobbies/${cleanRoom}/gameInbox_bombsquad`;
 
   const syncStateToDb = useCallback(
     (nextState) => {
+      gameStateRef.current = nextState;
       setGameState(nextState);
-      if (role === 'host' && roomCode) {
+      if (role === 'host' && cleanRoom) {
         set(ref(db, statePath), sanitizeForRtdb(nextState)).catch(() => {});
       }
     },
-    [role, roomCode, statePath]
+    [role, cleanRoom, statePath]
   );
 
   const flashStrike = useCallback((msg) => {
@@ -893,21 +897,23 @@ export default function BombSquad({
       players: playersRef.current,
     });
     awardedRoundRef.current = null;
+    processedInboxRef.current = new Set();
+    holdingButtonRef.current = false;
     setStrikeBanner(null);
     setHoldingButton(false);
     setStripLit(false);
-    if (roomCode) {
+    if (cleanRoom) {
       remove(ref(db, inboxPath)).catch(() => {});
     }
     syncStateToDb(fresh);
-  }, [difficulty, timeSeconds, roomCode, inboxPath, syncStateToDb]);
+  }, [difficulty, timeSeconds, cleanRoom, inboxPath, syncStateToDb]);
 
   // Host mounts: initialize fresh bomb
   useEffect(() => {
     if (role !== 'host') return;
     startNewRound();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [role, roomCode]);
+  }, [role, cleanRoom]);
 
   // If players list changes on host while playing and a player has no assignment, assign them
   useEffect(() => {
@@ -960,40 +966,39 @@ export default function BombSquad({
      HOST INBOX LISTENER (Player pings / remote actions)
      -------------------------------------------------------------------------- */
   useEffect(() => {
-    if (role !== 'host' || !roomCode) return;
+    if (role !== 'host' || !cleanRoom) return;
     const inboxRef = ref(db, inboxPath);
-    const unsub = onValue(inboxRef, (snap) => {
-      const val = snap.val();
-      if (!val) return;
-      const entries = Object.entries(val);
-      entries.forEach(([key, action]) => {
-        remove(ref(db, `${inboxPath}/${key}`)).catch(() => {});
-        const gs = gameStateRef.current;
-        if (!gs || gs.status !== 'playing' || !action) return;
-        if (action.type === 'ping' && ALL_CHAPTERS.includes(action.module)) {
-          audioRef.current?.click();
-          syncStateToDb({
-            ...gs,
-            pingedModule: action.module,
-            pingNonce: (gs.pingNonce || 0) + 1,
-          });
-        }
-      });
+    const unsub = onChildAdded(inboxRef, (snap) => {
+      const key = snap.key;
+      if (!key || processedInboxRef.current.has(key)) return;
+      processedInboxRef.current.add(key);
+      const action = snap.val();
+      remove(snap.ref).catch(() => {});
+      const gs = gameStateRef.current;
+      if (!gs || gs.status !== 'playing' || !action) return;
+      if (action.type === 'ping' && ALL_CHAPTERS.includes(action.module)) {
+        audioRef.current?.click();
+        syncStateToDb({
+          ...gs,
+          pingedModule: action.module,
+          pingNonce: (gs.pingNonce || 0) + 1,
+        });
+      }
     });
     return () => unsub();
-  }, [role, roomCode, inboxPath, syncStateToDb]);
+  }, [role, cleanRoom, inboxPath, syncStateToDb]);
 
   /* --------------------------------------------------------------------------
      PLAYER STATE SUBSCRIPTION
      -------------------------------------------------------------------------- */
   useEffect(() => {
-    if (role !== 'player' || !roomCode) return;
+    if (role !== 'player' || !cleanRoom) return;
     const unsub = onValue(ref(db, statePath), (snap) => {
       const val = snap.val();
       if (val) setGameState(val);
     });
     return () => unsub();
-  }, [role, roomCode, statePath]);
+  }, [role, cleanRoom, statePath]);
 
   /* --------------------------------------------------------------------------
      HOST: APPLY STRIKE OR MODULE SOLVED CHECK
@@ -1084,17 +1089,21 @@ export default function BombSquad({
     const gs = gameStateRef.current;
     if (!gs || gs.status !== 'playing' || gs.modules.button.solved) return;
     audioRef.current?.click();
+    holdingButtonRef.current = true;
     setHoldingButton(true);
     setStripLit(false);
     holdStartRef.current = Date.now();
     if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
     holdTimerRef.current = setTimeout(() => {
-      setStripLit(true);
+      if (holdingButtonRef.current) {
+        setStripLit(true);
+      }
     }, 380);
   };
 
   const handleButtonUp = useCallback(() => {
-    if (!holdingButton) return;
+    if (!holdingButtonRef.current) return;
+    holdingButtonRef.current = false;
     setHoldingButton(false);
     if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
 
@@ -1133,19 +1142,26 @@ export default function BombSquad({
         }
       }
     }
-  }, [holdingButton, applyModuleUpdate, L]);
+  }, [applyModuleUpdate, L]);
 
-  // Global pointerup so releasing outside button still triggers release
+  const handleButtonUpRef = useRef(handleButtonUp);
+  handleButtonUpRef.current = handleButtonUp;
+
+  // Global pointerup so releasing outside button or within <1 frame still triggers release
   useEffect(() => {
-    if (!holdingButton) return;
-    const onUp = () => handleButtonUp();
+    if (role !== 'host') return;
+    const onUp = () => {
+      if (holdingButtonRef.current) {
+        handleButtonUpRef.current();
+      }
+    };
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onUp);
     return () => {
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
     };
-  }, [holdingButton, handleButtonUp]);
+  }, [role]);
 
   // Module 3: Symbol Keypad
   const handleKeypadPress = (symId) => {
@@ -1252,7 +1268,7 @@ export default function BombSquad({
   }, [visibleChapters, activeTab]);
 
   const handlePingModule = (modKey) => {
-    if (!roomCode) return;
+    if (!cleanRoom) return;
     push(ref(db, inboxPath), sanitizeForRtdb({ type: 'ping', module: modKey, by: me?.name || 'Expert', at: Date.now() })).catch(
       () => {}
     );
@@ -1292,7 +1308,7 @@ export default function BombSquad({
         {/* TOP BAR */}
         <header className="bsq-topbar">
           <div className="bsq-top-left">
-            <button className="bsq-btn-ghost" onClick={onReturnToLobby}>
+            <button className="bsq-btn-ghost bsq-back-btn" onClick={onReturnToLobby}>
               <ArrowLeft size={17} /> {L.backToLobby}
             </button>
             <div className="bsq-brand">
@@ -1307,7 +1323,7 @@ export default function BombSquad({
               <Users size={15} /> {L.teamCount(players.length)}
             </div>
             <div className="bsq-pill-muted">
-              {L.room}: <strong>{roomCode}</strong>
+              {L.room}: <strong>{cleanRoom}</strong>
             </div>
             <button
               className="bsq-icon-btn"
@@ -1448,6 +1464,8 @@ export default function BombSquad({
                   className={`bsq-big-btn ${holdingButton ? 'pressed' : ''}`}
                   disabled={modButton.solved || gs.status !== 'playing'}
                   onPointerDown={handleButtonDown}
+                  onPointerUp={handleButtonUp}
+                  onPointerCancel={handleButtonUp}
                   style={{
                     background: BTN_STYLES[modButton.color].bg,
                     color: BTN_STYLES[modButton.color].text,
@@ -1837,7 +1855,7 @@ function StyleSheet() {
   return (
     <style>{`
       .bsq-root {
-        min-height: 100vh;
+        min-height: 100%;
         background: radial-gradient(circle at 18% 0%, #1c192b 0%, #090c14 55%),
           radial-gradient(circle at 85% 100%, #2a1118 0%, #090c14 60%);
         color: #f1f5f9;
@@ -2882,6 +2900,15 @@ function StyleSheet() {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 8px;
+      }
+      @media (max-width: 380px) {
+        .bsq-cols-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .bsq-sym-cell svg {
+          width: 24px;
+          height: 24px;
+        }
       }
       .bsq-sym-col {
         background: #0d1220;

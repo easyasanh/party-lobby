@@ -991,6 +991,7 @@ function RankingPicker({
   onChangeOrder,
   onLock,
   lockLabel,
+  locking = false,
   L,
   lang,
   playTap,
@@ -1110,14 +1111,14 @@ function RankingPicker({
           type="button"
           className="vc-btn-ghost"
           onClick={handleClear}
-          disabled={!order.length}
+          disabled={!order.length || locking}
         >
           <Trash2 size={16} /> {L.clear}
         </button>
         <button
           type="button"
           className="vc-btn-primary vc-lock-btn"
-          disabled={!isComplete}
+          disabled={!isComplete || locking}
           onClick={onLock}
         >
           <Lock size={17} /> {lockLabel}
@@ -1152,10 +1153,14 @@ export default function VibeCheck({
   const [muted, setMuted] = useState(false);
   const [draftOrder, setDraftOrder] = useState([]);
   const [hideSecret, setHideSecret] = useState(false);
+  const [locking, setLocking] = useState(false);
 
   const sfxRef = useRef(null);
   const mutedRef = useRef(muted);
   const gameStateRef = useRef(null);
+  const playersRef = useRef(players);
+  playersRef.current = players;
+  const currentGameIdRef = useRef(null);
   const awardedGameIdRef = useRef(null);
   const prevPhaseRef = useRef(null);
   const prevGuessCountRef = useRef(0);
@@ -1232,6 +1237,7 @@ export default function VibeCheck({
       scores,
       stats,
     };
+    currentGameIdRef.current = base.gameId;
     const initial = buildRoundState(base, 0);
     remove(ref(db, inboxPath)).catch(() => {});
     writeGameState(initial);
@@ -1252,7 +1258,7 @@ export default function VibeCheck({
       let readableCount = 0;
       let anyPerfect = false;
 
-      for (const p of players) {
+      for (const p of playersRef.current || []) {
         if (p.id === cur.masterId) continue;
         const guess = guesses[p.id];
         if (!Array.isArray(guess) || guess.length !== 5) {
@@ -1311,7 +1317,7 @@ export default function VibeCheck({
       };
       writeGameState(nextState);
     },
-    [players, writeGameState]
+    [writeGameState]
   );
 
   const advanceFromReveal = useCallback(() => {
@@ -1402,7 +1408,7 @@ export default function VibeCheck({
         writeGameState(updated);
 
         // Check if all non-master players have locked in
-        const guesserIds = players.filter((p) => p.id !== cur.masterId).map((p) => p.id);
+        const guesserIds = (playersRef.current || []).filter((p) => p.id !== cur.masterId).map((p) => p.id);
         const allLocked = guesserIds.length > 0 && guesserIds.every((id) => Boolean(nextGuesses[id]));
         if (allLocked) {
           setTimeout(() => {
@@ -1416,12 +1422,30 @@ export default function VibeCheck({
     });
 
     return () => unsub();
-  }, [role, inboxPath, players, writeGameState, computeRevealAndTransition]);
+  }, [role, inboxPath, writeGameState, computeRevealAndTransition]);
+
+  // Host: recover from 0-player start or departed Vibe Master on MASTER_RANK
+  useEffect(() => {
+    if (role !== 'host' || !gameState || gameState.phase !== 'MASTER_RANK') return;
+    if (!players.length) return;
+    const validIds = new Set(players.map((p) => p.id).filter(Boolean));
+    if (!gameState.masterId || gameState.masterId === 'host' || !validIds.has(gameState.masterId)) {
+      const nextMasterId = players[0].id;
+      const nextMasterOrder = shuffleArray(Array.from(validIds));
+      writeGameState({
+        ...gameState,
+        masterId: nextMasterId,
+        masterOrder: nextMasterOrder,
+        updatedAt: Date.now(),
+      });
+    }
+  }, [role, gameState, players, writeGameState]);
 
   // Reset local draft order when round or phase changes
   useEffect(() => {
     setDraftOrder([]);
     setHideSecret(false);
+    setLocking(false);
   }, [gameState?.gameId, gameState?.roundIndex, gameState?.phase]);
 
   // Play SFX on phase transitions & player lock-ins (Host)
@@ -1472,6 +1496,7 @@ export default function VibeCheck({
       role === 'host' &&
       gameState?.phase === 'GAME_OVER' &&
       gameState?.gameId &&
+      gameState.gameId === currentGameIdRef.current &&
       awardedGameIdRef.current !== gameState.gameId &&
       typeof onAwardPoints === 'function'
     ) {
@@ -1517,13 +1542,15 @@ export default function VibeCheck({
   );
 
   const handleMasterLock = () => {
-    if (draftOrder.length !== 5) return;
+    if (draftOrder.length !== 5 || locking) return;
+    setLocking(true);
     playSfx('lockIn');
     sendAction({ type: 'MASTER_LOCK', ranking: draftOrder });
   };
 
   const handlePlayerGuessLock = () => {
-    if (draftOrder.length !== 5) return;
+    if (draftOrder.length !== 5 || locking) return;
+    setLocking(true);
     playSfx('lockIn');
     sendAction({ type: 'PLAYER_GUESS', ranking: draftOrder });
   };
@@ -1931,7 +1958,8 @@ export default function VibeCheck({
    *  PLAYER (PHONE) VIEW
    * ======================================================================== */
   const myScore = gameState.scores?.[me?.id] || 0;
-  const myRank = Math.max(1, sortedStandings.findIndex((p) => p.id === me?.id) + 1);
+  const myRankIdx = sortedStandings.findIndex((p) => p.id === me?.id);
+  const myRank = myRankIdx === -1 ? '-' : myRankIdx + 1;
   const myBreakdown = gameState.roundResults?.playerBreakdown?.[me?.id];
 
   return (
@@ -1987,6 +2015,7 @@ export default function VibeCheck({
                   onChangeOrder={setDraftOrder}
                   onLock={handleMasterLock}
                   lockLabel={L.lockInVibe}
+                  locking={locking}
                   L={L}
                   lang={safeLang}
                   playTap={() => playSfx('tap')}
@@ -2113,6 +2142,7 @@ export default function VibeCheck({
                   onChangeOrder={setDraftOrder}
                   onLock={handlePlayerGuessLock}
                   lockLabel={L.lockInGuess}
+                  locking={locking}
                   L={L}
                   lang={safeLang}
                   playTap={() => playSfx('tap')}
@@ -2214,7 +2244,7 @@ export default function VibeCheck({
  * ========================================================================== */
 const STYLES = `
 .vc-root {
-  min-height: 100vh;
+  min-height: 100%;
   background:
     radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.24), transparent 45%),
     radial-gradient(circle at 85% 20%, rgba(244, 63, 94, 0.2), transparent 42%),
@@ -2602,7 +2632,8 @@ const STYLES = `
   padding: 0.75rem 0.9rem;
   border-radius: 14px;
   background: linear-gradient(135deg, rgba(255,255,255,0.09), rgba(255,255,255,0.03));
-  border: 1px solid color-mix(in srgb, var(--rank-color) 55%, transparent);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-color: color-mix(in srgb, var(--rank-color) 55%, transparent);
   box-shadow: 0 0 18px color-mix(in srgb, var(--rank-color) 18%, transparent);
   animation: vc-pop-in 0.4s ease both;
 }
@@ -2924,10 +2955,12 @@ const STYLES = `
 }
 .vc-slot.next-target {
   border-color: var(--rank-color);
+  background: rgba(255, 255, 255, 0.08);
   background: color-mix(in srgb, var(--rank-color) 10%, transparent);
 }
 .vc-slot.filled {
   border-style: solid;
+  border-color: var(--rank-color);
   border-color: color-mix(in srgb, var(--rank-color) 60%, transparent);
   background: rgba(255, 255, 255, 0.08);
   cursor: pointer;
@@ -2948,10 +2981,10 @@ const STYLES = `
 .vc-slot-label { flex: 1; font-weight: 800; font-size: 0.95rem; }
 .vc-slot-placeholder { color: #64748b; font-weight: 700; font-size: 0.84rem; letter-spacing: 0.04em; }
 
-.vc-slot-controls { display: flex; gap: 0.25rem; }
+.vc-slot-controls { display: flex; gap: 8px; }
 .vc-arrow-btn {
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   border-radius: 9px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(15, 23, 42, 0.7);

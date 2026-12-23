@@ -22,11 +22,12 @@ export default function PlayerLobby({
   initialColor,
   lang,
   onLangChange,
+  onGameActiveChange,
   onBack,
 }) {
   const saved = loadSession();
   const [roomCode, setRoomCode] = useState(
-    (initialRoomCode || saved?.roomCode || '').toUpperCase()
+    (initialRoomCode || '').toUpperCase()
   );
   const [name, setName] = useState(initialName || saved?.name || '');
   const [color, setColor] = useState(
@@ -40,6 +41,10 @@ export default function PlayerLobby({
   const [players, setPlayers] = useState([]);
   const [launchingGameName, setLaunchingGameName] = useState(null);
   const [activeNativeGame, setActiveNativeGame] = useState(null);
+  useEffect(() => {
+    onGameActiveChange?.(Boolean(joined && activeNativeGame?.gameId));
+    return () => onGameActiveChange?.(false);
+  }, [joined, activeNativeGame, onGameActiveChange]);
   const [notice, setNotice] = useState(null);
 
   const clientRef = useRef(null);
@@ -105,10 +110,17 @@ export default function PlayerLobby({
     clientRef.current = client;
   };
 
-  // Auto-join if returning from a game with full params
+  // Auto-join if returning from a game with full params, OR refreshing a phone already in this room
   useEffect(() => {
     if (initialRoomCode && initialPid && initialName) {
       connectToRoom(initialRoomCode, initialName, initialColor || color);
+    } else if (
+      initialRoomCode &&
+      saved?.roomCode &&
+      saved.roomCode.toUpperCase() === initialRoomCode.toUpperCase() &&
+      saved.name
+    ) {
+      connectToRoom(initialRoomCode, saved.name, saved.color || color);
     }
     return () => {
       clientRef.current?.destroy();

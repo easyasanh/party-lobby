@@ -397,11 +397,20 @@ function splitGraphemes(str) {
 
 function extractEmojisOnly(str) {
   const graphemes = splitGraphemes(str);
+  let emojiRe = null;
+  try {
+    emojiRe = new RegExp('[\\p{Extended_Pictographic}\\p{Regional_Indicator}]', 'u');
+  } catch {
+    emojiRe = null;
+  }
   return graphemes.filter((g) => {
     const trimmed = g.trim();
     if (!trimmed) return false;
-    // Reject ASCII letters, numbers, and basic punctuation
-    if (/^[\x00-\x7F]+$/.test(trimmed)) return false;
+    if (emojiRe) {
+      return emojiRe.test(trimmed);
+    }
+    // Fallback for runtimes without Unicode property escapes: reject ASCII & Latin accented letters
+    if (/^[\u0000-\u024F\u1E00-\u1EFF]+$/.test(trimmed)) return false;
     return true;
   });
 }
@@ -624,10 +633,12 @@ export default function EmojiRush({
   const [inputWarning, setInputWarning] = useState('');
   const [guessText, setGuessText] = useState('');
   const [localEmojis, setLocalEmojis] = useState([]);
+  const [buzzPending, setBuzzPending] = useState(false);
 
   // Refs for authoritative Host logic
   const stateRef = useRef(null);
   const processedInboxRef = useRef(new Set());
+  const currentGameIdRef = useRef(null);
   const awardedGameIdRef = useRef(null);
   const prevSfxNonceRef = useRef(0);
   const prevEmojiCountRef = useRef(0);
@@ -659,6 +670,7 @@ export default function EmojiRush({
 
     const firstClueGiver = pList[0]?.id || '';
     const gameId = `er_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    currentGameIdRef.current = gameId;
     const now = Date.now();
 
     const initialState = {
@@ -719,11 +731,20 @@ export default function EmojiRush({
     setInputWarning('');
   }, [curRoundKey]);
 
-  // Keep clue-giver localEmojis synced with authoritative state
+  // Keep clue-giver localEmojis synced only on round/prompt/game change (avoid RTDB echo clobber)
   useEffect(() => {
     if (!gameState) return;
     setLocalEmojis(Array.isArray(gameState.emojis) ? gameState.emojis : []);
-  }, [gameState?.emojis, gameState?.roundIndex, gameState?.currentPromptId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gameState?.gameId, gameState?.roundIndex, gameState?.currentPromptId]);
+
+  // Reset buzzPending and clear guessText when phase or wrongAttempts changes
+  useEffect(() => {
+    setBuzzPending(false);
+    if ((gameState?.wrongAttempts?.length || 0) > 0) {
+      setGuessText('');
+    }
+  }, [gameState?.phase, gameState?.wrongAttempts?.length, gameState?.roundIndex, gameState?.gameId]);
 
   // ==========================================================================
   // SFX REACTIONS (HOST + PLAYERS)
@@ -760,6 +781,18 @@ export default function EmojiRush({
     },
     [statePath]
   );
+
+  // Host: assign first player as clueGiverId if game started before players joined
+  useEffect(() => {
+    if (role !== 'host' || !gameState) return;
+    if (!gameState.clueGiverId && players.length > 0 && players[0]?.id) {
+      writeState({
+        ...gameState,
+        clueGiverId: players[0].id,
+        updatedAt: Date.now(),
+      });
+    }
+  }, [role, gameState, players, writeState]);
 
   // ==========================================================================
   // HOST: JUDGE VERDICT & ROUND TRANSITIONS
@@ -1018,7 +1051,8 @@ export default function EmojiRush({
   useEffect(() => {
     if (role !== 'host') return;
     if (gameState?.phase !== 'GAME_OVER') return;
-    if (!gameState.gameId || awardedGameIdRef.current === gameState.gameId) return;
+    if (!gameState.gameId || gameState.gameId !== currentGameIdRef.current) return;
+    if (awardedGameIdRef.current === gameState.gameId) return;
     awardedGameIdRef.current = gameState.gameId;
 
     if (typeof onAwardPoints === 'function' && rankedPlayers.length > 0) {
@@ -1712,19 +1746,24 @@ export default function EmojiRush({
                     placeholder={L.typeGuessOpt}
                     maxLength={80}
                     onKeyDown={(e) => {
-                      if (e.key === 'Enter' && cooldownLeft === 0) {
+                      if (e.key === 'Enter' && cooldownLeft === 0 && !buzzPending) {
+                        setBuzzPending(true);
                         sfx.buzzIn();
                         sendAction({ type: 'BUZZ', guess: guessText });
+                        setGuessText('');
                       }
                     }}
                   />
                   {guessText.trim() && (
                     <button
                       className="er-send-guess-btn"
-                      disabled={cooldownLeft > 0}
+                      disabled={cooldownLeft > 0 || buzzPending}
                       onClick={() => {
+                        if (cooldownLeft > 0 || buzzPending) return;
+                        setBuzzPending(true);
                         sfx.buzzIn();
                         sendAction({ type: 'BUZZ', guess: guessText });
+                        setGuessText('');
                       }}
                     >
                       <Send size={18} />
@@ -1733,11 +1772,14 @@ export default function EmojiRush({
                 </div>
 
                 <button
-                  className={`er-giant-buzzer ${cooldownLeft > 0 ? 'cooldown' : ''}`}
-                  disabled={cooldownLeft > 0}
+                  className={`er-giant-buzzer ${cooldownLeft > 0 || buzzPending ? 'cooldown' : ''}`}
+                  disabled={cooldownLeft > 0 || buzzPending}
                   onClick={() => {
+                    if (cooldownLeft > 0 || buzzPending) return;
+                    setBuzzPending(true);
                     sfx.buzzIn();
                     sendAction({ type: 'BUZZ', guess: guessText });
+                    setGuessText('');
                   }}
                 >
                   <Zap size={44} />
@@ -1806,7 +1848,7 @@ export default function EmojiRush({
 // ============================================================================
 const STYLES = `
 .er-root {
-  min-height: 100vh;
+  min-height: 100%;
   width: 100%;
   color: #f5f7ff;
   background: radial-gradient(circle at 18% 0%, #1c2754 0%, #080b16 55%),
@@ -2683,7 +2725,7 @@ const STYLES = `
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.06);
   color: #fff;
-  font-size: 0.92rem;
+  font-size: 16px;
   outline: none;
 }
 .er-native-input::placeholder {
@@ -2701,6 +2743,21 @@ const STYLES = `
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 4px;
+}
+@media (max-width: 480px) {
+  .er-kb-tabs {
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 6px;
+    padding-bottom: 2px;
+  }
+  .er-kb-tab {
+    flex: 0 0 auto;
+    min-width: 58px;
+    min-height: 40px;
+    padding: 6px 8px;
+  }
 }
 .er-kb-tab {
   display: flex;

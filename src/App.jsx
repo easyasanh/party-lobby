@@ -22,7 +22,8 @@ function getUrlParams() {
 export default function App() {
   const initial = getUrlParams();
   const [lang, setLang] = useState(getInitialLang);
-  useAutoUpdate(false);
+  const [inGame, setInGame] = useState(false);
+  useAutoUpdate(inGame);
   const [role, setRole] = useState(() => {
     if (initial.host) return 'host';
     if (initial.room) return 'player';
@@ -40,7 +41,9 @@ export default function App() {
         initialRoomCode={initial.room}
         lang={lang}
         onLangChange={handleLangChange}
+        onGameActiveChange={setInGame}
         onBack={() => {
+          setInGame(false);
           if (window.location.search) {
             window.history.replaceState({}, '', window.location.pathname);
           }
@@ -59,7 +62,9 @@ export default function App() {
         initialColor={initial.color}
         lang={lang}
         onLangChange={handleLangChange}
+        onGameActiveChange={setInGame}
         onBack={() => {
+          setInGame(false);
           if (window.location.search) {
             window.history.replaceState({}, '', window.location.pathname);
           }

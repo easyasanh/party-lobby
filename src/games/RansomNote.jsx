@@ -559,7 +559,9 @@ export default function RansomNote({
   const sfxRef = useRef(null);
   const stateRef = useRef(null);
   const playersRef = useRef(players);
+  const currentGameIdRef = useRef(null);
   const awardedGameIdRef = useRef(null);
+  const transitionedRoundRef = useRef(null);
   const lastTickSecRef = useRef(null);
   const lastPhaseRef = useRef(null);
   const autoSubmittedKeyRef = useRef(null);
@@ -619,6 +621,8 @@ export default function RansomNote({
       await set(ref(db, inboxPath), null).catch(() => {});
       if (cancelled) return;
       const initial = createInitialGameState(playersRef.current, settings, langKey);
+      currentGameIdRef.current = initial.gameId;
+      transitionedRoundRef.current = null;
       await writeState(initial);
     };
     init();
@@ -632,6 +636,9 @@ export default function RansomNote({
   const transitionToVote = useCallback(
     async (st) => {
       if (!st || st.phase !== 'BUILD') return;
+      const roundKey = `${st.gameId}_r${st.round}`;
+      if (transitionedRoundRef.current === roundKey) return;
+      transitionedRoundRef.current = roundKey;
       const subs = st.submissions || {};
       const submittedIds = Object.keys(subs).filter((pid) => subs[pid]?.tiles?.length > 0);
       const voteOrder = shuffleArr(submittedIds);
@@ -834,6 +841,7 @@ export default function RansomNote({
   // Host: award trophy points ONCE on GAME_OVER
   useEffect(() => {
     if (role !== 'host' || !gameState || gameState.phase !== 'GAME_OVER') return;
+    if (!gameState.gameId || gameState.gameId !== currentGameIdRef.current) return;
     if (awardedGameIdRef.current === gameState.gameId) return;
     awardedGameIdRef.current = gameState.gameId;
 
@@ -859,14 +867,18 @@ export default function RansomNote({
     }
   }, [role, gameState, players, onAwardPoints]);
 
-  // Player: reset draft & tray whenever a new round / game starts
+  // Player: memoize fallback hand per (gameId, round, me.id) so late-joiners don't regenerate on every snapshot
+  const fallbackHand = useMemo(() => {
+    if (role !== 'player' || !me?.id || !gameState?.gameId) return [];
+    return dealHandForPlayer(langKey, 99, gameState?.round || 1);
+  }, [role, me?.id, gameState?.gameId, gameState?.round, langKey]);
+
   const myHand = useMemo(() => {
-    if (role !== 'player' || !me?.id || !gameState?.hands) return [];
-    const hand = gameState.hands[me.id];
+    if (role !== 'player' || !me?.id || !gameState) return [];
+    const hand = gameState.hands?.[me.id];
     if (Array.isArray(hand)) return hand;
-    // Fallback if player joined slightly late
-    return dealHandForPlayer(langKey, 99, gameState.round || 1);
-  }, [role, me?.id, gameState?.hands, gameState?.round, langKey]);
+    return fallbackHand;
+  }, [role, me?.id, gameState, fallbackHand]);
 
   useEffect(() => {
     if (role !== 'player' || !gameState) return;
@@ -938,7 +950,9 @@ export default function RansomNote({
   const handlePlayAgain = async () => {
     await set(ref(db, inboxPath), null).catch(() => {});
     awardedGameIdRef.current = null;
+    transitionedRoundRef.current = null;
     const fresh = createInitialGameState(players, settings, langKey);
+    currentGameIdRef.current = fresh.gameId;
     await writeState(fresh);
   };
 
@@ -1602,9 +1616,7 @@ export default function RansomNote({
             </div>
           )}
 
-          <button type="button" className="rn-btn-secondary" onClick={onReturnToLobby}>
-            {L.backToLobby}
-          </button>
+          <p>{L.waitingHost}</p>
         </main>
       )}
     </div>
@@ -1616,7 +1628,7 @@ export default function RansomNote({
  * ========================================================================== */
 const STYLES = `
 .rn-root {
-  min-height: 100vh;
+  min-height: 100%;
   color: #f8fafc;
   font-family: 'Outfit', system-ui, -apple-system, sans-serif;
   background:
@@ -2144,7 +2156,7 @@ button.rn-magnet:active:not(:disabled) {
 .rn-phone {
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
+  min-height: 100%;
 }
 .rn-phone-header {
   position: sticky;
@@ -2226,7 +2238,7 @@ button.rn-magnet:active:not(:disabled) {
 
 .rn-controls-row {
   display: grid;
-  grid-template-columns: repeat(3, auto) 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 .rn-ctrl-btn {
@@ -2234,27 +2246,30 @@ button.rn-magnet:active:not(:disabled) {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  padding: 10px 11px;
+  padding: 10px 8px;
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.07);
   color: #e2e8f0;
   font-weight: 700;
   font-size: 0.8rem;
+  min-width: 0;
 }
 .rn-ctrl-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 .rn-submit-btn {
+  grid-column: 1 / -1;
+  width: 100%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 10px 14px;
+  padding: 12px 14px;
   border-radius: 12px;
   border: none;
   background: linear-gradient(135deg, #22c55e, #10b981);
   color: #052e16;
   font-weight: 900;
-  font-size: 0.88rem;
+  font-size: 0.92rem;
 }
 .rn-submit-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 

@@ -662,7 +662,8 @@ button {
 }
 
 .color-swatch.active {
-  border-color: #ffffff;
+  border-color: #111312;
+  box-shadow: 0 0 0 2px #f4ebd9, 0 0 0 4px #111312;
   transform: scale(1.14);
 }
 
@@ -692,10 +693,10 @@ button {
   gap: 6px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(6, 214, 160, 0.14);
-  color: #06d6a0;
+  background: rgba(20, 69, 58, 0.14);
+  color: #0e5a47;
   font-size: 0.82rem;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .avatar-badge {
@@ -756,9 +757,11 @@ button {
   gap: 6px;
   padding: 5px 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(17, 19, 18, 0.08);
+  color: #111312;
+  border: 1px solid rgba(17, 19, 18, 0.14);
   font-size: 0.82rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .spin {
@@ -896,10 +899,32 @@ button {
 .unified-shell {
   position: fixed;
   inset: 0;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   background-color: #14453a;
   z-index: 50;
+}
+
+/* Dock PlayerReactionBar cleanly in-flow below .unified-stage so it NEVER overlaps game buttons */
+.unified-shell > .reaction-bar {
+  position: static !important;
+  left: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  flex-shrink: 0;
+  width: 100%;
+  justify-content: center;
+  border-radius: 0 !important;
+  border: none !important;
+  border-top: 2px solid #111312 !important;
+  background: #0e332b !important;
+  box-shadow: none !important;
+  padding: 0.35rem 0.65rem calc(0.35rem + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+.player-shell {
+  padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
 }
 
 .unified-topbar {
@@ -957,6 +982,14 @@ button {
   border-radius: 4px;
   font-weight: 800;
   font-size: 0.85rem;
+  max-width: 140px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.unified-player-pill > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .unified-stage {
@@ -981,7 +1014,16 @@ button {
     display: none;
   }
   .unified-topbar {
-    padding: 0.5rem 0.65rem;
+    padding: 0.45rem 0.6rem;
+    gap: 0.4rem;
+  }
+  .unified-room-badge {
+    display: none;
+  }
+  .unified-player-pill {
+    max-width: 112px;
+    padding: 4px 8px;
+    font-size: 0.8rem;
   }
 }
 
@@ -1306,8 +1348,10 @@ body {
 }
 
 /* === DEDUPLICATE HEADERS INSIDE UNIFIED SHELL (5 NATIVE GAMES) === */
-/* NativeGameShell already renders <- Home, HARIZ PARTY, Game Name, Room Code, EN|FR & Fullscreen! */
-.unified-stage .bsq-topbar .bsq-btn-ghost,
+/* NativeGameShell already renders <- Games, BOARDROOM ARCADE, Game Name, Room Code, EN|FR & Fullscreen.
+   Keep phone status bars (timers, prompts, strikes, scores) and host Play Again visible! */
+.unified-stage .bsq-topbar .bsq-back-btn,
+.unified-stage .bsq-topbar .bsq-pill-muted,
 .unified-stage .er-topbar .er-topbar-left .er-btn-ghost,
 .unified-stage .rn-topbar .rn-topbar-left .rn-btn-ghost,
 .unified-stage .vc-topbar .vc-topbar-left .vc-btn-ghost,
@@ -1316,11 +1360,6 @@ body {
 .unified-stage .er-room-pill,
 .unified-stage .rn-room-pill,
 .unified-stage .vc-room-pill,
-.unified-stage .wr-room-pill,
-.unified-stage .bsq-phone-bar,
-.unified-stage .er-phone-header,
-.unified-stage .rn-phone-header,
-.unified-stage .vc-phone-header,
-.unified-stage .wr-phone-header {
+.unified-stage .wr-room-pill {
   display: none !important;
 }

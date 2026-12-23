@@ -49,7 +49,7 @@ const GAME_ICONS = {
   vibecheck: ListOrdered,
 };
 
-export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack }) {
+export default function HostLobby({ initialRoomCode, lang, onLangChange, onGameActiveChange, onBack }) {
   const [roomCode, setRoomCode] = useState(
     () => (initialRoomCode || generateRoomCode()).toUpperCase()
   );
@@ -65,6 +65,10 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack 
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [launching, setLaunching] = useState(false);
   const [activeNativeGame, setActiveNativeGame] = useState(null);
+  useEffect(() => {
+    onGameActiveChange?.(Boolean(activeNativeGame));
+    return () => onGameActiveChange?.(false);
+  }, [activeNativeGame, onGameActiveChange]);
   const [scores, setScores] = useState([]);
   const [highlights, setHighlights] = useState([]);
   const [showHighlights, setShowHighlights] = useState(false);

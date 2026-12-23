@@ -1,14 +1,32 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 // Automatically detects a newer GitHub Pages deploy and reloads cleanly (zero manual hard-refresh!).
+// Uses a cache-busting reload fetch + loop guard so GitHub Pages' 10-min CDN cache doesn't stall updates.
 // When `pauseReload` is true (e.g., mid-game), waits until returning to lobby/landing before reloading.
 export function useAutoUpdate(pauseReload = false) {
+  const pendingVersionRef = useRef(null);
+
+  const performCleanReload = async (targetVersion) => {
+    try {
+      const guardKey = 'boardroom_auto_reload_v';
+      if (sessionStorage.getItem(guardKey) === String(targetVersion)) return;
+      sessionStorage.setItem(guardKey, String(targetVersion));
+      await fetch(window.location.href, { cache: 'reload' }).catch(() => {});
+    } catch {
+      // Ignore storage/fetch errors
+    }
+    window.location.reload();
+  };
+
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const current = typeof __BUILD_VERSION__ !== 'undefined' ? __BUILD_VERSION__ : null;
     if (!current) return;
 
-    let pendingReload = false;
+    if (!pauseReload && pendingVersionRef.current) {
+      performCleanReload(pendingVersionRef.current);
+      return;
+    }
 
     const check = async () => {
       try {
@@ -17,20 +35,15 @@ export function useAutoUpdate(pauseReload = false) {
         const data = await res.json();
         if (data?.v && String(data.v) !== String(current)) {
           if (pauseReload) {
-            pendingReload = true;
+            pendingVersionRef.current = String(data.v);
           } else {
-            window.location.reload();
+            performCleanReload(String(data.v));
           }
         }
       } catch {
         // Ignore offline/transient fetch errors
       }
     };
-
-    if (!pauseReload && pendingReload) {
-      window.location.reload();
-      return;
-    }
 
     check();
     const interval = setInterval(check, 90000);

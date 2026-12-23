@@ -533,6 +533,7 @@ const COPY = {
     nextArticle: 'Next Article',
     finalResults: 'Final Results',
     gameOver: 'Final Standings',
+    wins: 'Wins!',
     playAgain: 'Play Again',
     returnLobby: 'Return to Lobby',
     awardedNote: 'Trophy points awarded: 1st +3, 2nd +2, 3rd +1',
@@ -580,10 +581,11 @@ const COPY = {
     nextArticle: 'Article suivant',
     finalResults: 'Résultats finaux',
     gameOver: 'Classement final',
+    wins: 'gagne !',
     playAgain: 'Rejouer',
     returnLobby: 'Retour au salon',
     awardedNote: 'Points trophée attribués : 1er +3, 2e +2, 3e +1',
-    waitingHost: 'Regardez le écran principal !',
+    waitingHost: 'Regardez l’écran principal !',
     hits: 'trouvés',
     hitSingular: 'trouvé',
     alreadyGuessed: 'Déjà révélé !',
@@ -592,7 +594,7 @@ const COPY = {
     wrongTitle: 'Mauvais titre ! Pause...',
     cooldownWait: 'Attendez',
     youSolvedIt: 'VOUS AVEZ TROUVÉ ! +200 PTS',
-    roundOverPhone: 'Manche terminée ! Regardez le écran principal.',
+    roundOverPhone: 'Manche terminée ! Regardez l’écran principal.',
     yourRecent: 'Vos essais',
     hintRevealed: 'L’hôte a révélé 3 mots indices !',
     wrongTitleFeed: 'a tenté le titre',
@@ -859,6 +861,7 @@ export default function WikiRedact({
   const [solveCooldownUntil, setSolveCooldownUntil] = useState(0);
   const [localHistory, setLocalHistory] = useState([]);
   const [sending, setSending] = useState(false);
+  const [feedbackLocalTs, setFeedbackLocalTs] = useState(0);
 
   // Host authoritative refs
   const deckRef = useRef([]);
@@ -1024,11 +1027,12 @@ export default function WikiRedact({
   useEffect(() => {
     if (!gameState) return;
     if (lastPhaseRef.current !== gameState.phase) {
-      if (gameState.phase === 'PLAYING' && lastPhaseRef.current === 'ROUND_REVEAL') {
+      if (gameState.phase === 'PLAYING' && lastPhaseRef.current !== 'PLAYING') {
         setLocalHistory([]);
         setDraft('');
         setInputMode('word');
         setSolveCooldownUntil(0);
+        setFeedbackLocalTs(0);
       }
       lastPhaseRef.current = gameState.phase;
     }
@@ -1037,15 +1041,16 @@ export default function WikiRedact({
       const fb = gameState.feedback[me.id];
       if (fb.id && fb.id !== lastFeedbackIdRef.current) {
         lastFeedbackIdRef.current = fb.id;
+        setFeedbackLocalTs(Date.now());
         if (fb.status === 'hit') {
-          playSfx('unlock', fb.count || 1, false);
+          playSfx('unlock', fb.count || 1, mutedRef.current);
         } else if (fb.status === 'solved') {
-          playSfx('solve', 1, false);
+          playSfx('solve', 1, mutedRef.current);
         } else if (fb.status === 'wrong_title') {
-          playSfx('wrong', 1, false);
+          playSfx('wrong', 1, mutedRef.current);
           setSolveCooldownUntil(Date.now() + 2600);
         } else if (fb.status === 'miss') {
-          playSfx('miss', 1, false);
+          playSfx('miss', 1, mutedRef.current);
         }
         if (fb.word) {
           setLocalHistory((prev) => [
@@ -1545,7 +1550,7 @@ export default function WikiRedact({
             <Trophy size={18} /> {t.title} — {t.gameOver}
           </div>
           <h1 className="wr-gameover-title">
-            {podium[0] ? `${podium[0].name} Wins!` : t.gameOver}
+            {podium[0] ? `${podium[0].name} ${t.wins}` : t.gameOver}
           </h1>
           <p className="wr-gameover-sub">{t.awardedNote}</p>
 
@@ -1953,7 +1958,7 @@ export default function WikiRedact({
             </form>
 
             {/* Instant Feedback Banner */}
-            {myFeedback && nowTick - (myFeedback.ts || 0) < 4500 && (
+            {myFeedback && feedbackLocalTs > 0 && nowTick - feedbackLocalTs < 4500 && (
               <div className={`wr-fb-banner wr-fb-${myFeedback.status}`}>
                 {myFeedback.status === 'hit' && (
                   <>
@@ -2018,7 +2023,7 @@ export default function WikiRedact({
 // ============================================================================
 const STYLES = `
 .wr-root {
-  min-height: 100vh;
+  min-height: 100%;
   width: 100%;
   color: #f5f7ff;
   font-family: 'Outfit', system-ui, -apple-system, sans-serif;
