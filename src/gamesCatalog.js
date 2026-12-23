@@ -13,6 +13,7 @@ export const GAMES = [
   {
     id: 'wavelength',
     url: 'https://wavelength.hariz.co.uk',
+    embeddedPath: './games/wavelength/',
     accent: '#FF4D6D',
     players: '2–12',
     name: { en: 'Wavelength', fr: 'Wavelength' },
@@ -58,6 +59,7 @@ export const GAMES = [
   {
     id: 'fakeartist',
     url: 'https://fakeartist.hariz.co.uk',
+    embeddedPath: './games/fakeartist/',
     accent: '#FF9F1C',
     players: '3–10',
     name: { en: 'Fake Artist', fr: 'Faux Artiste' },
@@ -105,6 +107,7 @@ export const GAMES = [
   {
     id: 'justone',
     url: 'https://justone.hariz.co.uk',
+    embeddedPath: './games/justone/',
     accent: '#3A86FF',
     players: '3–10',
     name: { en: 'Just One', fr: 'Just One' },
@@ -141,6 +144,7 @@ export const GAMES = [
   {
     id: 'hitster',
     url: 'https://hitster.hariz.co.uk',
+    embeddedPath: './games/hitster/',
     accent: '#9B5DE5',
     players: '2–10',
     name: { en: 'Hitster', fr: 'Hitster' },
@@ -184,6 +188,7 @@ export const GAMES = [
   {
     id: 'sketchchain',
     url: 'https://sketchchain.hariz.co.uk',
+    embeddedPath: './games/sketchchain/',
     accent: '#06D6A0',
     players: '2–10',
     name: { en: 'SketchChain', fr: 'SketchChain' },
@@ -218,6 +223,7 @@ export const GAMES = [
   {
     id: 'hotseat',
     url: 'https://hotseat.hariz.co.uk',
+    embeddedPath: './games/hotseat/',
     accent: '#F15BB5',
     players: '3–12',
     name: { en: 'HotSeat', fr: 'HotSeat' },
@@ -255,6 +261,7 @@ export const GAMES = [
   {
     id: 'highlow',
     url: 'https://highlow.hariz.co.uk',
+    embeddedPath: './games/highlow/',
     accent: '#FFD166',
     players: '2–12',
     name: { en: 'HighLow', fr: 'HighLow' },
@@ -406,6 +413,30 @@ export const GAMES = [
       {
         key: 'rounds',
         label: { en: 'Articles', fr: 'Articles' },
+        options: [
+          { value: 5, label: { en: '5', fr: '5' } },
+          { value: 8, label: { en: '8', fr: '8' } },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'vibecheck',
+    native: true,
+    accent: '#A855F7',
+    players: '3–10',
+    name: { en: 'VibeCheck', fr: 'VibeCheck' },
+    tagline: {
+      en: 'Secretly rank 5 items #1–#5 — see who reads the Vibe Master’s mind!',
+      fr: 'Classez secrètement 5 choix de #1 à #5 — devinez l’ordre du Vibe Master !',
+    },
+    defaultSettings: {
+      rounds: 5,
+    },
+    settingsSchema: [
+      {
+        key: 'rounds',
+        label: { en: 'Rounds', fr: 'Manches' },
         options: [
           { value: 5, label: { en: '5', fr: '5' } },
           { value: 8, label: { en: '8', fr: '8' } },

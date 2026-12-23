@@ -19,10 +19,16 @@ import {
   TrendingUp,
   Pencil,
   MessageSquareQuote,
+  ListOrdered,
+  Film,
+  Crown,
 } from 'lucide-react';
 import { GAMES } from '../gamesCatalog';
 import { LobbyHostNet, generateRoomCode } from '../net/lobbyNet';
 import { subscribeScoreboard, resetTonightScoreboard } from '../net/scoreboard';
+import { subscribeHighlights, clearHighlights } from '../net/highlights';
+import { useWakeLock } from '../hooks/useWakeLock';
+import FullscreenBtn from './FullscreenBtn';
 import { HostReactionOverlay } from './ReactionOverlay';
 import NativeGameShell from '../games/NativeGameShell';
 import { t } from '../i18n';
@@ -40,6 +46,7 @@ const GAME_ICONS = {
   emojirush: Smile,
   ransomnote: Scissors,
   wikiredact: FileSearch,
+  vibecheck: ListOrdered,
 };
 
 export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack }) {
@@ -60,7 +67,11 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack 
   const [activeNativeGame, setActiveNativeGame] = useState(null);
   const [scoreScope, setScoreScope] = useState('tonight'); // 'tonight' | 'alltime'
   const [scores, setScores] = useState([]);
+  const [highlights, setHighlights] = useState([]);
+  const [showHighlights, setShowHighlights] = useState(false);
   const [error, setError] = useState(null);
+
+  useWakeLock(true);
 
   const netRef = useRef(null);
 
@@ -79,11 +90,16 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack 
       .catch(() => {});
   }, [roomCode]);
 
-  // Subscribe to Persistent Trophy Leaderboard (Tonight or All-Time)
+  // Subscribe to Persistent Trophy Leaderboard & Night Highlights
   useEffect(() => {
     const unsub = subscribeScoreboard(roomCode, scoreScope, setScores);
     return () => unsub();
   }, [roomCode, scoreScope]);
+
+  useEffect(() => {
+    const unsub = subscribeHighlights(roomCode, setHighlights);
+    return () => unsub();
+  }, [roomCode]);
 
   // Connect LobbyHostNet
   useEffect(() => {
@@ -127,31 +143,25 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack 
     if (launching) return;
     setLaunching(true);
     try {
-      if (selectedGame.native) {
-        await netRef.current?.startNativeGame({
+      // Write launch settings node so embedded games (like Hitster Andia/Classic) pick up settings
+      if (selectedGame.embeddedPath) {
+        await netRef.current?.launchGame({
           gameId: selectedGame.id,
+          gameUrl: '', // empty gameUrl prevents external redirect; activeGame handles zero-reload launch!
           settings: currentSettings,
         });
-        setActiveNativeGame({
-          gameId: selectedGame.id,
-          settings: currentSettings,
-        });
-        setLaunching(false);
-        return;
       }
 
-      await netRef.current?.launchGame({
+      // ALL 12 games now launch zero-reload directly inside hariz.co.uk!
+      await netRef.current?.startNativeGame({
         gameId: selectedGame.id,
-        gameUrl: selectedGame.url,
         settings: currentSettings,
       });
-      // Give phones a brief moment to receive the launch event before host redirects
-      setTimeout(() => {
-        const target = `${selectedGame.url}/?host=1&room=${encodeURIComponent(
-          roomCode
-        )}&from=lobby&lang=${encodeURIComponent(lang)}`;
-        window.location.href = target;
-      }, 450);
+      setActiveNativeGame({
+        gameId: selectedGame.id,
+        settings: currentSettings,
+      });
+      setLaunching(false);
     } catch (err) {
       setError(err?.message || 'Failed to launch');
       setLaunching(false);
@@ -186,12 +196,56 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack 
           <span className="brand-inline">HARIZ PARTY</span>
         </div>
         <div className="topbar-right">
+          {highlights.length > 0 && (
+            <button className="ghost-btn" onClick={() => setShowHighlights((v) => !v)}>
+              <Film size={15} color="#FFD166" /> {lang === 'fr' ? 'Moments' : 'Recap'} ({highlights.length})
+            </button>
+          )}
+          <FullscreenBtn />
           <button className="ghost-btn" onClick={handleNewRoom}>
             <RefreshCw size={15} /> {t(lang, 'newRoom')}
           </button>
           <LangToggle lang={lang} onChange={onLangChange} />
         </div>
       </header>
+
+      {showHighlights && (
+        <div className="panel" style={{ marginBottom: '1rem', borderColor: '#FFD166' }}>
+          <div className="section-head" style={{ justifyContent: 'space-between', width: '100%' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+              <Film size={18} color="#FFD166" />
+              <h3 style={{ margin: 0 }}>{lang === 'fr' ? 'Récap de la soirée' : 'Tonight’s Highlight Reel'}</h3>
+            </span>
+            <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <button className="ghost-btn" onClick={() => clearHighlights(roomCode)}>
+                Clear
+              </button>
+              <button className="ghost-btn" onClick={() => setShowHighlights(false)}>
+                <X size={15} />
+              </button>
+            </div>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '0.65rem', marginTop: '0.75rem' }}>
+            {highlights.map((h, i) => (
+              <div
+                key={`${h.ts}-${i}`}
+                style={{
+                  padding: '0.75rem 0.9rem',
+                  borderRadius: 12,
+                  background: 'rgba(255,255,255,0.04)',
+                  borderLeft: `3px solid ${h.color || '#FFD166'}`,
+                }}
+              >
+                <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase' }}>
+                  {h.gameName}
+                </div>
+                <div style={{ fontWeight: 800, marginTop: '0.2rem' }}>{h.title}</div>
+                {h.detail && <div style={{ fontSize: '0.82rem', color: '#FFD166', marginTop: '0.15rem' }}>{h.detail}</div>}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {error && <div className="error-banner">{error}</div>}
 
@@ -221,20 +275,35 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack 
               <div className="empty-players">{t(lang, 'noPlayersYet')}</div>
             ) : (
               <ul className="player-list">
-                {players.map((p) => (
-                  <li key={p.id} className={`player-chip ${p.connected === false ? 'offline' : ''}`}>
-                    <span className="player-dot" style={{ background: p.color || '#3A86FF' }} />
-                    <span className="player-name">{p.name}</span>
-                    <span className="player-lang-pill">{(p.lang || 'en').toUpperCase()}</span>
-                    <button
-                      className="kick-btn"
-                      onClick={() => netRef.current?.kickPlayer(p.id)}
-                      title="Remove"
-                    >
-                      <X size={14} />
-                    </button>
-                  </li>
-                ))}
+                {players.map((p) => {
+                  const isChamp =
+                    scores.length > 0 &&
+                    scores[0].name.toLowerCase().trim() === (p.name || '').toLowerCase().trim();
+                  return (
+                    <li key={p.id} className={`player-chip ${p.connected === false ? 'offline' : ''}`}>
+                      <span className="player-dot" style={{ background: p.color || '#3A86FF' }} />
+                      <span className="player-name">
+                        {isChamp && (
+                          <Crown
+                            size={14}
+                            color="#FFD166"
+                            style={{ marginRight: 4, verticalAlign: '-2px' }}
+                            title="Defending Champ"
+                          />
+                        )}
+                        {p.name}
+                      </span>
+                      <span className="player-lang-pill">{(p.lang || 'en').toUpperCase()}</span>
+                      <button
+                        className="kick-btn"
+                        onClick={() => netRef.current?.kickPlayer(p.id)}
+                        title="Remove"
+                      >
+                        <X size={14} />
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>

@@ -882,3 +882,13 @@ button {
 .reaction-btn:active:not(:disabled) {
   transform: scale(1.2);
 }
+
+.shell-float-bar {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}

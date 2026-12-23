@@ -1,0 +1,9 @@
+{
+  "name": "HARIZ PARTY — Family Game Night",
+  "short_name": "Hariz Party",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0e1a",
+  "theme_color": "#0b0e1a",
+  "orientation": "any"
+}

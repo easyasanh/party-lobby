@@ -9,6 +9,8 @@ import {
   saveSession,
 } from '../net/lobbyNet';
 import { t } from '../i18n';
+import { useWakeLock } from '../hooks/useWakeLock';
+import FullscreenBtn from './FullscreenBtn';
 import { PlayerReactionBar } from './ReactionOverlay';
 import NativeGameShell from '../games/NativeGameShell';
 import LangToggle from './LangToggle';
@@ -43,6 +45,8 @@ export default function PlayerLobby({
   const clientRef = useRef(null);
   const langRef = useRef(lang);
   langRef.current = lang;
+
+  useWakeLock(joined);
 
   const connectToRoom = (code, playerName, playerColor) => {
     const cleanCode = code.toUpperCase().trim();
@@ -156,7 +160,10 @@ export default function PlayerLobby({
           {joined ? <LogOut size={15} /> : <ArrowLeft size={15} />}
           {joined ? t(lang, 'leaveLobby') : t(lang, 'backHome')}
         </button>
-        <LangToggle lang={lang} onChange={handleLangChange} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+          <FullscreenBtn compact />
+          <LangToggle lang={lang} onChange={handleLangChange} />
+        </div>
       </header>
 
       {!joined ? (
