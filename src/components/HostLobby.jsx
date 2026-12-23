@@ -18,6 +18,7 @@ import {
   Flame,
   TrendingUp,
   Pencil,
+  MessageSquareQuote,
 } from 'lucide-react';
 import { GAMES } from '../gamesCatalog';
 import { LobbyHostNet, generateRoomCode } from '../net/lobbyNet';
@@ -30,7 +31,7 @@ import LangToggle from './LangToggle';
 const GAME_ICONS = {
   wavelength: Gauge,
   fakeartist: Brush,
-  justone: Sparkles,
+  justone: MessageSquareQuote,
   hitster: Disc3,
   sketchchain: Pencil,
   hotseat: Flame,

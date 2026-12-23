@@ -149,10 +149,19 @@ export const GAMES = [
       fr: 'Écoutez des hits, placez-les dans le temps et volez des cartes',
     },
     defaultSettings: {
+      gameMode: 'custom',
       winTarget: 10,
       audioSource: 'itunes',
     },
     settingsSchema: [
+      {
+        key: 'gameMode',
+        label: { en: 'Game Mode', fr: 'Mode de jeu' },
+        options: [
+          { value: 'custom', label: { en: 'Andia', fr: 'Andia' } },
+          { value: 'traditional', label: { en: 'Classic', fr: 'Classique' } },
+        ],
+      },
       {
         key: 'winTarget',
         label: { en: 'Cards to Win', fr: 'Cartes pour gagner' },
