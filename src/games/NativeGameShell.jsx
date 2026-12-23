@@ -91,14 +91,15 @@ export default function NativeGameShell({
 
   // Embedded same-origin game (all 7 classic Hariz Party games)
   if (!Component && gameMeta?.embeddedPath) {
+    const ver = typeof __BUILD_VERSION__ !== 'undefined' ? __BUILD_VERSION__ : '';
     const query =
       role === 'host'
-        ? `?host=1&room=${encodeURIComponent(roomCode)}&from=lobby&embed=1&lang=${encodeURIComponent(lang)}`
+        ? `?host=1&room=${encodeURIComponent(roomCode)}&from=lobby&embed=1&lang=${encodeURIComponent(lang)}&v=${ver}`
         : `?room=${encodeURIComponent(roomCode)}&pid=${encodeURIComponent(
             me?.id || ''
           )}&name=${encodeURIComponent(me?.name || '')}&color=${encodeURIComponent(
             me?.color || '#3A86FF'
-          )}&lang=${encodeURIComponent(lang)}&from=lobby&embed=1`;
+          )}&lang=${encodeURIComponent(lang)}&from=lobby&embed=1&v=${ver}`;
 
     const iframeSrc = `${gameMeta.embeddedPath}${query}`;
 

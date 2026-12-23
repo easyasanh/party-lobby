@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Tv, Smartphone, Sparkles, ExternalLink } from 'lucide-react';
 import { getInitialLang, saveLang, t } from './i18n';
+import { useAutoUpdate } from './hooks/useAutoUpdate';
 import LangToggle from './components/LangToggle';
 import FullscreenBtn from './components/FullscreenBtn';
 import HostLobby from './components/HostLobby';
@@ -21,6 +22,7 @@ function getUrlParams() {
 export default function App() {
   const initial = getUrlParams();
   const [lang, setLang] = useState(getInitialLang);
+  useAutoUpdate(false);
   const [role, setRole] = useState(() => {
     if (initial.host) return 'host';
     if (initial.room) return 'player';
