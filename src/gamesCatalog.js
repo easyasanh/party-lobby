@@ -50,7 +50,7 @@ export const GAMES = [
           { value: 'all', label: { en: 'All Cards', fr: 'Toutes' } },
           { value: 'universal', label: { en: 'Universal', fr: 'Universel' } },
           { value: 'quirky', label: { en: 'Quirky', fr: 'Décalé' } },
-          { value: 'family', label: { en: 'Family', fr: 'Famille' } },
+          { value: 'family', label: { en: 'Everyday', fr: 'Quotidien' } },
         ],
       },
     ],
@@ -250,7 +250,7 @@ export const GAMES = [
         label: { en: 'Prompt Pack', fr: 'Pack de questions' },
         options: [
           { value: 'all', label: { en: 'All Packs', fr: 'Tous' } },
-          { value: 'family', label: { en: 'Family', fr: 'Famille' } },
+          { value: 'family', label: { en: 'Wholesome', fr: 'Sympa' } },
           { value: 'chaos', label: { en: 'Party Chaos', fr: 'Chaos' } },
           { value: 'deep', label: { en: 'Spicy / Deep', fr: 'Pimenté' } },
         ],
