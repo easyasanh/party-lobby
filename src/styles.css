@@ -1309,7 +1309,6 @@ body {
 .vc-shell,
 .bsq-shell,
 .er-shell,
-.rn-shell,
 .wr-shell {
   background-color: #14453a !important;
   background-image: radial-gradient(rgba(0, 0, 0, 0.085) 1px, transparent 0) !important;
@@ -1353,12 +1352,10 @@ body {
 .unified-stage .bsq-topbar .bsq-back-btn,
 .unified-stage .bsq-topbar .bsq-pill-muted,
 .unified-stage .er-topbar .er-topbar-left .er-btn-ghost,
-.unified-stage .rn-topbar .rn-topbar-left .rn-btn-ghost,
 .unified-stage .vc-topbar .vc-topbar-left .vc-btn-ghost,
 .unified-stage .wr-header .wr-header-actions button:last-child,
 .unified-stage .bsq-room-pill,
 .unified-stage .er-room-pill,
-.unified-stage .rn-room-pill,
 .unified-stage .vc-room-pill,
 .unified-stage .wr-room-pill {
   display: none !important;

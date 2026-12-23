@@ -13,7 +13,6 @@ import {
   Trophy,
   Bomb,
   Smile,
-  Scissors,
   FileSearch,
   Flame,
   TrendingUp,
@@ -44,7 +43,6 @@ const GAME_ICONS = {
   highlow: TrendingUp,
   bombsquad: Bomb,
   emojirush: Smile,
-  ransomnote: Scissors,
   wikiredact: FileSearch,
   vibecheck: ListOrdered,
 };

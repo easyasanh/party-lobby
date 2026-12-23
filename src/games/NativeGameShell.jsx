@@ -10,14 +10,12 @@ import { HostReactionOverlay, PlayerReactionBar } from '../components/ReactionOv
 
 const BombSquad = lazy(() => import('./BombSquad'));
 const EmojiRush = lazy(() => import('./EmojiRush'));
-const RansomNote = lazy(() => import('./RansomNote'));
 const WikiRedact = lazy(() => import('./WikiRedact'));
 const VibeCheck = lazy(() => import('./VibeCheck'));
 
 const GAME_COMPONENTS = {
   bombsquad: BombSquad,
   emojirush: EmojiRush,
-  ransomnote: RansomNote,
   wikiredact: WikiRedact,
   vibecheck: VibeCheck,
 };

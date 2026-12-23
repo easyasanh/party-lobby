@@ -337,8 +337,8 @@ export const GAMES = [
     players: '3–10',
     name: { en: 'EmojiRush', fr: 'EmojiRush' },
     tagline: {
-      en: 'Describe a movie or song using only emojis while everyone races to buzz in',
-      fr: 'Faites deviner un film ou une chanson en emojis pendant que les autres buzzent',
+      en: 'Describe everyday words and things using only emojis while everyone races to buzz in',
+      fr: 'Faites deviner des mots et objets du quotidien en emojis pendant que les autres buzzent',
     },
     defaultSettings: {
       rounds: 8,
@@ -356,39 +356,6 @@ export const GAMES = [
       {
         key: 'roundSeconds',
         label: { en: 'Timer', fr: 'Chrono' },
-        options: [
-          { value: 45, label: { en: '45s', fr: '45s' } },
-          { value: 60, label: { en: '60s', fr: '60s' } },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'ransomnote',
-    native: true,
-    accent: '#EC4899',
-    players: '3–10',
-    name: { en: 'RansomNote', fr: 'RansomNote' },
-    tagline: {
-      en: 'Build funny answers using random fridge-magnet word tiles',
-      fr: 'Composez des réponses avec des mots magnétiques tirés au hasard',
-    },
-    defaultSettings: {
-      rounds: 5,
-      buildSeconds: 60,
-    },
-    settingsSchema: [
-      {
-        key: 'rounds',
-        label: { en: 'Rounds', fr: 'Manches' },
-        options: [
-          { value: 5, label: { en: '5', fr: '5' } },
-          { value: 8, label: { en: '8', fr: '8' } },
-        ],
-      },
-      {
-        key: 'buildSeconds',
-        label: { en: 'Build Time', fr: 'Temps' },
         options: [
           { value: 45, label: { en: '45s', fr: '45s' } },
           { value: 60, label: { en: '60s', fr: '60s' } },
