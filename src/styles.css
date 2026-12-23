@@ -883,14 +883,27 @@ button {
   transform: scale(1.2);
 }
 
-.shell-float-bar {
-  position: fixed;
-  top: 10px;
-  left: 10px;
-  z-index: 600;
-  display: flex;
+.fs-icon-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0 !important;
+  display: inline-flex !important;
   align-items: center;
-  gap: 0.4rem;
+  justify-content: center;
+}
+
+.shell-fs-corner {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 650;
+}
+
+.shell-lobby-corner {
+  position: fixed;
+  bottom: 14px;
+  left: 14px;
+  z-index: 650;
 }
 
 /* ==========================================================================

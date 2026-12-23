@@ -204,14 +204,14 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack 
         <div className="topbar-right">
           {highlights.length > 0 && (
             <button className="ghost-btn" onClick={() => setShowHighlights((v) => !v)}>
-              <Film size={15} color="#FFD166" /> {lang === 'fr' ? 'Moments' : 'Recap'} ({highlights.length})
+              <Film size={15} color="#e59f3c" /> {lang === 'fr' ? 'Moments' : 'Recap'} ({highlights.length})
             </button>
           )}
-          <FullscreenBtn />
           <button className="ghost-btn" onClick={handleNewRoom}>
             <RefreshCw size={15} /> {t(lang, 'newRoom')}
           </button>
           <LangToggle lang={lang} onChange={onLangChange} />
+          <FullscreenBtn />
         </div>
       </header>
 

@@ -161,8 +161,8 @@ export default function PlayerLobby({
           {joined ? t(lang, 'leaveLobby') : t(lang, 'backHome')}
         </button>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-          <FullscreenBtn compact />
           <LangToggle lang={lang} onChange={handleLangChange} />
+          <FullscreenBtn />
         </div>
       </header>
 

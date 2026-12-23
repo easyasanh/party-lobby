@@ -53,22 +53,26 @@ export default function NativeGameShell({
       <div style={{ position: 'fixed', inset: 0, background: '#0b0e1a', zIndex: 50 }}>
         {role === 'host' && <HostReactionOverlay roomCode={roomCode} soundEnabled />}
 
-        {/* Subtle, non-intrusive floating Lobby + Fullscreen pill on Host */}
+        {/* Top-right icon-only Fullscreen toggle */}
+        <div className="shell-fs-corner">
+          <FullscreenBtn />
+        </div>
+
+        {/* Bottom-left subtle Back to Lobby button (never covers top game logos/headers) */}
         {role === 'host' && (
-          <div className="shell-float-bar">
+          <div className="shell-lobby-corner">
             <button
               type="button"
               className="ghost-btn"
               onClick={onReturnToLobby}
               style={{
-                background: 'rgba(11, 14, 26, 0.88)',
-                borderColor: 'rgba(255,255,255,0.2)',
+                background: 'rgba(17, 19, 18, 0.9)',
+                borderColor: 'rgba(244,235,217,0.25)',
                 backdropFilter: 'blur(8px)',
               }}
             >
-              <ArrowLeft size={14} /> {lang === 'fr' ? 'Lobby' : 'Lobby'}
+              <ArrowLeft size={14} /> Lobby
             </button>
-            <FullscreenBtn compact />
           </div>
         )}
 
@@ -120,6 +124,9 @@ export default function NativeGameShell({
 
   return (
     <div style={{ position: 'relative', minHeight: '100vh' }}>
+      <div className="shell-fs-corner">
+        <FullscreenBtn />
+      </div>
       {role === 'host' && <HostReactionOverlay roomCode={roomCode} soundEnabled />}
       <Suspense
         fallback={

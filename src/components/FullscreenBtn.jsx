@@ -1,25 +1,39 @@
 import React, { useEffect, useState } from 'react';
 import { Maximize2, Minimize2 } from 'lucide-react';
 
-export default function FullscreenBtn({ compact = false }) {
-  const [isFs, setIsFs] = useState(false);
+function getFullscreenEl() {
+  if (typeof document === 'undefined') return null;
+  return (
+    document.fullscreenElement ||
+    document.webkitFullscreenElement ||
+    document.mozFullScreenElement ||
+    document.msFullscreenElement ||
+    null
+  );
+}
+
+export default function FullscreenBtn({ className = '' }) {
+  const [isFs, setIsFs] = useState(() => Boolean(getFullscreenEl()));
 
   const supported =
     typeof document !== 'undefined' &&
     Boolean(
       document.documentElement.requestFullscreen ||
-        document.documentElement.webkitRequestFullscreen
+        document.documentElement.webkitRequestFullscreen ||
+        document.documentElement.mozRequestFullScreen
     );
 
   useEffect(() => {
-    const onChange = () => {
-      setIsFs(Boolean(document.fullscreenElement || document.webkitFullscreenElement));
-    };
-    document.addEventListener('fullscreenchange', onChange);
-    document.addEventListener('webkitfullscreenchange', onChange);
+    const sync = () => setIsFs(Boolean(getFullscreenEl()));
+    document.addEventListener('fullscreenchange', sync);
+    document.addEventListener('webkitfullscreenchange', sync);
+    document.addEventListener('mozfullscreenchange', sync);
+    window.addEventListener('resize', sync);
     return () => {
-      document.removeEventListener('fullscreenchange', onChange);
-      document.removeEventListener('webkitfullscreenchange', onChange);
+      document.removeEventListener('fullscreenchange', sync);
+      document.removeEventListener('webkitfullscreenchange', sync);
+      document.removeEventListener('mozfullscreenchange', sync);
+      window.removeEventListener('resize', sync);
     };
   }, []);
 
@@ -27,29 +41,33 @@ export default function FullscreenBtn({ compact = false }) {
 
   const toggle = async () => {
     try {
-      if (!isFs) {
+      const active = getFullscreenEl();
+      if (!active) {
         const el = document.documentElement;
         if (el.requestFullscreen) await el.requestFullscreen();
-        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
+        else if (el.mozRequestFullScreen) await el.mozRequestFullScreen();
+        setIsFs(true);
       } else {
         if (document.exitFullscreen) await document.exitFullscreen();
-        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+        else if (document.mozCancelFullScreen) await document.mozCancelFullScreen();
+        setIsFs(false);
       }
     } catch {
-      // Ignore fullscreen denial
+      setIsFs(Boolean(getFullscreenEl()));
     }
   };
 
   return (
     <button
       type="button"
-      className="ghost-btn"
+      className={`ghost-btn fs-icon-btn ${className}`.trim()}
       onClick={toggle}
       title={isFs ? 'Exit Fullscreen' : 'Fullscreen'}
-      style={compact ? { padding: '0.4rem 0.6rem' } : undefined}
+      aria-label={isFs ? 'Exit Fullscreen' : 'Fullscreen'}
     >
-      {isFs ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
-      {!compact && (isFs ? 'Exit' : 'Fullscreen')}
+      {isFs ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
     </button>
   );
 }
