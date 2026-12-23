@@ -741,7 +741,7 @@ export default function EmojiRush({
     }
   }, [gameState?.sfxEvent?.nonce]);
 
-  // Pop SFX when a new emoji tile appears on projector
+  // Pop SFX when a new emoji tile appears on main screen
   useEffect(() => {
     const count = Array.isArray(gameState?.emojis) ? gameState.emojis.length : 0;
     if (count > prevEmojiCountRef.current) {

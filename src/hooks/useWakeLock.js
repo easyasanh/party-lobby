@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-// Keeps phone/projector screens awake during game night (eliminates sleep disconnects!)
+// Keeps phone/main screen screens awake during game night (eliminates sleep disconnects!)
 export function useWakeLock(active = true) {
   useEffect(() => {
     if (!active || typeof navigator === 'undefined' || !('wakeLock' in navigator)) return;

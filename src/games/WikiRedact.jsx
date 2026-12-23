@@ -536,7 +536,7 @@ const COPY = {
     playAgain: 'Play Again',
     returnLobby: 'Return to Lobby',
     awardedNote: 'Trophy points awarded: 1st +3, 2nd +2, 3rd +1',
-    waitingHost: 'Watch the projector!',
+    waitingHost: 'Watch the main screen!',
     hits: 'matches',
     hitSingular: 'match',
     alreadyGuessed: 'Already revealed!',
@@ -545,7 +545,7 @@ const COPY = {
     wrongTitle: 'Not the title! Cooldown...',
     cooldownWait: 'Wait',
     youSolvedIt: 'YOU SOLVED IT! +200 PTS',
-    roundOverPhone: 'Round complete! Look at the projector.',
+    roundOverPhone: 'Round complete! Look at the main screen.',
     yourRecent: 'Your guesses',
     hintRevealed: 'Host revealed 3 hint words!',
     wrongTitleFeed: 'tried title',
@@ -583,7 +583,7 @@ const COPY = {
     playAgain: 'Rejouer',
     returnLobby: 'Retour au salon',
     awardedNote: 'Points trophée attribués : 1er +3, 2e +2, 3e +1',
-    waitingHost: 'Regardez le projecteur !',
+    waitingHost: 'Regardez le écran principal !',
     hits: 'trouvés',
     hitSingular: 'trouvé',
     alreadyGuessed: 'Déjà révélé !',
@@ -592,7 +592,7 @@ const COPY = {
     wrongTitle: 'Mauvais titre ! Pause...',
     cooldownWait: 'Attendez',
     youSolvedIt: 'VOUS AVEZ TROUVÉ ! +200 PTS',
-    roundOverPhone: 'Manche terminée ! Regardez le projecteur.',
+    roundOverPhone: 'Manche terminée ! Regardez le écran principal.',
     yourRecent: 'Vos essais',
     hintRevealed: 'L’hôte a révélé 3 mots indices !',
     wrongTitleFeed: 'a tenté le titre',
@@ -1670,7 +1670,7 @@ export default function WikiRedact({
           </div>
         </header>
 
-        {/* Main 2-Column Projector Layout */}
+        {/* Main 2-Column Main Screen Layout */}
         <div className="wr-host-grid">
           {/* Left: Wikipedia Redacted Article Dossier */}
           <main className="wr-article-col">
