@@ -894,8 +894,8 @@ button {
 
 .shell-fs-corner {
   position: fixed;
-  top: 12px;
-  right: 12px;
+  bottom: 14px;
+  right: 14px;
   z-index: 650;
 }
 
@@ -936,15 +936,21 @@ body {
   color: #f4ebd9 !important;
 }
 
-.lang-quiet-btn {
-  opacity: 0.72;
-  font-size: 0.75rem !important;
-  letter-spacing: 0.08em;
-  padding: 6px 10px !important;
+.lang-toggle {
+  background: #111312 !important;
+  border: 1px solid rgba(244, 235, 217, 0.22) !important;
+  border-radius: 4px !important;
 }
 
-.lang-quiet-btn:hover {
-  opacity: 1;
+.lang-btn {
+  border-radius: 3px !important;
+  color: #b8c7be !important;
+}
+
+.lang-btn.active {
+  background: #e59f3c !important;
+  color: #111312 !important;
+  font-weight: 900 !important;
 }
 
 /* Landing */
