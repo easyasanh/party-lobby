@@ -191,7 +191,6 @@ export default function PlayerLobby({
               maxLength={4}
               value={roomCode}
               onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
-              placeholder="ABCD"
               className="code-input"
               required
             />
@@ -204,7 +203,6 @@ export default function PlayerLobby({
               maxLength={18}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder={t(lang, 'namePlaceholder')}
               required
             />
           </label>

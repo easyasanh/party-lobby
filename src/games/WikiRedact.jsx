@@ -1922,9 +1922,6 @@ export default function WikiRedact({
                 className={`wr-phone-input ${inputMode === 'solve' ? 'wr-input-solve' : ''}`}
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
-                placeholder={
-                  inputMode === 'solve' ? t.titlePlaceholder : t.wordPlaceholder
-                }
                 autoComplete="off"
                 autoCorrect="off"
                 autoCapitalize="none"

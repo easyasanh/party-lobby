@@ -1641,7 +1641,6 @@ export default function EmojiRush({
                     className="er-native-input"
                     value={nativeInput}
                     onChange={handleNativeInputChange}
-                    placeholder={L.nativePlaceholder}
                   />
                   {inputWarning && <div className="er-input-warn">{inputWarning}</div>}
                 </div>
@@ -1743,7 +1742,6 @@ export default function EmojiRush({
                     className="er-guess-input"
                     value={guessText}
                     onChange={(e) => setGuessText(e.target.value)}
-                    placeholder={L.typeGuessOpt}
                     maxLength={80}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && cooldownLeft === 0 && !buzzPending) {

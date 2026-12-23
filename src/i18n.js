@@ -112,5 +112,5 @@ export const STRINGS = {
 };
 
 export function t(lang, key) {
-  return STRINGS[lang]?.[key] || STRINGS.en[key] || key;
+  return STRINGS[lang]?.[key] ?? STRINGS.en[key] ?? key;
 }
