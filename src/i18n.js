@@ -36,7 +36,7 @@ export const STRINGS = {
     title: 'BOARDROOM ARCADE',
     subtitle:
       'Open this on the main screen, scan in on your phones, pick a game, and play together.',
-    hostTitle: 'Host on TV / Laptop',
+    hostTitle: 'Host on The Big Screen',
     hostDesc:
       'Open on the big screen to display the QR code, choose a game, configure settings, and run the show.',
     joinTitle: 'Join on Phone',
@@ -59,7 +59,7 @@ export const STRINGS = {
     namePlaceholder: '',
     colorLabel: 'Pick Your Color',
     joinBtn: 'Join Lobby',
-    roomNotFound: 'Room not found. Double-check the 4-letter code on the TV.',
+    roomNotFound: 'Room not found. Double-check the 4-letter code on the big screen.',
     connecting: 'Connecting...',
     reconnecting: 'Reconnecting...',
     connected: 'Connected',
@@ -75,7 +75,7 @@ export const STRINGS = {
     title: 'BOARDROOM ARCADE',
     subtitle:
       'Affichez sur l’écran principal, scannez avec vos téléphones, choisissez un jeu et jouez ensemble.',
-    hostTitle: 'Animer sur la Télé',
+    hostTitle: 'Animer sur le Grand Écran',
     hostDesc:
       'Ouvrez sur l’écran principal pour afficher le code QR, choisir le jeu, régler les options et lancer la partie.',
     joinTitle: 'Rejoindre sur Téléphone',
@@ -98,7 +98,7 @@ export const STRINGS = {
     namePlaceholder: '',
     colorLabel: 'Choisissez votre couleur',
     joinBtn: 'Rejoindre',
-    roomNotFound: 'Salon introuvable. Vérifiez le code à 4 lettres sur la télé.',
+    roomNotFound: 'Salon introuvable. Vérifiez le code à 4 lettres sur le grand écran.',
     connecting: 'Connexion...',
     reconnecting: 'Reconnexion...',
     connected: 'Connecté',
