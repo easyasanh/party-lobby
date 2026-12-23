@@ -58,7 +58,7 @@ export default function NativeGameShell({
       <div className="unified-topbar-left">
         {role === 'host' ? (
           <button type="button" className="ghost-btn" onClick={onReturnToLobby}>
-            <ArrowLeft size={15} /> {lang === 'fr' ? 'Jeux' : 'Games'}
+            <ArrowLeft size={15} /> {lang === 'fr' ? 'Accueil' : 'Home'}
           </button>
         ) : (
           <span className="unified-player-pill">

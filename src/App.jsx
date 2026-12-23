@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Tv, Smartphone, Sparkles, ExternalLink } from 'lucide-react';
 import { getInitialLang, saveLang, t } from './i18n';
 import LangToggle from './components/LangToggle';
+import FullscreenBtn from './components/FullscreenBtn';
 import HostLobby from './components/HostLobby';
 import PlayerLobby from './components/PlayerLobby';
 
@@ -68,8 +69,9 @@ export default function App() {
 
   return (
     <div className="landing">
-      <div className="landing-lang">
+      <div className="landing-lang" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
         <LangToggle lang={lang} onChange={handleLangChange} />
+        <FullscreenBtn />
       </div>
 
       <div className="brand-badge">
