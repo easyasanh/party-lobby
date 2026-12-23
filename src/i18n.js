@@ -33,7 +33,7 @@ export function saveLang(lang) {
 export const STRINGS = {
   en: {
     badge: 'Family Game Night Hub',
-    title: 'BOARDROOM GAMES',
+    title: 'BOARDROOM ARCADE',
     subtitle:
       'Put this on the TV, scan in on your phones, pick a game, and play together — in English or Français.',
     hostTitle: 'Host on TV / Laptop',
@@ -73,7 +73,7 @@ export const STRINGS = {
   },
   fr: {
     badge: 'Salon de Jeux en Famille',
-    title: 'BOARDROOM GAMES',
+    title: 'BOARDROOM ARCADE',
     subtitle:
       'Affichez sur la télé, scannez avec vos téléphones, choisissez un jeu et jouez ensemble — en français ou en anglais.',
     hostTitle: 'Animer sur la Télé',

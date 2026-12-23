@@ -77,7 +77,7 @@ export default function NativeGameShell({
             <span>{me?.name || 'Player'}</span>
           </span>
         )}
-        <span className="brand-inline unified-brand">BOARDROOM GAMES</span>
+        <span className="brand-inline unified-brand">BOARDROOM ARCADE</span>
         <span className="unified-game-crumb">{gameTitle}</span>
       </div>
 
