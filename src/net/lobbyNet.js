@@ -82,6 +82,7 @@ export class LobbyHostNet {
             updatedAt: Date.now(),
           },
           launch: null,
+          activeGame: null,
         });
       } else {
         await set(lobbyRef, {
@@ -92,6 +93,7 @@ export class LobbyHostNet {
             createdAt: Date.now(),
           },
           launch: null,
+          activeGame: null,
         });
       }
 
@@ -143,6 +145,25 @@ export class LobbyHostNet {
     await set(launchRef, payload);
   }
 
+  async startNativeGame({ gameId, settings }) {
+    if (this.destroyed) return;
+    const activeRef = ref(db, `lobbies/${this.roomCode}/activeGame`);
+    await set(
+      activeRef,
+      sanitizeForRtdb({
+        gameId,
+        settings,
+        startedAt: Date.now(),
+        nonce: Math.random().toString(36).slice(2, 10),
+      })
+    );
+  }
+
+  async stopNativeGame() {
+    if (this.destroyed) return;
+    await set(ref(db, `lobbies/${this.roomCode}/activeGame`), null).catch(() => {});
+  }
+
   destroy() {
     this.destroyed = true;
     for (const unsub of this.unsubs) {
@@ -167,6 +188,7 @@ export class LobbyClientNet {
     onLobbyMeta,
     onPlayersChange,
     onLaunch,
+    onActiveGame,
     onKicked,
   }) {
     this.roomCode = roomCode.toUpperCase().trim();
@@ -178,6 +200,7 @@ export class LobbyClientNet {
     this.onLobbyMeta = onLobbyMeta;
     this.onPlayersChange = onPlayersChange;
     this.onLaunch = onLaunch;
+    this.onActiveGame = onActiveGame;
     this.onKicked = onKicked;
 
     this.destroyed = false;
@@ -195,10 +218,19 @@ export class LobbyClientNet {
 
     try {
       const metaRef = ref(db, `lobbies/${this.roomCode}/meta`);
-      const snap = await get(metaRef);
+      let exists = false;
+      for (let i = 0; i < 12; i++) {
+        if (this.destroyed) return;
+        const snap = await get(metaRef);
+        if (snap.exists()) {
+          exists = true;
+          break;
+        }
+        if (i < 11) await new Promise((r) => setTimeout(r, 600));
+      }
       if (this.destroyed) return;
 
-      if (!snap.exists()) {
+      if (!exists) {
         this.onStatusChange?.('not_found');
         return;
       }
@@ -265,6 +297,14 @@ export class LobbyClientNet {
         this.onLaunch?.(launch);
       });
       this.unsubs.push(unsubLaunch);
+
+      // Zero-reload native game listener
+      const activeRef = ref(db, `lobbies/${this.roomCode}/activeGame`);
+      const unsubActive = onValue(activeRef, (aSnap) => {
+        if (this.destroyed) return;
+        this.onActiveGame?.(aSnap.val() || null);
+      });
+      this.unsubs.push(unsubActive);
     } catch {
       if (!this.destroyed) this.onStatusChange?.('reconnecting');
     }

@@ -9,6 +9,8 @@ import {
   saveSession,
 } from '../net/lobbyNet';
 import { t } from '../i18n';
+import { PlayerReactionBar } from './ReactionOverlay';
+import NativeGameShell from '../games/NativeGameShell';
 import LangToggle from './LangToggle';
 
 export default function PlayerLobby({
@@ -35,6 +37,7 @@ export default function PlayerLobby({
   const [lobbyMeta, setLobbyMeta] = useState(null);
   const [players, setPlayers] = useState([]);
   const [launchingGameName, setLaunchingGameName] = useState(null);
+  const [activeNativeGame, setActiveNativeGame] = useState(null);
   const [notice, setNotice] = useState(null);
 
   const clientRef = useRef(null);
@@ -75,6 +78,7 @@ export default function PlayerLobby({
       },
       onLobbyMeta: (meta) => setLobbyMeta(meta),
       onPlayersChange: (list) => setPlayers(list),
+      onActiveGame: (active) => setActiveNativeGame(active || null),
       onLaunch: (launch) => {
         const g = GAMES.find((item) => item.id === launch.gameId);
         setLaunchingGameName(g ? g.name[langRef.current] : launch.gameId);
@@ -129,6 +133,21 @@ export default function PlayerLobby({
   };
 
   const highlightedGame = GAMES.find((g) => g.id === lobbyMeta?.selectedGameId);
+
+  if (joined && activeNativeGame?.gameId) {
+    return (
+      <NativeGameShell
+        gameId={activeNativeGame.gameId}
+        role="player"
+        roomCode={roomCode}
+        players={players}
+        me={{ id: playerId, name, color }}
+        settings={activeNativeGame.settings}
+        lang={lang}
+        onReturnToLobby={() => setActiveNativeGame(null)}
+      />
+    );
+  }
 
   return (
     <div className="player-shell">
@@ -250,6 +269,7 @@ export default function PlayerLobby({
           )}
         </div>
       )}
+      {joined && <PlayerReactionBar roomCode={roomCode} playerName={name} />}
     </div>
   );
 }

@@ -10,9 +10,20 @@ import {
   Users,
   X,
   RefreshCw,
+  Trophy,
+  Bomb,
+  Smile,
+  Scissors,
+  FileSearch,
+  Flame,
+  TrendingUp,
+  Pencil,
 } from 'lucide-react';
 import { GAMES } from '../gamesCatalog';
 import { LobbyHostNet, generateRoomCode } from '../net/lobbyNet';
+import { subscribeScoreboard, resetTonightScoreboard } from '../net/scoreboard';
+import { HostReactionOverlay } from './ReactionOverlay';
+import NativeGameShell from '../games/NativeGameShell';
 import { t } from '../i18n';
 import LangToggle from './LangToggle';
 
@@ -21,6 +32,13 @@ const GAME_ICONS = {
   fakeartist: Brush,
   justone: Sparkles,
   hitster: Disc3,
+  sketchchain: Pencil,
+  hotseat: Flame,
+  highlow: TrendingUp,
+  bombsquad: Bomb,
+  emojirush: Smile,
+  ransomnote: Scissors,
+  wikiredact: FileSearch,
 };
 
 export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack }) {
@@ -38,6 +56,9 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack 
   });
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [launching, setLaunching] = useState(false);
+  const [activeNativeGame, setActiveNativeGame] = useState(null);
+  const [scoreScope, setScoreScope] = useState('tonight'); // 'tonight' | 'alltime'
+  const [scores, setScores] = useState([]);
   const [error, setError] = useState(null);
 
   const netRef = useRef(null);
@@ -56,6 +77,12 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack 
       .then(setQrDataUrl)
       .catch(() => {});
   }, [roomCode]);
+
+  // Subscribe to Persistent Trophy Leaderboard (Tonight or All-Time)
+  useEffect(() => {
+    const unsub = subscribeScoreboard(roomCode, scoreScope, setScores);
+    return () => unsub();
+  }, [roomCode, scoreScope]);
 
   // Connect LobbyHostNet
   useEffect(() => {
@@ -99,6 +126,19 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack 
     if (launching) return;
     setLaunching(true);
     try {
+      if (selectedGame.native) {
+        await netRef.current?.startNativeGame({
+          gameId: selectedGame.id,
+          settings: currentSettings,
+        });
+        setActiveNativeGame({
+          gameId: selectedGame.id,
+          settings: currentSettings,
+        });
+        setLaunching(false);
+        return;
+      }
+
       await netRef.current?.launchGame({
         gameId: selectedGame.id,
         gameUrl: selectedGame.url,
@@ -117,8 +157,26 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack 
     }
   };
 
+  if (activeNativeGame) {
+    return (
+      <NativeGameShell
+        gameId={activeNativeGame.gameId}
+        role="host"
+        roomCode={roomCode}
+        players={players}
+        settings={activeNativeGame.settings}
+        lang={lang}
+        onReturnToLobby={async () => {
+          await netRef.current?.stopNativeGame();
+          setActiveNativeGame(null);
+        }}
+      />
+    );
+  }
+
   return (
     <div className="host-shell">
+      <HostReactionOverlay roomCode={roomCode} soundEnabled />
       <header className="topbar">
         <div className="topbar-left">
           <button className="ghost-btn" onClick={onBack}>
@@ -177,6 +235,62 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack 
                   </li>
                 ))}
               </ul>
+            )}
+          </div>
+
+          {/* Persistent Game Night / All-Time Trophy Leaderboard */}
+          <div className="leaderboard-section">
+            <div className="section-head" style={{ justifyContent: 'space-between', width: '100%' }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                <Trophy size={16} color="#FFD166" />
+                <h3 style={{ margin: 0 }}>{lang === 'fr' ? 'Classement' : 'Trophy Board'}</h3>
+              </span>
+              <div className="seg-group" style={{ gap: '0.25rem' }}>
+                <button
+                  type="button"
+                  className={`seg-btn ${scoreScope === 'tonight' ? 'active' : ''}`}
+                  style={{ padding: '0.25rem 0.55rem', fontSize: '0.75rem' }}
+                  onClick={() => setScoreScope('tonight')}
+                >
+                  {lang === 'fr' ? 'Ce soir' : 'Tonight'}
+                </button>
+                <button
+                  type="button"
+                  className={`seg-btn ${scoreScope === 'alltime' ? 'active' : ''}`}
+                  style={{ padding: '0.25rem 0.55rem', fontSize: '0.75rem' }}
+                  onClick={() => setScoreScope('alltime')}
+                >
+                  {lang === 'fr' ? 'Global' : 'All-Time'}
+                </button>
+              </div>
+            </div>
+            {scores.length === 0 ? (
+              <div className="muted-sm" style={{ marginTop: '0.4rem' }}>
+                {lang === 'fr'
+                  ? 'Jouez une partie pour gagner des trophées !'
+                  : 'Finish any game to earn persistent trophies!'}
+              </div>
+            ) : (
+              <ul className="trophy-list">
+                {scores.slice(0, 8).map((s, idx) => (
+                  <li key={`${s.name}-${idx}`} className="trophy-row">
+                    <span className="trophy-rank">#{idx + 1}</span>
+                    <span className="player-dot" style={{ background: s.color || '#FFD166' }} />
+                    <span className="trophy-name">{s.name}</span>
+                    <span className="trophy-pts">🏆 {s.points}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {scoreScope === 'tonight' && scores.length > 0 && (
+              <button
+                type="button"
+                className="ghost-btn"
+                style={{ marginTop: '0.5rem', fontSize: '0.75rem', padding: '0.25rem 0.6rem' }}
+                onClick={() => resetTonightScoreboard(roomCode)}
+              >
+                {lang === 'fr' ? 'Réinitialiser ce soir' : 'Reset Tonight'}
+              </button>
             )}
           </div>
         </section>

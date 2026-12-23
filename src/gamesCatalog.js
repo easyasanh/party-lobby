@@ -281,4 +281,127 @@ export const GAMES = [
       },
     ],
   },
+  {
+    id: 'bombsquad',
+    native: true,
+    accent: '#EF4444',
+    players: '2–8',
+    name: { en: 'BombSquad', fr: 'BombSquad' },
+    tagline: {
+      en: 'Asymmetric co-op defusal — bomb on TV, split manual pages on phones!',
+      fr: 'Désamorçage coopératif — bombe à l’écran, manuel réparti sur les téléphones !',
+    },
+    defaultSettings: {
+      difficulty: 'normal',
+      timeSeconds: 180,
+    },
+    settingsSchema: [
+      {
+        key: 'timeSeconds',
+        label: { en: 'Bomb Timer', fr: 'Chrono' },
+        options: [
+          { value: 180, label: { en: '3:00 (Tense)', fr: '3:00 (Tendu)' } },
+          { value: 240, label: { en: '4:00 (Classic)', fr: '4:00 (Classique)' } },
+        ],
+      },
+      {
+        key: 'difficulty',
+        label: { en: 'Difficulty', fr: 'Difficulté' },
+        options: [
+          { value: 'normal', label: { en: 'Normal', fr: 'Normal' } },
+          { value: 'hard', label: { en: 'Hard', fr: 'Difficile' } },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'emojirush',
+    native: true,
+    accent: '#F59E0B',
+    players: '3–10',
+    name: { en: 'EmojiRush', fr: 'EmojiRush' },
+    tagline: {
+      en: 'Build a movie or song live in emojis — race to buzz in & guess!',
+      fr: 'Faites deviner un film ou une chanson en emojis — buzzez le plus vite !',
+    },
+    defaultSettings: {
+      rounds: 8,
+      roundSeconds: 60,
+    },
+    settingsSchema: [
+      {
+        key: 'rounds',
+        label: { en: 'Rounds', fr: 'Manches' },
+        options: [
+          { value: 8, label: { en: '8', fr: '8' } },
+          { value: 12, label: { en: '12', fr: '12' } },
+        ],
+      },
+      {
+        key: 'roundSeconds',
+        label: { en: 'Timer', fr: 'Chrono' },
+        options: [
+          { value: 45, label: { en: '45s', fr: '45s' } },
+          { value: 60, label: { en: '60s', fr: '60s' } },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'ransomnote',
+    native: true,
+    accent: '#EC4899',
+    players: '3–10',
+    name: { en: 'RansomNote', fr: 'RansomNote' },
+    tagline: {
+      en: 'Craft chaotic funny answers using random fridge-magnet word tiles!',
+      fr: 'Créez des réponses hilarantes avec des mots magnétiques aléatoires !',
+    },
+    defaultSettings: {
+      rounds: 5,
+      buildSeconds: 60,
+    },
+    settingsSchema: [
+      {
+        key: 'rounds',
+        label: { en: 'Rounds', fr: 'Manches' },
+        options: [
+          { value: 5, label: { en: '5', fr: '5' } },
+          { value: 8, label: { en: '8', fr: '8' } },
+        ],
+      },
+      {
+        key: 'buildSeconds',
+        label: { en: 'Build Time', fr: 'Temps' },
+        options: [
+          { value: 45, label: { en: '45s', fr: '45s' } },
+          { value: 60, label: { en: '60s', fr: '60s' } },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'wikiredact',
+    native: true,
+    accent: '#38BDF8',
+    players: '2–10',
+    name: { en: 'WikiRedact', fr: 'WikiRedact' },
+    tagline: {
+      en: 'Uncover a redacted Wikipedia article word by word & race to solve it!',
+      fr: 'Dévoilez un article Wikipédia censuré mot par mot et trouvez le titre !',
+    },
+    defaultSettings: {
+      rounds: 5,
+    },
+    settingsSchema: [
+      {
+        key: 'rounds',
+        label: { en: 'Articles', fr: 'Articles' },
+        options: [
+          { value: 5, label: { en: '5', fr: '5' } },
+          { value: 8, label: { en: '8', fr: '8' } },
+        ],
+      },
+    ],
+  },
 ];
