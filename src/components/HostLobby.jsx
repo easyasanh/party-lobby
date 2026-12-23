@@ -145,27 +145,27 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack 
     window.history.replaceState({}, '', `/?host=1&room=${nextCode}`);
   };
 
-  const handleLaunch = async () => {
+  const handleLaunch = async (gameOverride = null) => {
     if (launching) return;
+    const targetGame = gameOverride || selectedGame;
+    const targetSettings = settingsByGame[targetGame.id] || targetGame.defaultSettings;
     setLaunching(true);
     try {
-      // Write launch settings node so embedded games (like Hitster Andia/Classic) pick up settings
-      if (selectedGame.embeddedPath) {
+      if (targetGame.embeddedPath) {
         await netRef.current?.launchGame({
-          gameId: selectedGame.id,
-          gameUrl: '', // empty gameUrl prevents external redirect; activeGame handles zero-reload launch!
-          settings: currentSettings,
+          gameId: targetGame.id,
+          gameUrl: '',
+          settings: targetSettings,
         });
       }
 
-      // ALL 12 games now launch zero-reload directly inside hariz.co.uk!
       await netRef.current?.startNativeGame({
-        gameId: selectedGame.id,
-        settings: currentSettings,
+        gameId: targetGame.id,
+        settings: targetSettings,
       });
       setActiveNativeGame({
-        gameId: selectedGame.id,
-        settings: currentSettings,
+        gameId: targetGame.id,
+        settings: targetSettings,
       });
       setLaunching(false);
     } catch (err) {
@@ -388,6 +388,10 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack 
                   className={`game-card ${isSelected ? 'selected' : ''}`}
                   style={{ '--accent': g.accent }}
                   onClick={() => handleSelectGame(g.id)}
+                  onDoubleClick={() => {
+                    handleSelectGame(g.id);
+                    handleLaunch(g);
+                  }}
                 >
                   <div className="game-card-top">
                     <div className="game-icon" style={{ background: `${g.accent}22`, color: g.accent }}>
@@ -414,7 +418,7 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack 
                 className="launch-btn"
                 style={{ background: selectedGame.accent }}
                 disabled={launching}
-                onClick={handleLaunch}
+                onClick={() => handleLaunch()}
               >
                 <Play size={20} fill="currentColor" />
                 {launching
