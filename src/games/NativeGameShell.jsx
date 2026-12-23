@@ -82,12 +82,12 @@ export default function NativeGameShell({
   if (!Component && gameMeta?.embeddedPath) {
     const query =
       role === 'host'
-        ? `?host=1&room=${encodeURIComponent(roomCode)}&from=lobby&lang=${encodeURIComponent(lang)}`
+        ? `?host=1&room=${encodeURIComponent(roomCode)}&from=lobby&embed=1&lang=${encodeURIComponent(lang)}`
         : `?room=${encodeURIComponent(roomCode)}&pid=${encodeURIComponent(
             me?.id || ''
           )}&name=${encodeURIComponent(me?.name || '')}&color=${encodeURIComponent(
             me?.color || '#3A86FF'
-          )}&lang=${encodeURIComponent(lang)}&from=lobby`;
+          )}&lang=${encodeURIComponent(lang)}&from=lobby&embed=1`;
 
     const iframeSrc = `${gameMeta.embeddedPath}${query}`;
 

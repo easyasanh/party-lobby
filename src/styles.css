@@ -1304,3 +1304,23 @@ body {
 .vc-item-card:nth-child(even) {
   transform: rotate(0.7deg);
 }
+
+/* === DEDUPLICATE HEADERS INSIDE UNIFIED SHELL (5 NATIVE GAMES) === */
+/* NativeGameShell already renders <- Home, HARIZ PARTY, Game Name, Room Code, EN|FR & Fullscreen! */
+.unified-stage .bsq-topbar .bsq-btn-ghost,
+.unified-stage .er-topbar .er-topbar-left .er-btn-ghost,
+.unified-stage .rn-topbar .rn-topbar-left .rn-btn-ghost,
+.unified-stage .vc-topbar .vc-topbar-left .vc-btn-ghost,
+.unified-stage .wr-header .wr-header-actions button:last-child,
+.unified-stage .bsq-room-pill,
+.unified-stage .er-room-pill,
+.unified-stage .rn-room-pill,
+.unified-stage .vc-room-pill,
+.unified-stage .wr-room-pill,
+.unified-stage .bsq-phone-bar,
+.unified-stage .er-phone-header,
+.unified-stage .rn-phone-header,
+.unified-stage .vc-phone-header,
+.unified-stage .wr-phone-header {
+  display: none !important;
+}
