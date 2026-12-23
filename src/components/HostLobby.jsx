@@ -65,9 +65,7 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack 
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [launching, setLaunching] = useState(false);
   const [activeNativeGame, setActiveNativeGame] = useState(null);
-  const [scoreScope, setScoreScope] = useState('tonight'); // 'tonight' | 'alltime'
   const [scores, setScores] = useState([]);
-  const [tonightScores, setTonightScores] = useState([]);
   const [highlights, setHighlights] = useState([]);
   const [showHighlights, setShowHighlights] = useState(false);
   const [error, setError] = useState(null);
@@ -91,14 +89,9 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack 
       .catch(() => {});
   }, [roomCode]);
 
-  // Subscribe to Persistent Trophy Leaderboard & Per-Lobby Defending Champ
+  // Subscribe to Per-Room Trophy Leaderboard
   useEffect(() => {
-    const unsub = subscribeScoreboard(roomCode, scoreScope, setScores);
-    return () => unsub();
-  }, [roomCode, scoreScope]);
-
-  useEffect(() => {
-    const unsub = subscribeScoreboard(roomCode, 'tonight', setTonightScores);
+    const unsub = subscribeScoreboard(roomCode, setScores);
     return () => unsub();
   }, [roomCode]);
 
@@ -284,8 +277,8 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack 
               <ul className="player-list">
                 {players.map((p) => {
                   const isChamp =
-                    tonightScores.length > 0 &&
-                    tonightScores[0].name.toLowerCase().trim() === (p.name || '').toLowerCase().trim();
+                    scores.length > 0 &&
+                    scores[0].name.toLowerCase().trim() === (p.name || '').toLowerCase().trim();
                   return (
                     <li key={p.id} className={`player-chip ${p.connected === false ? 'offline' : ''}`}>
                       <span className="player-dot" style={{ background: p.color || '#3A86FF' }} />
@@ -314,59 +307,41 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onBack 
             )}
           </div>
 
-          {/* Persistent Game Night / All-Time Trophy Leaderboard */}
+          {/* Per-Room Trophy Leaderboard */}
           <div className="leaderboard-section">
             <div className="section-head" style={{ justifyContent: 'space-between', width: '100%' }}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-                <Trophy size={16} color="#FFD166" />
+                <Trophy size={16} color="#e59f3c" />
                 <h3 style={{ margin: 0 }}>{lang === 'fr' ? 'Classement' : 'Trophy Board'}</h3>
               </span>
-              <div className="seg-group" style={{ gap: '0.25rem' }}>
+              {scores.length > 0 && (
                 <button
                   type="button"
-                  className={`seg-btn ${scoreScope === 'tonight' ? 'active' : ''}`}
-                  style={{ padding: '0.25rem 0.55rem', fontSize: '0.75rem' }}
-                  onClick={() => setScoreScope('tonight')}
+                  className="ghost-btn"
+                  style={{ fontSize: '0.72rem', padding: '0.2rem 0.55rem' }}
+                  onClick={() => resetTonightScoreboard(roomCode)}
                 >
-                  {lang === 'fr' ? 'Ce soir' : 'Tonight'}
+                  {lang === 'fr' ? 'Réinitialiser' : 'Reset'}
                 </button>
-                <button
-                  type="button"
-                  className={`seg-btn ${scoreScope === 'alltime' ? 'active' : ''}`}
-                  style={{ padding: '0.25rem 0.55rem', fontSize: '0.75rem' }}
-                  onClick={() => setScoreScope('alltime')}
-                >
-                  {lang === 'fr' ? 'Global' : 'All-Time'}
-                </button>
-              </div>
+              )}
             </div>
             {scores.length === 0 ? (
               <div className="muted-sm" style={{ marginTop: '0.4rem' }}>
                 {lang === 'fr'
                   ? 'Jouez une partie pour gagner des trophées !'
-                  : 'Finish any game to earn persistent trophies!'}
+                  : 'Finish any game to earn trophies!'}
               </div>
             ) : (
               <ul className="trophy-list">
                 {scores.slice(0, 8).map((s, idx) => (
                   <li key={`${s.name}-${idx}`} className="trophy-row">
                     <span className="trophy-rank">#{idx + 1}</span>
-                    <span className="player-dot" style={{ background: s.color || '#FFD166' }} />
+                    <span className="player-dot" style={{ background: s.color || '#e59f3c' }} />
                     <span className="trophy-name">{s.name}</span>
                     <span className="trophy-pts">🏆 {s.points}</span>
                   </li>
                 ))}
               </ul>
-            )}
-            {scoreScope === 'tonight' && scores.length > 0 && (
-              <button
-                type="button"
-                className="ghost-btn"
-                style={{ marginTop: '0.5rem', fontSize: '0.75rem', padding: '0.25rem 0.6rem' }}
-                onClick={() => resetTonightScoreboard(roomCode)}
-              >
-                {lang === 'fr' ? 'Réinitialiser ce soir' : 'Reset Tonight'}
-              </button>
             )}
           </div>
         </section>
