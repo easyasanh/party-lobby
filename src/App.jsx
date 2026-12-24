@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Tv, Smartphone, Sparkles } from 'lucide-react';
 import { getInitialLang, saveLang, t } from './i18n';
 import { useAutoUpdate } from './hooks/useAutoUpdate';
@@ -20,6 +20,13 @@ function getUrlParams() {
 }
 
 export default function App() {
+  const isNestedInIframe = typeof window !== 'undefined' && window.self !== window.top;
+  useEffect(() => {
+    if (isNestedInIframe) {
+      window.parent.postMessage({ type: 'HARIZ_RETURN_LOBBY' }, '*');
+    }
+  }, [isNestedInIframe]);
+
   const initial = getUrlParams();
   const [lang, setLang] = useState(getInitialLang);
   const [inGame, setInGame] = useState(false);
@@ -29,6 +36,10 @@ export default function App() {
     if (initial.room) return 'player';
     return 'landing';
   });
+
+  if (isNestedInIframe) {
+    return null;
+  }
 
   const handleLangChange = (next) => {
     setLang(next);
