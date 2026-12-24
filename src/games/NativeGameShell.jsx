@@ -9,13 +9,11 @@ import LangToggle from '../components/LangToggle';
 import { HostReactionOverlay, PlayerReactionBar } from '../components/ReactionOverlay';
 
 const BombSquad = lazy(() => import('./BombSquad'));
-const EmojiRush = lazy(() => import('./EmojiRush'));
 const WikiRedact = lazy(() => import('./WikiRedact'));
 const VibeCheck = lazy(() => import('./VibeCheck'));
 
 const GAME_COMPONENTS = {
   bombsquad: BombSquad,
-  emojirush: EmojiRush,
   wikiredact: WikiRedact,
   vibecheck: VibeCheck,
 };

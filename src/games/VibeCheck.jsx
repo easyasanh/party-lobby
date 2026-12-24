@@ -225,7 +225,7 @@ const TOPIC_BANK = [
       { id: 'a', emoji: '🧺', en: 'Doing Laundry', fr: 'Faire la lessive' },
       { id: 'b', emoji: '🧹', en: 'Vacuuming', fr: "Passer l'aspirateur" },
       { id: 'c', emoji: '🍽️', en: 'Washing Dishes', fr: 'Faire la vaisselle' },
-      { id: 'd', emoji: '🗑️', en: 'Taking Out Trash', fr: 'Sortir les poubelles' },
+      { id: 'd', emoji: '🗑️', en: 'Taking Out the Bins', fr: 'Sortir les poubelles' },
       { id: 'e', emoji: '🚽', en: 'Cleaning the Bathroom', fr: 'Laver la salle de bain' },
     ],
   },
@@ -388,7 +388,7 @@ const TOPIC_BANK = [
   {
     id: 'movie_snacks',
     emoji: '🍿',
-    en: 'Movie Theater Snacks',
+    en: 'Cinema Snacks',
     fr: 'Snacks au Cinéma',
     items: [
       { id: 'a', emoji: '🍿', en: 'Buttered Popcorn', fr: 'Pop-corn beurré' },
@@ -521,7 +521,7 @@ const TOPIC_BANK = [
     en: 'Forms of Potato',
     fr: 'Façons de Manger la Patate',
     items: [
-      { id: 'a', emoji: '🍟', en: 'French Fries', fr: 'Frites' },
+      { id: 'a', emoji: '🍟', en: 'Chips', fr: 'Frites' },
       { id: 'b', emoji: '🥣', en: 'Garlic Mashed Potatoes', fr: 'Purée à l’ail' },
       { id: 'c', emoji: '🧇', en: 'Crispy Hash Browns', fr: 'Röstis croustillants' },
       { id: 'd', emoji: '🥔', en: 'Loaded Baked Potato', fr: 'Patate au four garnie' },
@@ -587,7 +587,7 @@ const TOPIC_BANK = [
     fr: 'Achats Impulsifs à 2h du Mat',
     items: [
       { id: 'a', emoji: '🍳', en: 'Weird Kitchen Gadget', fr: 'Gadget de cuisine bizarre' },
-      { id: 'b', emoji: '👟', en: "Sneakers You Don't Need", fr: 'Baskets inutiles' },
+      { id: 'b', emoji: '👟', en: "Trainers You Don't Need", fr: 'Baskets inutiles' },
       { id: 'c', emoji: '🎟️', en: 'Impulse Concert Tickets', fr: 'Billets de concert' },
       { id: 'd', emoji: '🧥', en: 'Oversized Cozy Hoodie', fr: 'Sweat géant ultra-doux' },
       { id: 'e', emoji: '🧸', en: 'Giant Plushie', fr: 'Peluche géante' },
@@ -625,7 +625,7 @@ const TOPIC_BANK = [
     en: 'Live Sports to Watch in Person',
     fr: 'Sports à Voir en Direct',
     items: [
-      { id: 'a', emoji: '⚽', en: 'World Cup Soccer', fr: 'Coupe du monde de foot' },
+      { id: 'a', emoji: '⚽', en: 'World Cup Football', fr: 'Coupe du monde de foot' },
       { id: 'b', emoji: '🏀', en: 'NBA Playoffs', fr: 'Playoffs NBA' },
       { id: 'c', emoji: '🏎️', en: 'Formula 1 Grand Prix', fr: 'Grand Prix de Formule 1' },
       { id: 'd', emoji: '🤸', en: 'Olympic Gymnastics', fr: 'Gymnastique olympique' },

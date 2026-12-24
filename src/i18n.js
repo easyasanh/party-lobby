@@ -57,7 +57,7 @@ export const STRINGS = {
     roomCodeLabel: 'Room Code',
     nameLabel: 'Your Name',
     namePlaceholder: '',
-    colorLabel: 'Pick Your Color',
+    colorLabel: 'Pick Your Colour',
     joinBtn: 'Join Lobby',
     roomNotFound: 'Room not found. Double-check the 4-letter code on the big screen.',
     connecting: 'Connecting...',

@@ -60,7 +60,7 @@ const ARTICLES = [
     title: 'Taj Mahal',
     aliases: ['the taj mahal'],
     category: 'Landmark',
-    text: 'The Taj Mahal is an ivory-white marble mausoleum on the right bank of the river Yamuna in Agra, India. It was commissioned in 1632 by the Mughal emperor Shah Jahan to house the tomb of his favorite wife, Mumtaz Mahal. Blending Persian, Islamic, and Indian architectural styles, the monument features a massive central dome, four slender minarets, and symmetrical reflecting pools. Recognized as a UNESCO World Heritage Site, it is widely regarded as the jewel of Muslim art in India.',
+    text: 'The Taj Mahal is an ivory-white marble mausoleum on the right bank of the river Yamuna in Agra, India. It was commissioned in 1632 by the Mughal emperor Shah Jahan to house the tomb of his favourite wife, Mumtaz Mahal. Blending Persian, Islamic, and Indian architectural styles, the monument features a massive central dome, four slender minarets, and symmetrical reflecting pools. Recognized as a UNESCO World Heritage Site, it is widely regarded as the jewel of Muslim art in India.',
   },
   {
     id: 'statue-of-liberty',
@@ -109,7 +109,7 @@ const ARTICLES = [
     title: 'Golden Gate Bridge',
     aliases: ['the golden gate bridge', 'golden gate'],
     category: 'Landmark',
-    text: 'The Golden Gate Bridge is a suspension bridge spanning the strait connecting San Francisco Bay to the Pacific Ocean in California. Opened in 1937, its two Art Deco steel towers rise 227 meters above the water and support massive cables across a main span of 1,280 meters. Rather than painting it battleship gray or black and yellow, architects chose a bold orange-red color called International Orange so ships could spot it through thick coastal fog. Millions of vehicles, cyclists, and pedestrians cross the bridge each year.',
+    text: 'The Golden Gate Bridge is a suspension bridge spanning the strait connecting San Francisco Bay to the Pacific Ocean in California. Opened in 1937, its two Art Deco steel towers rise 227 metres above the water and support massive cables across a main span of 1,280 metres. Rather than painting it battleship grey or black and yellow, architects chose a bold orange-red colour called International Orange so ships could spot it through thick coastal fog. Millions of vehicles, cyclists, and pedestrians cross the bridge each year.',
   },
 
   // --- HISTORICAL FIGURES & ICONS ---
@@ -255,7 +255,7 @@ const ARTICLES = [
     title: 'The Moon',
     aliases: ['moon', 'la lune', 'lune'],
     category: 'Space',
-    text: 'The Moon is Earth only natural satellite and the fifth-largest moon in the Solar System, orbiting our planet at an average distance of 384,400 kilometers. Its gravitational pull is the primary driver of ocean tides on Earth and helps stabilize our planet axial tilt. Because its rotation matches its orbital period, the same cratered hemisphere always faces Earth while cycling through monthly phases from new to full. In July 1969, astronauts Neil Armstrong and Buzz Aldrin of the Apollo 11 mission became the first humans to walk on its dusty gray surface.',
+    text: 'The Moon is Earth only natural satellite and the fifth-largest moon in the Solar System, orbiting our planet at an average distance of 384,400 kilometres. Its gravitational pull is the primary driver of ocean tides on Earth and helps stabilise our planet axial tilt. Because its rotation matches its orbital period, the same cratered hemisphere always faces Earth while cycling through monthly phases from new to full. In July 1969, astronauts Neil Armstrong and Buzz Aldrin of the Apollo 11 mission became the first humans to walk on its dusty grey surface.',
   },
   {
     id: 'mount-everest',

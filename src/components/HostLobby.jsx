@@ -12,7 +12,6 @@ import {
   RefreshCw,
   Trophy,
   Bomb,
-  Smile,
   FileSearch,
   Flame,
   TrendingUp,
@@ -42,7 +41,6 @@ const GAME_ICONS = {
   hotseat: Flame,
   highlow: TrendingUp,
   bombsquad: Bomb,
-  emojirush: Smile,
   wikiredact: FileSearch,
   vibecheck: ListOrdered,
 };

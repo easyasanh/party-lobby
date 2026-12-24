@@ -1309,7 +1309,6 @@ body {
 /* VibeCheck: generous 16px spacing between ranking cards so tilted ends never feel thin! */
 .vc-shell,
 .bsq-shell,
-.er-shell,
 .wr-shell {
   background-color: #14453a !important;
   background-image: radial-gradient(rgba(0, 0, 0, 0.085) 1px, transparent 0) !important;
@@ -1347,17 +1346,29 @@ body {
   transform: rotate(0.7deg);
 }
 
-/* === DEDUPLICATE HEADERS INSIDE UNIFIED SHELL (5 NATIVE GAMES) === */
+/* === DEDUPLICATE HEADERS INSIDE UNIFIED SHELL (NATIVE GAMES) === */
 /* NativeGameShell already renders <- Games, BOARDROOM ARCADE, Game Name, Room Code, EN|FR & Fullscreen.
-   Keep phone status bars (timers, prompts, strikes, scores) and host Play Again visible! */
+   Strip duplicate brand logos & navbar chrome from inner game headers so there is only ONE menu bar at top! */
 .unified-stage .bsq-topbar .bsq-back-btn,
 .unified-stage .bsq-topbar .bsq-pill-muted,
-.unified-stage .er-topbar .er-topbar-left .er-btn-ghost,
+.unified-stage .bsq-topbar .bsq-brand,
 .unified-stage .vc-topbar .vc-topbar-left .vc-btn-ghost,
+.unified-stage .vc-topbar .vc-brand,
 .unified-stage .wr-header .wr-header-actions button:last-child,
+.unified-stage .wr-header .wr-brand,
 .unified-stage .bsq-room-pill,
-.unified-stage .er-room-pill,
 .unified-stage .vc-room-pill,
 .unified-stage .wr-room-pill {
   display: none !important;
+}
+
+.unified-stage .bsq-topbar,
+.unified-stage .vc-topbar,
+.unified-stage .wr-header {
+  background: transparent !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  padding-top: 0.45rem !important;
+  padding-bottom: 0.25rem !important;
+  min-height: 0 !important;
 }

@@ -271,7 +271,7 @@ export const GAMES = [
     defaultSettings: {
       rounds: 10,
       category: 'all',
-      betSeconds: 20,
+      betSeconds: 25,
     },
     settingsSchema: [
       {
@@ -281,6 +281,16 @@ export const GAMES = [
           { value: 8, label: { en: '8', fr: '8' } },
           { value: 10, label: { en: '10', fr: '10' } },
           { value: 15, label: { en: '15', fr: '15' } },
+        ],
+      },
+      {
+        key: 'betSeconds',
+        label: { en: 'Bet Timer', fr: 'Chrono' },
+        options: [
+          { value: 15, label: { en: '15s', fr: '15s' } },
+          { value: 25, label: { en: '25s', fr: '25s' } },
+          { value: 40, label: { en: '40s', fr: '40s' } },
+          { value: 0, label: { en: 'Off', fr: 'Aucun' } },
         ],
       },
       {
@@ -325,39 +335,6 @@ export const GAMES = [
         options: [
           { value: 'normal', label: { en: 'Normal', fr: 'Normal' } },
           { value: 'hard', label: { en: 'Hard', fr: 'Difficile' } },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'emojirush',
-    native: true,
-    accent: '#F59E0B',
-    players: '3–10',
-    name: { en: 'EmojiRush', fr: 'EmojiRush' },
-    tagline: {
-      en: 'Describe everyday words and things using only emojis while everyone races to buzz in',
-      fr: 'Faites deviner des mots et objets du quotidien en emojis pendant que les autres buzzent',
-    },
-    defaultSettings: {
-      rounds: 8,
-      roundSeconds: 60,
-    },
-    settingsSchema: [
-      {
-        key: 'rounds',
-        label: { en: 'Rounds', fr: 'Manches' },
-        options: [
-          { value: 8, label: { en: '8', fr: '8' } },
-          { value: 12, label: { en: '12', fr: '12' } },
-        ],
-      },
-      {
-        key: 'roundSeconds',
-        label: { en: 'Timer', fr: 'Chrono' },
-        options: [
-          { value: 45, label: { en: '45s', fr: '45s' } },
-          { value: 60, label: { en: '60s', fr: '60s' } },
         ],
       },
     ],

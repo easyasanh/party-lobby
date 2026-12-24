@@ -15,6 +15,9 @@ import {
   Eye,
   Zap,
   Users,
+  FileWarning,
+  Lock,
+  ToggleLeft,
 } from 'lucide-react';
 import { db, sanitizeForRtdb } from '../net/firebaseConfig';
 
@@ -46,12 +49,14 @@ const STRINGS = {
     holdTooFast: 'TOO FAST! HOLD THE BUTTON!',
     holdTooLong: 'TAP ONLY! DO NOT HOLD!',
     wrongDigit: 'WRONG TIMER DIGIT!',
+    wrongSwitches: 'WRONG SWITCH COMBINATION!',
+    orderLockStrike: (prereqName) => `ORDER LOCK VIOLATED! DEFUSE ${prereqName.toUpperCase()} FIRST!`,
     victoryTitle: 'BOMB DEFUSED!',
-    victorySub: 'All 4 modules disarmed in time.',
+    victorySub: (n) => `All ${n} modules disarmed in time.`,
     teamReward: 'Team Reward: +2 🏆 each!',
     timeLeft: 'Time Remaining',
     boomTitle: 'BOOM! DETONATED!',
-    boomStrikes: 'Too many strikes (3/3).',
+    boomStrikes: (max) => `Too many strikes (${max}/${max}).`,
     boomTime: 'The countdown reached 00:00.',
     manualHeader: 'DEFUSAL MANUAL',
     classified: 'EYES ONLY: DO NOT SHOW THE DEFUSER',
@@ -63,19 +68,35 @@ const STRINGS = {
     waitingHost: 'Connecting to Bomb...',
     solvedTag: 'SOLVED',
     activeTag: 'ACTIVE',
+    memoBadge: (n) => `${n} OVERRIDE MEMO${n === 1 ? '' : 'S'}`,
+    memoAskTeam: 'Ask your team!',
+    memoCardHeader: 'OFFICE MEMO / OVERRIDE',
+    memoReadAloud: 'READ ALOUD TO THE TEAM! This overrides the standard manual.',
+    switchUp: 'UP',
+    switchDown: 'DOWN',
+    switchLock: 'LOCK IN',
     chapters: {
       wires: 'Ch. 1: Cut the Wire',
       button: 'Ch. 2: The Big Button',
       keypad: 'Ch. 3: Symbol Keypad',
       memory: 'Ch. 4: Memory Pad',
+      switches: 'Ch. 5: Toggle Switches',
     },
     shortChapters: {
       wires: '1. Wires',
       button: '2. Button',
       keypad: '3. Keypad',
       memory: '4. Memory',
+      switches: '5. Switches',
     },
-    colors: {
+    moduleNames: {
+      wires: 'Wires',
+      button: 'Big Button',
+      keypad: 'Keypad',
+      memory: 'Memory Pad',
+      switches: 'Toggle Switches',
+    },
+    colours: {
       red: 'Red',
       blue: 'Blue',
       yellow: 'Yellow',
@@ -116,7 +137,7 @@ const STRINGS = {
       'Red button saying "HOLD" → TAP & release immediately.',
       'Otherwise → HOLD the button.',
     ],
-    buttonHoldTitle: 'IF HOLDING, RELEASE BY STRIP COLOR:',
+    buttonHoldTitle: 'IF HOLDING, RELEASE BY STRIP COLOUR:',
     buttonHoldNote: 'Hold until the side strip lights up, then release when the countdown timer contains that digit in ANY position:',
     stripRules: [
       { color: 'blue', text: 'Blue strip → Release when timer has a 4' },
@@ -126,7 +147,7 @@ const STRINGS = {
     ],
     keypadIntro: 'Find the ONE column below that contains ALL 4 symbols shown on the keypad. Press the 4 buttons in TOP-TO-BOTTOM order.',
     colLabel: 'COL',
-    memoryIntro: 'Complete 3 stages. Remember the POSITION (1–4, left to right) and the LABEL of each button you press! A strike resets to Stage 1.',
+    memoryIntro: 'Complete 3 stages. Remember the POSITION (1-4, left to right) and the LABEL of each button you press! A strike resets to Stage 1.',
     memoryStages: [
       {
         title: 'STAGE 1',
@@ -140,7 +161,7 @@ const STRINGS = {
       {
         title: 'STAGE 2',
         rules: [
-          'Display is 1 → Press button labeled "4".',
+          'Display is 1 → Press button labelled "4".',
           'Display is 2 → Press SAME POSITION as Stage 1.',
           'Display is 3 → Press button in Position 1.',
           'Display is 4 → Press SAME POSITION as Stage 1.',
@@ -152,10 +173,56 @@ const STRINGS = {
           'Display is 1 → Press SAME LABEL as Stage 2.',
           'Display is 2 → Press SAME LABEL as Stage 1.',
           'Display is 3 → Press button in Position 3.',
-          'Display is 4 → Press button labeled "4".',
+          'Display is 4 → Press button labelled "4".',
         ],
       },
     ],
+    switchesIntro: 'Set each of the 4 switches (A, B, C, D) to UP or DOWN using the bomb casing specs, then press LOCK IN.',
+    switchesTitle: 'BINARY SWITCH RULES:',
+    switchesRules: [
+      'Switch A → UP if the bomb has 2 or more Batteries (otherwise DOWN).',
+      'Switch B → UP if the Serial Number contains a Vowel (A, E, I, O, U) (otherwise DOWN).',
+      'Switch C → UP if the Indicator label is CAR or FRK (otherwise DOWN).',
+      'Switch D → Always OPPOSITE of Switch A (if A is UP, D is DOWN; if A is DOWN, D is UP).',
+    ],
+    memoText: (memo, modNames) => {
+      if (memo.type === 'wire_override') {
+        if (memo.variant === 'serial_even_last') {
+          return 'If the serial number ends in an EVEN digit, IGNORE the standard wire rule and cut the LAST wire instead.';
+        }
+        if (memo.variant === 'serial_odd_second') {
+          return 'If the serial number ends in an ODD digit, IGNORE the standard wire rule and cut the 2nd wire instead.';
+        }
+        if (memo.variant === 'lit_ind_first') {
+          return 'If the bomb has a LIT indicator light, IGNORE the standard wire rule and cut the 1st wire instead.';
+        }
+        return 'If the bomb has 2 or more batteries, IGNORE the standard wire rule and cut the LAST wire instead.';
+      }
+      if (memo.type === 'button_override') {
+        if (memo.variant === 'bat2_reverse') {
+          return 'If the bomb has 2 or more batteries, REVERSE Tap and Hold on the Big Button (Tap becomes Hold, Hold becomes Tap)!';
+        }
+        if (memo.variant === 'odd_reverse') {
+          return 'If the serial number ends in an ODD digit, REVERSE Tap and Hold on the Big Button (Tap becomes Hold, Hold becomes Tap)!';
+        }
+        return 'If the serial number ends in an EVEN digit, REVERSE Tap and Hold on the Big Button (Tap becomes Hold, Hold becomes Tap)!';
+      }
+      if (memo.type === 'switches_override') {
+        if (memo.variant === 'lit_match_d') {
+          return 'If the bomb has a LIT indicator light, Switch D must MATCH Switch A instead of being opposite!';
+        }
+        if (memo.variant === 'even_invert_all') {
+          return 'If the serial number ends in an EVEN digit, INVERT ALL 4 Toggle Switches (every UP becomes DOWN, every DOWN becomes UP)!';
+        }
+        return 'If the serial number ends in an ODD digit, INVERT ALL 4 Toggle Switches (every UP becomes DOWN, every DOWN becomes UP)!';
+      }
+      if (memo.type === 'order_lock') {
+        const target = modNames[memo.targetModule] || memo.targetModule;
+        const prereq = modNames[memo.prereqModule] || memo.prereqModule;
+        return `DO NOT touch ${target} until ${prereq} is defused! Touching ${target} early causes an immediate strike!`;
+      }
+      return '';
+    },
     teamCount: (n) => `${n} Expert${n === 1 ? '' : 's'} Connected`,
     hardMode: 'HARD',
     normalMode: 'NORMAL',
@@ -184,12 +251,14 @@ const STRINGS = {
     holdTooFast: 'TROP VITE ! MAINTENEZ !',
     holdTooLong: 'CLIQUEZ JUSTE ! NE MAINTENEZ PAS !',
     wrongDigit: 'MAUVAIS CHIFFRE DU CHRONO !',
+    wrongSwitches: 'MAUVAISE COMBINAISON D’INTERRUPTEURS !',
+    orderLockStrike: (prereqName) => `VERROU D’ORDRE VIOLÉ ! DÉSAMORCEZ ${prereqName.toUpperCase()} D’ABORD !`,
     victoryTitle: 'BOMBE DÉSAMORCÉE !',
-    victorySub: 'Les 4 modules ont été neutralisés à temps.',
+    victorySub: (n) => `Les ${n} modules ont été neutralisés à temps.`,
     teamReward: 'Récompense équipe : +2 🏆 chacun !',
     timeLeft: 'Temps restant',
     boomTitle: 'BOUM ! EXPLOSION !',
-    boomStrikes: 'Trop d’erreurs (3/3).',
+    boomStrikes: (max) => `Trop d’erreurs (${max}/${max}).`,
     boomTime: 'Le compte à rebours a atteint 00:00.',
     manualHeader: 'MANUEL DE DÉSAMORÇAGE',
     classified: 'CONFIDENTIEL : NE PAS MONTRER AU DÉMINEUR',
@@ -201,19 +270,35 @@ const STRINGS = {
     waitingHost: 'Connexion à la bombe...',
     solvedTag: 'RÉSOLU',
     activeTag: 'ACTIF',
+    memoBadge: (n) => `${n} MÉMO${n > 1 ? 'S' : ''} DÉROGATOIRE${n > 1 ? 'S' : ''}`,
+    memoAskTeam: 'Demandez à l’équipe !',
+    memoCardHeader: 'MÉMO DE BUREAU / DÉROGATION',
+    memoReadAloud: 'LISEZ À VOIX HAUTE ! Ce mémo remplace le manuel standard.',
+    switchUp: 'HAUT',
+    switchDown: 'BAS',
+    switchLock: 'VERROUILLER',
     chapters: {
       wires: 'Ch. 1 : Couper le Fil',
       button: 'Ch. 2 : Le Gros Bouton',
       keypad: 'Ch. 3 : Clavier Symboles',
       memory: 'Ch. 4 : Pavé Mémoire',
+      switches: 'Ch. 5 : Interrupteurs',
     },
     shortChapters: {
       wires: '1. Fils',
       button: '2. Bouton',
       keypad: '3. Symboles',
       memory: '4. Mémoire',
+      switches: '5. Interrupteurs',
     },
-    colors: {
+    moduleNames: {
+      wires: 'les Fils',
+      button: 'le Gros Bouton',
+      keypad: 'le Clavier Symboles',
+      memory: 'le Pavé Mémoire',
+      switches: 'les Interrupteurs',
+    },
+    colours: {
       red: 'Rouge',
       blue: 'Bleu',
       yellow: 'Jaune',
@@ -293,6 +378,52 @@ const STRINGS = {
         ],
       },
     ],
+    switchesIntro: 'Réglez chacun des 4 interrupteurs (A, B, C, D) sur HAUT ou BAS selon le boîtier de la bombe, puis appuyez sur VERROUILLER.',
+    switchesTitle: 'RÈGLES DES INTERRUPTEURS :',
+    switchesRules: [
+      'Interrupteur A → HAUT si la bombe a 2 Piles ou plus (sinon BAS).',
+      'Interrupteur B → HAUT si le Numéro de Série contient une Voyelle (A, E, I, O, U) (sinon BAS).',
+      'Interrupteur C → HAUT si le Voyant indique CAR ou FRK (sinon BAS).',
+      'Interrupteur D → Toujours à l’OPPOSÉ de l’Interrupteur A (si A est HAUT, D est BAS ; si A est BAS, D est HAUT).',
+    ],
+    memoText: (memo, modNames) => {
+      if (memo.type === 'wire_override') {
+        if (memo.variant === 'serial_even_last') {
+          return 'Si le numéro de série se termine par un chiffre PAIR, IGNOREZ la règle des fils et coupez le DERNIER fil.';
+        }
+        if (memo.variant === 'serial_odd_second') {
+          return 'Si le numéro de série se termine par un chiffre IMPAIR, IGNOREZ la règle des fils et coupez le 2e fil.';
+        }
+        if (memo.variant === 'lit_ind_first') {
+          return 'Si le voyant est ALLUMÉ, IGNOREZ la règle des fils et coupez le 1er fil.';
+        }
+        return 'Si la bombe a 2 piles ou plus, IGNOREZ la règle des fils et coupez le DERNIER fil.';
+      }
+      if (memo.type === 'button_override') {
+        if (memo.variant === 'bat2_reverse') {
+          return 'Si la bombe a 2 piles ou plus, INVERSEZ Appuyer et Maintenir sur le Gros Bouton (Appuyer devient Maintenir, Maintenir devient Appuyer) !';
+        }
+        if (memo.variant === 'odd_reverse') {
+          return 'Si le numéro de série se termine par un chiffre IMPAIR, INVERSEZ Appuyer et Maintenir sur le Gros Bouton !';
+        }
+        return 'Si le numéro de série se termine par un chiffre PAIR, INVERSEZ Appuyer et Maintenir sur le Gros Bouton !';
+      }
+      if (memo.type === 'switches_override') {
+        if (memo.variant === 'lit_match_d') {
+          return 'Si le voyant est ALLUMÉ, l’Interrupteur D doit être IDENTIQUE à l’Interrupteur A au lieu d’être opposé !';
+        }
+        if (memo.variant === 'even_invert_all') {
+          return 'Si le numéro de série se termine par un chiffre PAIR, INVERSEZ LES 4 Interrupteurs (HAUT devient BAS, BAS devient HAUT) !';
+        }
+        return 'Si le numéro de série se termine par un chiffre IMPAIR, INVERSEZ LES 4 Interrupteurs (HAUT devient BAS, BAS devient HAUT) !';
+      }
+      if (memo.type === 'order_lock') {
+        const target = modNames[memo.targetModule] || memo.targetModule;
+        const prereq = modNames[memo.prereqModule] || memo.prereqModule;
+        return `NE TOUCHEZ PAS ${target} tant que ${prereq} n’est pas désamorcé ! Y toucher trop tôt provoque une erreur immédiate !`;
+      }
+      return '';
+    },
     teamCount: (n) => `${n} Expert${n > 1 ? 's' : ''} connecté${n > 1 ? 's' : ''}`,
     hardMode: 'DIFFICILE',
     normalMode: 'NORMAL',
@@ -568,7 +699,8 @@ class BombAudio {
 /* ============================================================================
    DETERMINISTIC BOMB PUZZLE GENERATOR & RULE EVALUATORS
    ============================================================================ */
-const ALL_CHAPTERS = ['wires', 'button', 'keypad', 'memory'];
+const ALL_CHAPTERS = ['wires', 'button', 'keypad', 'memory', 'switches'];
+const SWITCH_LABELS = ['A', 'B', 'C', 'D'];
 const WIRE_COLORS = ['red', 'blue', 'yellow', 'white', 'black'];
 const BTN_COLORS = ['red', 'blue', 'yellow', 'white'];
 const BTN_LABELS = ['ABORT', 'DETONATE', 'HOLD', 'PRESS'];
@@ -588,11 +720,24 @@ function shuffle(arr) {
 }
 
 function generateSerial() {
-  const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const vowels = 'AEU';
+  const consonants = 'BCDFGHJKLMNPQRSTVWXYZ';
   const digits = '0123456789';
-  const a = randItem(letters);
+  const wantVowel = Math.random() < 0.5;
+  let a, c;
+  if (wantVowel) {
+    if (Math.random() < 0.5) {
+      a = randItem(vowels);
+      c = randItem(consonants);
+    } else {
+      a = randItem(consonants);
+      c = randItem(vowels);
+    }
+  } else {
+    a = randItem(consonants);
+    c = randItem(consonants);
+  }
   const b = randItem(digits);
-  const c = randItem(letters);
   const d = randItem(digits);
   const e = randItem(digits);
   const f = randItem(digits);
@@ -604,8 +749,20 @@ function isSerialOdd(serial) {
   return parseInt(lastChar, 10) % 2 === 1;
 }
 
-function computeCorrectWireIndex(wires, serial) {
+function hasSerialVowel(serial) {
+  return /[AEIOU]/i.test(serial || '');
+}
+
+function computeCorrectWireIndex(wires, serial, indicator, batteries, memos = []) {
   const odd = isSerialOdd(serial);
+  const wireMemo = memos.find((m) => m.type === 'wire_override');
+  if (wireMemo) {
+    if (wireMemo.variant === 'serial_even_last' && !odd) return wires.length - 1;
+    if (wireMemo.variant === 'serial_odd_second' && odd) return 1;
+    if (wireMemo.variant === 'lit_ind_first' && indicator?.lit) return 0;
+    if (wireMemo.variant === 'bat2_last' && batteries >= 2) return wires.length - 1;
+  }
+
   const count = (c) => wires.filter((w) => w === c).length;
   const lastIdx = wires.length - 1;
 
@@ -624,14 +781,48 @@ function computeCorrectWireIndex(wires, serial) {
   return 0;
 }
 
-function computeButtonAction(btnColor, btnLabel, batteries, indicator) {
-  if (btnColor === 'blue' && btnLabel === 'ABORT') return 'hold';
-  if (batteries > 1 && btnLabel === 'DETONATE') return 'tap';
-  if (btnColor === 'white' && indicator.label === 'CAR' && indicator.lit) return 'hold';
-  if (batteries > 2 && indicator.label === 'FRK' && indicator.lit) return 'tap';
-  if (btnColor === 'yellow') return 'hold';
-  if (btnColor === 'red' && btnLabel === 'HOLD') return 'tap';
-  return 'hold';
+function computeButtonAction(btnColor, btnLabel, batteries, indicator, serial, memos = []) {
+  let action = 'hold';
+  if (btnColor === 'blue' && btnLabel === 'ABORT') action = 'hold';
+  else if (batteries > 1 && btnLabel === 'DETONATE') action = 'tap';
+  else if (btnColor === 'white' && indicator.label === 'CAR' && indicator.lit) action = 'hold';
+  else if (batteries > 2 && indicator.label === 'FRK' && indicator.lit) action = 'tap';
+  else if (btnColor === 'yellow') action = 'hold';
+  else if (btnColor === 'red' && btnLabel === 'HOLD') action = 'tap';
+
+  const btnMemo = memos.find((m) => m.type === 'button_override');
+  if (btnMemo) {
+    const odd = isSerialOdd(serial);
+    const triggered =
+      (btnMemo.variant === 'bat2_reverse' && batteries >= 2) ||
+      (btnMemo.variant === 'odd_reverse' && odd) ||
+      (btnMemo.variant === 'even_reverse' && !odd);
+    if (triggered) {
+      action = action === 'tap' ? 'hold' : 'tap';
+    }
+  }
+  return action;
+}
+
+function computeSwitchesTarget(serial, batteries, indicator, memos = []) {
+  const swA = batteries >= 2;
+  const swB = hasSerialVowel(serial);
+  const swC = indicator.label === 'CAR' || indicator.label === 'FRK';
+  let swD = !swA;
+
+  let result = [swA, swB, swC, swD];
+  const swMemo = memos.find((m) => m.type === 'switches_override');
+  if (swMemo) {
+    const odd = isSerialOdd(serial);
+    if (swMemo.variant === 'lit_match_d' && indicator?.lit) {
+      result[3] = result[0];
+    } else if (swMemo.variant === 'even_invert_all' && !odd) {
+      result = result.map((v) => !v);
+    } else if (swMemo.variant === 'odd_invert_all' && odd) {
+      result = result.map((v) => !v);
+    }
+  }
+  return result;
 }
 
 function getStripTargetDigit(stripColor) {
@@ -673,19 +864,20 @@ function computeMemoryTargetIndex(stageIdx, stageObj, history) {
   return buttons.indexOf(4);
 }
 
-function assignManualChapters(players) {
+function assignManualChapters(players, activeModules = ALL_CHAPTERS) {
   const list = Array.isArray(players) ? players.filter((p) => p && p.id) : [];
+  const chapters = Array.isArray(activeModules) && activeModules.length > 0 ? activeModules : ALL_CHAPTERS;
   const assignments = {};
   if (list.length === 0) return assignments;
 
   if (list.length === 1) {
-    assignments[list[0].id] = [...ALL_CHAPTERS];
+    assignments[list[0].id] = [...chapters];
     return assignments;
   }
 
-  const shuffledChapters = shuffle(ALL_CHAPTERS);
-  // Distribute evenly so NO single player has all 4 pages when >= 2 players
-  if (list.length <= 4) {
+  const shuffledChapters = shuffle(chapters);
+  // Distribute evenly so NO single player has all pages when >= 2 players
+  if (list.length <= chapters.length) {
     list.forEach((p) => {
       assignments[p.id] = [];
     });
@@ -693,12 +885,12 @@ function assignManualChapters(players) {
       const target = list[idx % list.length];
       assignments[target.id].push(ch);
     });
-    // Sort each player's chapters in canonical 1..4 order for clarity
+    // Sort each player's chapters in canonical order for clarity
     list.forEach((p) => {
       assignments[p.id].sort((a, b) => ALL_CHAPTERS.indexOf(a) - ALL_CHAPTERS.indexOf(b));
     });
   } else {
-    // 5+ players: first 4 get 1 unique chapter, remaining players get 1 chapter round-robin
+    // More players than chapters: first N get 1 unique chapter, remaining players get 1 chapter round-robin
     list.forEach((p, idx) => {
       assignments[p.id] = [shuffledChapters[idx % shuffledChapters.length]];
     });
@@ -706,7 +898,118 @@ function assignManualChapters(players) {
   return assignments;
 }
 
+function assignMemosToPlayers(memos, assignments, players) {
+  const list = Array.isArray(players) ? players.filter((p) => p && p.id) : [];
+  if (!Array.isArray(memos) || memos.length === 0) return [];
+  if (list.length === 0) {
+    return memos.map((m) => ({ ...m, assignedTo: null }));
+  }
+  if (list.length === 1) {
+    return memos.map((m) => ({ ...m, assignedTo: list[0].id }));
+  }
+
+  const usedIds = new Set();
+  return memos.map((memo) => {
+    // Prefer a player who does NOT hold the targetModule manual AND doesn't already hold a memo
+    const withoutTarget = list.filter((p) => !(assignments[p.id] || []).includes(memo.targetModule));
+    const freshWithoutTarget = withoutTarget.filter((p) => !usedIds.has(p.id));
+    let chosen = null;
+    if (freshWithoutTarget.length > 0) {
+      chosen = randItem(freshWithoutTarget);
+    } else if (withoutTarget.length > 0) {
+      chosen = randItem(withoutTarget);
+    } else {
+      const freshAny = list.filter((p) => !usedIds.has(p.id));
+      chosen = randItem(freshAny.length > 0 ? freshAny : list);
+    }
+    usedIds.add(chosen.id);
+    return { ...memo, assignedTo: chosen.id };
+  });
+}
+
+function buildRuleOverrideMemo({ activeModules, serial, batteries, indicator, wires, baseWireIndex, excludeTarget = null }) {
+  const odd = isSerialOdd(serial);
+  const candidates = [];
+
+  if (activeModules.includes('wires') && excludeTarget !== 'wires') {
+    const wireVariants = [
+      { variant: 'serial_even_last', code: 'MEMO #42', cond: !odd, idx: wires.length - 1 },
+      { variant: 'serial_odd_second', code: 'MEMO #44', cond: odd, idx: 1 },
+      { variant: 'lit_ind_first', code: 'MEMO #48', cond: indicator.lit, idx: 0 },
+      { variant: 'bat2_last', code: 'MEMO #51', cond: batteries >= 2, idx: wires.length - 1 },
+    ].filter((v) => v.cond);
+    const changing = wireVariants.filter((v) => v.idx !== baseWireIndex);
+    const picked = randItem(changing.length > 0 ? changing : wireVariants);
+    if (picked) {
+      candidates.push({
+        id: `wire-${picked.variant}`,
+        code: picked.code,
+        type: 'wire_override',
+        variant: picked.variant,
+        targetModule: 'wires',
+        prereqModule: null,
+      });
+    }
+  }
+
+  if (activeModules.includes('button') && excludeTarget !== 'button') {
+    const btnVariants = [
+      { variant: 'bat2_reverse', code: 'MEMO #19', cond: batteries >= 2 },
+      { variant: 'odd_reverse', code: 'MEMO #23', cond: odd },
+      { variant: 'even_reverse', code: 'MEMO #27', cond: !odd },
+    ].filter((v) => v.cond);
+    const picked = randItem(btnVariants);
+    if (picked) {
+      candidates.push({
+        id: `btn-${picked.variant}`,
+        code: picked.code,
+        type: 'button_override',
+        variant: picked.variant,
+        targetModule: 'button',
+        prereqModule: null,
+      });
+    }
+  }
+
+  if (activeModules.includes('switches') && excludeTarget !== 'switches') {
+    const swVariants = [
+      { variant: 'lit_match_d', code: 'MEMO #31', cond: indicator.lit },
+      { variant: 'even_invert_all', code: 'MEMO #34', cond: !odd },
+      { variant: 'odd_invert_all', code: 'MEMO #36', cond: odd },
+    ].filter((v) => v.cond);
+    const picked = randItem(swVariants);
+    if (picked) {
+      candidates.push({
+        id: `sw-${picked.variant}`,
+        code: picked.code,
+        type: 'switches_override',
+        variant: picked.variant,
+        targetModule: 'switches',
+        prereqModule: null,
+      });
+    }
+  }
+
+  return candidates.length > 0 ? randItem(candidates) : null;
+}
+
+function buildOrderLockMemo(activeModules, excludeTarget = null) {
+  const targets = activeModules.filter((m) => m !== excludeTarget);
+  const targetModule = randItem(targets.length > 0 ? targets : activeModules);
+  const prereqs = activeModules.filter((m) => m !== targetModule);
+  const prereqModule = randItem(prereqs);
+  return {
+    id: `lock-${prereqModule}-${targetModule}`,
+    code: 'MEMO #07',
+    type: 'order_lock',
+    variant: 'sequence',
+    targetModule,
+    prereqModule,
+  };
+}
+
 function generateBombState({ difficulty = 'normal', timeSeconds = 180, players = [] }) {
+  const isHard = difficulty === 'hard';
   const serial = generateSerial();
   const batteries = Math.floor(Math.random() * 3) + 1; // 1..3
   const indicator = {
@@ -714,22 +1017,70 @@ function generateBombState({ difficulty = 'normal', timeSeconds = 180, players =
     lit: Math.random() < 0.6,
   };
 
+  // Active modules: Normal = 4 modules (always including switches); Hard = all 5 modules
+  const activeModules = isHard
+    ? [...ALL_CHAPTERS]
+    : ['switches', ...shuffle(['wires', 'button', 'keypad', 'memory']).slice(0, 3)].sort(
+        (a, b) => ALL_CHAPTERS.indexOf(a) - ALL_CHAPTERS.indexOf(b)
+      );
+
   // Module 1: Wires (4 on normal, 5 on hard)
-  const wireCount = difficulty === 'hard' ? 5 : 4;
+  const wireCount = isHard ? 5 : 4;
   const wires = Array.from({ length: wireCount }, () => randItem(WIRE_COLORS));
-  const correctWireIndex = computeCorrectWireIndex(wires, serial);
+  const baseWireIndex = computeCorrectWireIndex(wires, serial, indicator, batteries, []);
 
   // Module 2: Big Button
   const btnColor = randItem(BTN_COLORS);
   const btnLabel = randItem(BTN_LABELS);
   const stripColor = randItem(['blue', 'yellow', 'red', 'white']);
-  const expectedAction = computeButtonAction(btnColor, btnLabel, batteries, indicator);
+
+  // Generate Filing-Cabinet Override Memos (1 on Normal, 2 on Hard including an Order Lock)
+  const rawMemos = [];
+  if (isHard) {
+    const orderLock = buildOrderLockMemo(activeModules);
+    rawMemos.push(orderLock);
+    const ruleMemo = buildRuleOverrideMemo({
+      activeModules,
+      serial,
+      batteries,
+      indicator,
+      wires,
+      baseWireIndex,
+      excludeTarget: orderLock.targetModule,
+    });
+    if (ruleMemo) rawMemos.push(ruleMemo);
+  } else {
+    // Normal: 1 cross-phone override memo (70% rule override, 30% order lock)
+    const ruleMemo = buildRuleOverrideMemo({
+      activeModules,
+      serial,
+      batteries,
+      indicator,
+      wires,
+      baseWireIndex,
+    });
+    if (ruleMemo && Math.random() < 0.72) {
+      rawMemos.push(ruleMemo);
+    } else {
+      rawMemos.push(buildOrderLockMemo(activeModules));
+    }
+  }
+
+  // Evaluate final solutions WITH active memos applied
+  const correctWireIndex = computeCorrectWireIndex(wires, serial, indicator, batteries, rawMemos);
+  const expectedAction = computeButtonAction(btnColor, btnLabel, batteries, indicator, serial, rawMemos);
+  const switchesTarget = computeSwitchesTarget(serial, batteries, indicator, rawMemos);
+
+  // Guarantee initial switches state does not already match target
+  let initialSwitchStates = [false, false, false, false];
+  if (switchesTarget.every((v, i) => v === initialSwitchStates[i])) {
+    initialSwitchStates = [true, false, false, false];
+  }
 
   // Module 3: Symbol Keypad
   const colIdx = Math.floor(Math.random() * KEYPAD_COLUMNS.length);
   const col = KEYPAD_COLUMNS[colIdx];
   const chosenOrdered = col.filter((_, i) => i >= 0);
-  // Pick 4 distinct indices from 0..5, keeping ascending order for solution
   const pickedIndices = shuffle([0, 1, 2, 3, 4, 5]).slice(0, 4).sort((a, b) => a - b);
   const solutionOrder = pickedIndices.map((i) => chosenOrdered[i]);
   const gridSymbols = shuffle(solutionOrder);
@@ -737,23 +1088,29 @@ function generateBombState({ difficulty = 'normal', timeSeconds = 180, players =
   // Module 4: Memory Pad
   const memStages = generateMemoryStages();
 
+  const assignments = assignManualChapters(players, activeModules);
+  const memos = assignMemosToPlayers(rawMemos, assignments, players);
+
   const now = Date.now();
-  const duration = Number(timeSeconds) || 180;
+  const maxStrikes = isHard ? 2 : 3;
+  const duration = isHard ? (Number(timeSeconds) === 240 ? 180 : 150) : Number(timeSeconds) || 180;
 
   return {
     roundId: `bsq-${now}-${Math.random().toString(36).slice(2, 6)}`,
     status: 'playing', // 'playing' | 'defused' | 'exploded'
     boomReason: null, // 'strikes' | 'time' | null
     difficulty,
+    activeModules,
     totalSeconds: duration,
     remainingSeconds: duration,
     startedAt: now,
     strikes: 0,
-    maxStrikes: 3,
+    maxStrikes,
     serial,
     batteries,
     indicator,
-    assignments: assignManualChapters(players),
+    assignments,
+    memos,
     pingedModule: null,
     pingNonce: 0,
     modules: {
@@ -781,6 +1138,11 @@ function generateBombState({ difficulty = 'normal', timeSeconds = 180, players =
         stage: 0, // 0, 1, 2
         stages: memStages,
         history: [], // [{ pos, label }]
+      },
+      switches: {
+        solved: false,
+        states: initialSwitchStates,
+        target: switchesTarget,
       },
     },
   };
@@ -920,11 +1282,16 @@ export default function BombSquad({
     if (role !== 'host' || !gameStateRef.current) return;
     const gs = gameStateRef.current;
     const currentAssignments = gs.assignments || {};
+    const activeMods = Array.isArray(gs.activeModules) && gs.activeModules.length > 0 ? gs.activeModules : ALL_CHAPTERS;
     const missing = (players || []).some((p) => p?.id && !currentAssignments[p.id]);
-    if (missing) {
+    const hasUnassignedMemo = (gs.memos || []).some((m) => !m.assignedTo) && (players || []).length > 0;
+    if (missing || hasUnassignedMemo) {
+      const nextAssignments = assignManualChapters(players, activeMods);
+      const nextMemos = assignMemosToPlayers(gs.memos || [], nextAssignments, players);
       const next = {
         ...gs,
-        assignments: assignManualChapters(players),
+        assignments: nextAssignments,
+        memos: nextMemos,
       };
       syncStateToDb(next);
     }
@@ -950,7 +1317,7 @@ export default function BombSquad({
         };
         syncStateToDb(exploded);
       } else {
-        const urgent = nextSec <= 30 || gs.strikes >= 2;
+        const urgent = nextSec <= 30 || gs.strikes >= (gs.maxStrikes || 3) - 1;
         audioRef.current?.tick(urgent);
         const ticked = {
           ...gs,
@@ -1022,7 +1389,8 @@ export default function BombSquad({
           flashStrike(strikeMsg);
         }
       } else {
-        const allSolved = ALL_CHAPTERS.every((k) => next.modules?.[k]?.solved);
+        const activeMods = Array.isArray(next.activeModules) && next.activeModules.length > 0 ? next.activeModules : ALL_CHAPTERS;
+        const allSolved = activeMods.every((k) => next.modules?.[k]?.solved);
         if (allSolved) {
           audioRef.current?.defused();
           next = { ...next, status: 'defused' };
@@ -1049,12 +1417,30 @@ export default function BombSquad({
   /* --------------------------------------------------------------------------
      HOST MODULE HANDLERS
      -------------------------------------------------------------------------- */
+  const getOrderLockViolation = useCallback(
+    (gs, moduleKey) => {
+      const memos = Array.isArray(gs?.memos) ? gs.memos : [];
+      const lock = memos.find(
+        (m) => m.type === 'order_lock' && m.targetModule === moduleKey && !gs.modules?.[m.prereqModule]?.solved
+      );
+      if (!lock) return null;
+      return L.orderLockStrike(L.moduleNames[lock.prereqModule] || lock.prereqModule);
+    },
+    [L]
+  );
+
   // Module 1: Cut Wire
   const handleCutWire = (wireIdx) => {
     const gs = gameStateRef.current;
     if (!gs || gs.status !== 'playing') return;
     const mod = gs.modules.wires;
     if (mod.solved || mod.cut[wireIdx]) return;
+
+    const lockMsg = getOrderLockViolation(gs, 'wires');
+    if (lockMsg) {
+      applyModuleUpdate((s) => s, lockMsg);
+      return;
+    }
 
     audioRef.current?.snip();
     const nextCut = [...mod.cut];
@@ -1088,6 +1474,13 @@ export default function BombSquad({
     e.preventDefault();
     const gs = gameStateRef.current;
     if (!gs || gs.status !== 'playing' || gs.modules.button.solved) return;
+
+    const lockMsg = getOrderLockViolation(gs, 'button');
+    if (lockMsg) {
+      applyModuleUpdate((s) => s, lockMsg);
+      return;
+    }
+
     audioRef.current?.click();
     holdingButtonRef.current = true;
     setHoldingButton(true);
@@ -1171,6 +1564,12 @@ export default function BombSquad({
     const pressed = mod.pressed || [];
     if (mod.solved || pressed.includes(symId)) return;
 
+    const lockMsg = getOrderLockViolation(gs, 'keypad');
+    if (lockMsg) {
+      applyModuleUpdate((s) => s, lockMsg);
+      return;
+    }
+
     audioRef.current?.click();
     const expectedNext = mod.solution[pressed.length];
     if (symId === expectedNext) {
@@ -1195,6 +1594,12 @@ export default function BombSquad({
     if (!gs || gs.status !== 'playing') return;
     const mod = gs.modules.memory;
     if (mod.solved) return;
+
+    const lockMsg = getOrderLockViolation(gs, 'memory');
+    if (lockMsg) {
+      applyModuleUpdate((s) => s, lockMsg);
+      return;
+    }
 
     audioRef.current?.click();
     const stageIdx = mod.stage || 0;
@@ -1240,26 +1645,95 @@ export default function BombSquad({
     }
   };
 
+  // Module 5: Toggle Switches (4-Switch Binary Panel)
+  const handleSwitchToggle = (swIdx) => {
+    const gs = gameStateRef.current;
+    if (!gs || gs.status !== 'playing') return;
+    const mod = gs.modules.switches;
+    if (!mod || mod.solved) return;
+
+    const lockMsg = getOrderLockViolation(gs, 'switches');
+    if (lockMsg) {
+      applyModuleUpdate((s) => s, lockMsg);
+      return;
+    }
+
+    audioRef.current?.click();
+    const nextStates = [...(mod.states || [false, false, false, false])];
+    nextStates[swIdx] = !nextStates[swIdx];
+    syncStateToDb({
+      ...gs,
+      modules: {
+        ...gs.modules,
+        switches: { ...mod, states: nextStates },
+      },
+    });
+  };
+
+  const handleSwitchLock = () => {
+    const gs = gameStateRef.current;
+    if (!gs || gs.status !== 'playing') return;
+    const mod = gs.modules.switches;
+    if (!mod || mod.solved) return;
+
+    const lockMsg = getOrderLockViolation(gs, 'switches');
+    if (lockMsg) {
+      applyModuleUpdate((s) => s, lockMsg);
+      return;
+    }
+
+    const states = mod.states || [false, false, false, false];
+    const target = mod.target || [false, false, false, false];
+    const matches = target.every((val, i) => Boolean(states[i]) === Boolean(val));
+
+    if (matches) {
+      audioRef.current?.solved();
+      applyModuleUpdate((s) => ({
+        ...s,
+        modules: {
+          ...s.modules,
+          switches: { ...s.modules.switches, solved: true },
+        },
+      }));
+    } else {
+      applyModuleUpdate((s) => s, L.wrongSwitches);
+    }
+  };
+
   /* --------------------------------------------------------------------------
-     PLAYER: ASSIGNED MANUAL PAGES & PING ACTION
+     PLAYER: ASSIGNED MANUAL PAGES, MEMOS & PING ACTION
      -------------------------------------------------------------------------- */
+  const activeModules = useMemo(() => {
+    if (Array.isArray(gameState?.activeModules) && gameState.activeModules.length > 0) {
+      return gameState.activeModules;
+    }
+    return ALL_CHAPTERS;
+  }, [gameState]);
+
   const myAssignedChapters = useMemo(() => {
     if (!gameState) return [];
     const map = gameState.assignments || {};
     if (me?.id && Array.isArray(map[me.id]) && map[me.id].length > 0) {
-      return map[me.id];
+      return map[me.id].filter((ch) => activeModules.includes(ch));
     }
     // Deterministic fallback if player joined mid-round
-    if (players.length <= 1) return [...ALL_CHAPTERS];
+    if (players.length <= 1) return [...activeModules];
     const idx = Math.max(
       0,
       players.findIndex((p) => p.id === me?.id)
     );
-    return [ALL_CHAPTERS[idx % ALL_CHAPTERS.length]];
-  }, [gameState, me, players]);
+    return [activeModules[idx % activeModules.length]];
+  }, [gameState, me, players, activeModules]);
 
   const canPeekAll = (players?.length || 0) < 2;
-  const visibleChapters = peekAll && canPeekAll ? ALL_CHAPTERS : myAssignedChapters;
+  const visibleChapters = peekAll && canPeekAll ? activeModules : myAssignedChapters;
+
+  const myMemos = useMemo(() => {
+    const list = Array.isArray(gameState?.memos) ? gameState.memos : [];
+    if (peekAll && canPeekAll) return list;
+    if (!me?.id) return players.length <= 1 ? list : [];
+    return list.filter((m) => m.assignedTo === me.id || (!m.assignedTo && players.length <= 1));
+  }, [gameState, me, players, peekAll, canPeekAll]);
 
   useEffect(() => {
     if (visibleChapters.length > 0 && (!activeTab || !visibleChapters.includes(activeTab))) {
@@ -1277,11 +1751,11 @@ export default function BombSquad({
   };
 
   const solvedCount = gameState
-    ? ALL_CHAPTERS.filter((k) => gameState.modules?.[k]?.solved).length
+    ? activeModules.filter((k) => gameState.modules?.[k]?.solved).length
     : 0;
 
   /* ==========================================================================
-     RENDER: HOST VIEW (PROJECTOR — THE BOMB)
+     RENDER: HOST VIEW (PROJECTOR - THE BOMB)
      ========================================================================== */
   if (role === 'host') {
     const gs = gameState;
@@ -1294,12 +1768,15 @@ export default function BombSquad({
       );
     }
 
-    const urgent = gs.status === 'playing' && (gs.remainingSeconds <= 30 || gs.strikes >= 2);
+    const maxStrikes = gs.maxStrikes || 3;
+    const urgent = gs.status === 'playing' && (gs.remainingSeconds <= 30 || gs.strikes >= maxStrikes - 1);
     const modWires = gs.modules.wires;
     const modButton = gs.modules.button;
     const modKeypad = gs.modules.keypad;
     const modMemory = gs.modules.memory;
+    const modSwitches = gs.modules.switches;
     const memStage = modMemory.stages[modMemory.stage || 0];
+    const memoCount = Array.isArray(gs.memos) ? gs.memos.length : 0;
 
     return (
       <div className={`bsq-root bsq-host ${strikeBanner ? 'bsq-shake' : ''}`}>
@@ -1375,6 +1852,15 @@ export default function BombSquad({
                   <span className="bsq-ind-state">{gs.indicator.lit ? L.lit : L.unlit}</span>
                 </div>
               </div>
+
+              {memoCount > 0 && (
+                <div className="bsq-spec-plate bsq-memo-plate">
+                  <span className="bsq-spec-label">
+                    <FileWarning size={13} /> {L.memoBadge(memoCount)}
+                  </span>
+                  <span className="bsq-memo-hint">{L.memoAskTeam}</span>
+                </div>
+              )}
             </div>
 
             {/* GIANT RED COUNTDOWN CLOCK */}
@@ -1382,11 +1868,11 @@ export default function BombSquad({
               <div className="bsq-clock-digits">{formatClock(gs.remainingSeconds)}</div>
               <div className="bsq-clock-meta">
                 <span>
-                  {L.modules}: <strong>{solvedCount}/4</strong>
+                  {L.modules}: <strong>{solvedCount}/{activeModules.length}</strong>
                 </span>
                 <span className="bsq-strikes-lamps">
                   <span className="bsq-strikes-label">{L.strikes}</span>
-                  {[0, 1, 2].map((i) => (
+                  {Array.from({ length: maxStrikes }).map((_, i) => (
                     <span key={i} className={`bsq-strike-x ${i < gs.strikes ? 'active' : ''}`}>
                       ✕
                     </span>
@@ -1396,9 +1882,10 @@ export default function BombSquad({
             </div>
           </section>
 
-          {/* 4 BOMB MODULES GRID */}
-          <section className="bsq-modules-grid">
+          {/* BOMB MODULES GRID */}
+          <section className={`bsq-modules-grid ${activeModules.length >= 5 ? 'five-mods' : ''}`}>
             {/* MODULE 1: CUT THE WIRE */}
+            {activeModules.includes('wires') && (
             <div
               className={`bsq-module ${modWires.solved ? 'solved' : ''} ${
                 gs.pingedModule === 'wires' ? 'pinged' : ''
@@ -1440,14 +1927,16 @@ export default function BombSquad({
                         />
                       )}
                       <span className="bsq-terminal" />
-                      <span className="bsq-wire-cname">{L.colors[color]}</span>
+                      <span className="bsq-wire-cname">{L.colours[color]}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
+            )}
 
             {/* MODULE 2: THE BIG BUTTON */}
+            {activeModules.includes('button') && (
             <div
               className={`bsq-module ${modButton.solved ? 'solved' : ''} ${
                 gs.pingedModule === 'button' ? 'pinged' : ''
@@ -1490,13 +1979,15 @@ export default function BombSquad({
                     }
                   />
                   <span className="bsq-strip-caption">
-                    {stripLit ? L.colors[modButton.stripColor].toUpperCase() : holdingButton ? L.releaseOn : L.holdToLight}
+                    {stripLit ? L.colours[modButton.stripColor].toUpperCase() : holdingButton ? L.releaseOn : L.holdToLight}
                   </span>
                 </div>
               </div>
             </div>
+            )}
 
             {/* MODULE 3: SYMBOL KEYPAD */}
+            {activeModules.includes('keypad') && (
             <div
               className={`bsq-module ${modKeypad.solved ? 'solved' : ''} ${
                 gs.pingedModule === 'keypad' ? 'pinged' : ''
@@ -1525,8 +2016,10 @@ export default function BombSquad({
                 })}
               </div>
             </div>
+            )}
 
             {/* MODULE 4: MEMORY / CODE PAD */}
+            {activeModules.includes('memory') && (
             <div
               className={`bsq-module ${modMemory.solved ? 'solved' : ''} ${
                 gs.pingedModule === 'memory' ? 'pinged' : ''
@@ -1577,6 +2070,56 @@ export default function BombSquad({
                 </div>
               </div>
             </div>
+            )}
+
+            {/* MODULE 5: TOGGLE SWITCHES (4-SWITCH BINARY PANEL) */}
+            {activeModules.includes('switches') && modSwitches && (
+            <div
+              className={`bsq-module ${modSwitches.solved ? 'solved' : ''} ${
+                gs.pingedModule === 'switches' ? 'pinged' : ''
+              }`}
+              key={`switches-${gs.pingedModule === 'switches' ? gs.pingNonce : 0}`}
+            >
+              <div className="bsq-mod-head">
+                <span className="bsq-mod-title">{L.shortChapters.switches}</span>
+                <span className={`bsq-led ${modSwitches.solved ? 'green' : 'red'}`} />
+              </div>
+
+              <div className="bsq-switches-board">
+                <div className="bsq-switches-row">
+                  {SWITCH_LABELS.map((lbl, swIdx) => {
+                    const isUp = Boolean((modSwitches.states || [])[swIdx]);
+                    return (
+                      <button
+                        key={lbl}
+                        type="button"
+                        className={`bsq-switch-unit ${isUp ? 'up' : 'down'}`}
+                        disabled={modSwitches.solved || gs.status !== 'playing'}
+                        onClick={() => handleSwitchToggle(swIdx)}
+                      >
+                        <span className="bsq-switch-label">{lbl}</span>
+                        <span className="bsq-switch-track">
+                          <span className="bsq-switch-knob" />
+                        </span>
+                        <span className="bsq-switch-state">
+                          {isUp ? L.switchUp : L.switchDown}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  className="bsq-switch-lock-btn"
+                  disabled={modSwitches.solved || gs.status !== 'playing'}
+                  onClick={handleSwitchLock}
+                >
+                  <Lock size={16} /> {L.switchLock}
+                </button>
+              </div>
+            </div>
+            )}
           </section>
         </main>
 
@@ -1590,11 +2133,11 @@ export default function BombSquad({
                     <ShieldCheck size={54} />
                   </div>
                   <h2>{L.victoryTitle}</h2>
-                  <p>{L.victorySub}</p>
+                  <p>{L.victorySub(activeModules.length)}</p>
                   <div className="bsq-reward-badge">{L.teamReward}</div>
                   <div className="bsq-final-stat">
                     {L.timeLeft}: <strong>{formatClock(gs.remainingSeconds)}</strong> • {L.strikes}:{' '}
-                    <strong>{gs.strikes}/3</strong>
+                    <strong>{gs.strikes}/{maxStrikes}</strong>
                   </div>
                 </>
               ) : (
@@ -1603,10 +2146,10 @@ export default function BombSquad({
                     <Flame size={54} />
                   </div>
                   <h2>{L.boomTitle}</h2>
-                  <p>{gs.boomReason === 'strikes' ? L.boomStrikes : L.boomTime}</p>
+                  <p>{gs.boomReason === 'strikes' ? L.boomStrikes(maxStrikes) : L.boomTime}</p>
                   <div className="bsq-final-stat">
-                    {L.modules}: <strong>{solvedCount}/4</strong> • {L.strikes}:{' '}
-                    <strong>{gs.strikes}/3</strong>
+                    {L.modules}: <strong>{solvedCount}/{activeModules.length}</strong> • {L.strikes}:{' '}
+                    <strong>{gs.strikes}/{maxStrikes}</strong>
                   </div>
                 </>
               )}
@@ -1627,7 +2170,7 @@ export default function BombSquad({
   }
 
   /* ==========================================================================
-     RENDER: PLAYER VIEW (PHONE — ASYMMETRIC DEFUSAL MANUAL)
+     RENDER: PLAYER VIEW (PHONE - ASYMMETRIC DEFUSAL MANUAL)
      ========================================================================== */
   const gs = gameState;
   if (!gs) {
@@ -1639,7 +2182,8 @@ export default function BombSquad({
     );
   }
 
-  const urgent = gs.status === 'playing' && (gs.remainingSeconds <= 30 || gs.strikes >= 2);
+  const maxStrikes = gs.maxStrikes || 3;
+  const urgent = gs.status === 'playing' && (gs.remainingSeconds <= 30 || gs.strikes >= maxStrikes - 1);
   const currentChapter = activeTab && visibleChapters.includes(activeTab) ? activeTab : visibleChapters[0];
   const isCurrentSolved = Boolean(gs.modules?.[currentChapter]?.solved);
 
@@ -1658,7 +2202,7 @@ export default function BombSquad({
             {formatClock(gs.remainingSeconds)}
           </span>
           <span className="bsq-mini-strikes">
-            {[0, 1, 2].map((i) => (
+            {Array.from({ length: maxStrikes }).map((_, i) => (
               <span key={i} className={i < gs.strikes ? 'on' : ''}>
                 ✕
               </span>
@@ -1693,11 +2237,29 @@ export default function BombSquad({
               <Flame size={28} />
               <div>
                 <strong>{L.boomTitle}</strong>
-                <div>{gs.boomReason === 'strikes' ? L.boomStrikes : L.boomTime}</div>
+                <div>{gs.boomReason === 'strikes' ? L.boomStrikes(maxStrikes) : L.boomTime}</div>
               </div>
             </>
           )}
         </div>
+      )}
+
+      {/* FILING-CABINET OVERRIDE MEMOS (STICKY NOTE CARDS) */}
+      {myMemos.length > 0 && (
+        <section className="bsq-memo-stack">
+          {myMemos.map((memo) => (
+            <div key={memo.id} className="bsq-memo-card">
+              <div className="bsq-memo-top">
+                <span className="bsq-memo-kicker">
+                  <FileWarning size={15} /> {L.memoCardHeader}
+                </span>
+                <span className="bsq-memo-code">{memo.code}</span>
+              </div>
+              <p className="bsq-memo-body">{L.memoText(memo, L.moduleNames)}</p>
+              <div className="bsq-memo-foot">{L.memoReadAloud}</div>
+            </div>
+          ))}
+        </section>
       )}
 
       {/* ASSIGNED CHAPTER TABS */}
@@ -1747,7 +2309,7 @@ export default function BombSquad({
                     className="bsq-swatch-dot"
                     style={{ background: WIRE_STYLES[c].bg, borderColor: WIRE_STYLES[c].border }}
                   />
-                  {L.colors[c]}
+                  {L.colours[c]}
                 </span>
               ))}
             </div>
@@ -1843,13 +2405,30 @@ export default function BombSquad({
             ))}
           </div>
         )}
+
+        {/* CHAPTER 5: TOGGLE SWITCHES */}
+        {currentChapter === 'switches' && (
+          <div className="bsq-manual-body">
+            <p className="bsq-manual-intro">{L.switchesIntro}</p>
+            <div className="bsq-rule-block highlight">
+              <h3>
+                <ToggleLeft size={16} /> {L.switchesTitle}
+              </h3>
+              <ul className="bsq-rule-list bullet">
+                {L.switchesRules.map((r, rIdx) => (
+                  <li key={rIdx}>{r}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
       </main>
     </div>
   );
 }
 
 /* ============================================================================
-   SCOPED STYLES (.bsq-* prefix — zero collisions with party-lobby styles.css)
+   SCOPED STYLES (.bsq-* prefix - zero collisions with party-lobby styles.css)
    ============================================================================ */
 function StyleSheet() {
   return (
@@ -1892,6 +2471,16 @@ function StyleSheet() {
         background: rgba(15, 20, 34, 0.86);
         border-bottom: 1px solid rgba(255, 255, 255, 0.09);
         flex-wrap: wrap;
+      }
+      .unified-stage .bsq-brand,
+      .unified-stage .bsq-back-btn {
+        display: none;
+      }
+      .unified-stage .bsq-topbar {
+        justify-content: flex-end;
+        padding: 6px 20px 2px;
+        background: transparent;
+        border-bottom: none;
       }
       .bsq-top-left, .bsq-top-right {
         display: flex;
@@ -2018,11 +2607,23 @@ function StyleSheet() {
 
       .bsq-hw-specs {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
         gap: 12px;
       }
-      @media (max-width: 600px) {
-        .bsq-hw-specs { grid-template-columns: 1fr; }
+      .bsq-memo-plate {
+        background: rgba(245, 158, 11, 0.12);
+        border-color: rgba(245, 158, 11, 0.45);
+      }
+      .bsq-memo-plate .bsq-spec-label {
+        color: #fbbf24;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .bsq-memo-hint {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #fef3c7;
       }
 
       .bsq-spec-plate {
@@ -2194,15 +2795,22 @@ function StyleSheet() {
         box-shadow: 0 0 12px rgba(239, 68, 68, 0.75);
       }
 
-      /* 4 MODULES GRID */
+      /* MODULES GRID */
       .bsq-modules-grid {
         flex: 1;
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 16px;
       }
+      .bsq-modules-grid.five-mods {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      @media (max-width: 1080px) {
+        .bsq-modules-grid.five-mods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
       @media (max-width: 820px) {
-        .bsq-modules-grid { grid-template-columns: 1fr; }
+        .bsq-modules-grid,
+        .bsq-modules-grid.five-mods { grid-template-columns: 1fr; }
       }
 
       .bsq-module {
@@ -2532,6 +3140,115 @@ function StyleSheet() {
         font-weight: 900;
       }
 
+      /* MODULE 5: TOGGLE SWITCHES (4-SWITCH BINARY PANEL) */
+      .bsq-switches-board {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+      }
+      .bsq-switches-row {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        flex: 1;
+        align-items: stretch;
+      }
+      .bsq-switch-unit {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 6px;
+        border-radius: 12px;
+        background: #0d1220;
+        border: 2px solid #2b3652;
+        color: #e2e8f0;
+        transition: border-color 0.15s ease, transform 0.08s ease;
+      }
+      .bsq-switch-unit:hover:not(:disabled) {
+        border-color: #94a3b8;
+      }
+      .bsq-switch-unit:active:not(:disabled) {
+        transform: scale(0.97);
+      }
+      .bsq-switch-unit.up {
+        border-color: #f59e0b;
+        background: rgba(245, 158, 11, 0.09);
+      }
+      .bsq-switch-label {
+        font-family: 'Space Grotesk', monospace;
+        font-size: 1.05rem;
+        font-weight: 900;
+        color: #f8fafc;
+      }
+      .bsq-switch-track {
+        width: 30px;
+        height: 62px;
+        border-radius: 999px;
+        background: #1e293b;
+        border: 2px solid #475569;
+        padding: 3px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+      .bsq-switch-unit.up .bsq-switch-track {
+        justify-content: flex-start;
+        background: rgba(245, 158, 11, 0.25);
+        border-color: #fbbf24;
+      }
+      .bsq-switch-knob {
+        width: 20px;
+        height: 24px;
+        border-radius: 999px;
+        background: linear-gradient(180deg, #e2e8f0, #94a3b8);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+      }
+      .bsq-switch-unit.up .bsq-switch-knob {
+        background: linear-gradient(180deg, #fde047, #f59e0b);
+        box-shadow: 0 0 12px rgba(250, 204, 21, 0.65);
+      }
+      .bsq-switch-state {
+        font-family: 'Space Grotesk', monospace;
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        color: #94a3b8;
+      }
+      .bsq-switch-unit.up .bsq-switch-state {
+        color: #fde047;
+      }
+      .bsq-switch-lock-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        padding: 11px 16px;
+        border-radius: 12px;
+        border: 2px solid #f59e0b;
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: #0b0f1a;
+        font-family: 'Space Grotesk', sans-serif;
+        font-weight: 900;
+        font-size: 0.95rem;
+        letter-spacing: 0.08em;
+        box-shadow: 0 4px 0 #92400e;
+        transition: transform 0.08s ease;
+      }
+      .bsq-switch-lock-btn:active:not(:disabled) {
+        transform: translateY(2px);
+        box-shadow: 0 2px 0 #92400e;
+      }
+      .bsq-switch-lock-btn:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+
       /* GAME OVER OVERLAY */
       .bsq-overlay {
         position: fixed;
@@ -2708,6 +3425,67 @@ function StyleSheet() {
         background: rgba(239, 68, 68, 0.18);
         border: 1px solid rgba(239, 68, 68, 0.55);
         color: #fca5a5;
+      }
+
+      /* OFFICE MEMO / OVERRIDE STICKY-NOTE CARDS ON PHONE */
+      .bsq-memo-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px 14px 2px;
+      }
+      .bsq-memo-card {
+        position: relative;
+        background: linear-gradient(165deg, #fef08a 0%, #facc15 100%);
+        color: #1c1917;
+        border: 2px solid #ca8a04;
+        border-left: 6px solid #b45309;
+        border-radius: 10px;
+        padding: 12px 14px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      }
+      .bsq-memo-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 6px;
+        padding-bottom: 6px;
+        border-bottom: 1px dashed rgba(120, 53, 15, 0.35);
+      }
+      .bsq-memo-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 0.74rem;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        color: #78350f;
+      }
+      .bsq-memo-code {
+        font-family: 'Space Grotesk', monospace;
+        font-size: 0.74rem;
+        font-weight: 900;
+        padding: 2px 7px;
+        border-radius: 6px;
+        background: #78350f;
+        color: #fef3c7;
+        letter-spacing: 0.05em;
+      }
+      .bsq-memo-body {
+        margin: 0 0 8px;
+        font-size: 0.94rem;
+        font-weight: 800;
+        line-height: 1.4;
+        color: #1c1917;
+      }
+      .bsq-memo-foot {
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        color: #92400e;
+        text-transform: uppercase;
       }
 
       .bsq-tabs-row {
