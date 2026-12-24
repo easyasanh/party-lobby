@@ -148,9 +148,9 @@ const UI = {
 };
 
 /* ============================================================================
- *  CURATED BANK OF 54 BILINGUAL 5-ITEM RANKING SETS
+ *  CURATED BANK OF 96 BILINGUAL 5-ITEM RANKING SETS (BRITISH ENGLISH / FR)
  * ========================================================================== */
-const TOPIC_BANK = [
+const RANKING_SETS = [
   {
     id: 'breakfast_foods',
     emoji: '🥞',
@@ -180,7 +180,7 @@ const TOPIC_BANK = [
   {
     id: 'movie_genres',
     emoji: '🎬',
-    en: 'Movie Genres',
+    en: 'Film Genres',
     fr: 'Genres de Films',
     items: [
       { id: 'a', emoji: '🚀', en: 'Sci-Fi', fr: 'Science-Fiction' },
@@ -210,7 +210,7 @@ const TOPIC_BANK = [
     fr: 'Destinations de Vacances',
     items: [
       { id: 'a', emoji: '🏝️', en: 'Tropical Beach', fr: 'Plage tropicale' },
-      { id: 'b', emoji: '🏔️', en: 'Cozy Mountain Cabin', fr: 'Chalet à la montagne' },
+      { id: 'b', emoji: '🏔️', en: 'Cosy Mountain Cabin', fr: 'Chalet à la montagne' },
       { id: 'c', emoji: '🗼', en: 'Tokyo City Trip', fr: 'Séjour à Tokyo' },
       { id: 'd', emoji: '🚗', en: 'European Road Trip', fr: 'Road trip en Europe' },
       { id: 'e', emoji: '🍹', en: 'All-Inclusive Resort', fr: 'Hôtel tout inclus' },
@@ -223,8 +223,8 @@ const TOPIC_BANK = [
     fr: 'Corvées Ménagères (Moins pire à Pire)',
     items: [
       { id: 'a', emoji: '🧺', en: 'Doing Laundry', fr: 'Faire la lessive' },
-      { id: 'b', emoji: '🧹', en: 'Vacuuming', fr: "Passer l'aspirateur" },
-      { id: 'c', emoji: '🍽️', en: 'Washing Dishes', fr: 'Faire la vaisselle' },
+      { id: 'b', emoji: '🧹', en: 'Hoovering', fr: "Passer l'aspirateur" },
+      { id: 'c', emoji: '🍽️', en: 'Washing Up', fr: 'Faire la vaisselle' },
       { id: 'd', emoji: '🗑️', en: 'Taking Out the Bins', fr: 'Sortir les poubelles' },
       { id: 'e', emoji: '🚽', en: 'Cleaning the Bathroom', fr: 'Laver la salle de bain' },
     ],
@@ -250,7 +250,7 @@ const TOPIC_BANK = [
     items: [
       { id: 'a', emoji: '😴', en: 'Sleeping Until Noon', fr: 'Grasse matinée' },
       { id: 'b', emoji: '🥂', en: 'Brunch with Friends', fr: 'Brunch entre amis' },
-      { id: 'c', emoji: '📺', en: 'Couch Movie Marathon', fr: 'Marathon films canapé' },
+      { id: 'c', emoji: '📺', en: 'Sofa Film Marathon', fr: 'Marathon films canapé' },
       { id: 'd', emoji: '🛣️', en: 'Spontaneous Road Trip', fr: 'Road trip improvisé' },
       { id: 'e', emoji: '🪩', en: 'Night Out Dancing', fr: 'Soirée en boîte' },
     ],
@@ -274,11 +274,11 @@ const TOPIC_BANK = [
     en: 'Fast Food Cravings',
     fr: 'Envies de Fast-Food',
     items: [
-      { id: 'a', emoji: '🍟', en: 'Crispy Fries', fr: 'Frites croustillantes' },
+      { id: 'a', emoji: '🍟', en: 'Crispy Chips', fr: 'Frites croustillantes' },
       { id: 'b', emoji: '🍔', en: 'Double Cheeseburger', fr: 'Double cheeseburger' },
       { id: 'c', emoji: '🍗', en: 'Fried Chicken Tenders', fr: 'Tenders de poulet' },
       { id: 'd', emoji: '🌮', en: 'Loaded Street Tacos', fr: 'Tacos bien garnis' },
-      { id: 'e', emoji: '🍦', en: 'Soft-Serve Cone', fr: 'Glace à l’italienne' },
+      { id: 'e', emoji: '🍦', en: 'Whippy Ice Cream Cone', fr: 'Glace à l’italienne' },
     ],
   },
   {
@@ -315,7 +315,7 @@ const TOPIC_BANK = [
     items: [
       { id: 'a', emoji: '🍂', en: 'Crisp Autumn Day', fr: "Belle journée d'automne" },
       { id: 'b', emoji: '☀️', en: 'Hot Beach Sunshine', fr: 'Soleil brûlant de plage' },
-      { id: 'c', emoji: '⛈️', en: 'Cozy Rainstorm Indoors', fr: 'Orage cosy à l’intérieur' },
+      { id: 'c', emoji: '⛈️', en: 'Cosy Rainstorm Indoors', fr: 'Orage cosy à l’intérieur' },
       { id: 'd', emoji: '❄️', en: 'Fresh Snowfall', fr: 'Neige fraîche' },
       { id: 'e', emoji: '🌸', en: 'Warm Spring Breeze', fr: 'Brise douce de printemps' },
     ],
@@ -327,16 +327,16 @@ const TOPIC_BANK = [
     fr: 'Genres de Jeux Vidéo',
     items: [
       { id: 'a', emoji: '🗡️', en: 'Open-World RPG', fr: 'RPG Monde Ouvert' },
-      { id: 'b', emoji: '🎉', en: 'Couch Party Games', fr: 'Jeux de soirée canapé' },
+      { id: 'b', emoji: '🎉', en: 'Sofa Party Games', fr: 'Jeux de soirée canapé' },
       { id: 'c', emoji: '🎯', en: 'First-Person Shooter', fr: 'Jeu de tir (FPS)' },
-      { id: 'd', emoji: '🌱', en: 'Cozy Farming Sim', fr: 'Jeu cosy / ferme' },
+      { id: 'd', emoji: '🌱', en: 'Cosy Farming Sim', fr: 'Jeu cosy / ferme' },
       { id: 'e', emoji: '🏎️', en: 'Racing & Sports', fr: 'Course & Sport' },
     ],
   },
   {
     id: 'ice_cream_flavors',
     emoji: '🍨',
-    en: 'Ice Cream Flavors',
+    en: 'Ice Cream Flavours',
     fr: 'Parfums de Glace',
     items: [
       { id: 'a', emoji: '🍪', en: 'Cookies & Cream', fr: 'Cookies & Crème' },
@@ -365,7 +365,7 @@ const TOPIC_BANK = [
     en: 'Long Flight Activities',
     fr: 'Activités en Long Vol',
     items: [
-      { id: 'a', emoji: '🎬', en: 'Watch 3 Movies', fr: 'Regarder 3 films' },
+      { id: 'a', emoji: '🎬', en: 'Watch 3 Films', fr: 'Regarder 3 films' },
       { id: 'b', emoji: '😴', en: 'Sleep the Whole Way', fr: 'Dormir tout le vol' },
       { id: 'c', emoji: '📖', en: 'Read a Book', fr: 'Lire un livre' },
       { id: 'd', emoji: '🎧', en: 'Binge Podcasts', fr: 'Écouter des podcasts' },
@@ -392,7 +392,7 @@ const TOPIC_BANK = [
     fr: 'Snacks au Cinéma',
     items: [
       { id: 'a', emoji: '🍿', en: 'Buttered Popcorn', fr: 'Pop-corn beurré' },
-      { id: 'b', emoji: '🍬', en: 'Sour Gummies', fr: 'Bonbons acidulés' },
+      { id: 'b', emoji: '🍬', en: 'Sour Sweets', fr: 'Bonbons acidulés' },
       { id: 'c', emoji: '🧀', en: 'Nachos & Cheese', fr: 'Nachos au fromage' },
       { id: 'd', emoji: '🍫', en: 'Chocolate Bites', fr: 'Bouchées au chocolat' },
       { id: 'e', emoji: '🥖', en: 'Smuggled Full Meal', fr: 'Repas passé en douce' },
@@ -407,7 +407,7 @@ const TOPIC_BANK = [
       { id: 'a', emoji: '☕', en: 'Coffee & a Walk', fr: 'Café et balade' },
       { id: 'b', emoji: '🕹️', en: 'Arcade Bar', fr: 'Bar à jeux / Arcade' },
       { id: 'c', emoji: '🕯️', en: 'Fancy Candlelit Dinner', fr: 'Dîner chic aux chandelles' },
-      { id: 'd', emoji: '⛳', en: 'Mini-Golf', fr: 'Mini-golf' },
+      { id: 'd', emoji: '⛳', en: 'Crazy Golf', fr: 'Mini-golf' },
       { id: 'e', emoji: '🍝', en: 'Cooking Together', fr: 'Cuisiner ensemble' },
     ],
   },
@@ -430,17 +430,17 @@ const TOPIC_BANK = [
     en: 'Pasta Shapes',
     fr: 'Formes de Pâtes',
     items: [
-      { id: 'a', emoji: 'Tube', en: 'Rigatoni', fr: 'Rigatoni' },
+      { id: 'a', emoji: '🥖', en: 'Rigatoni', fr: 'Rigatoni' },
       { id: 'b', emoji: '🍝', en: 'Spaghetti', fr: 'Spaghetti' },
       { id: 'c', emoji: '🥟', en: 'Ravioli', fr: 'Raviolis' },
       { id: 'd', emoji: '🌀', en: 'Fusilli', fr: 'Fusilli' },
       { id: 'e', emoji: '🧀', en: 'Macaroni', fr: 'Macaronis' },
-    ].map((x) => (x.emoji === 'Tube' ? { ...x, emoji: '🥖' } : x)),
+    ],
   },
   {
     id: 'million_dollars',
     emoji: '💰',
-    en: 'First Thing With $1 Million',
+    en: 'First Thing With £1 Million',
     fr: 'Premier Achat avec 1 Million',
     items: [
       { id: 'a', emoji: '🏡', en: 'Buy a Dream House', fr: 'Acheter la maison de rêve' },
@@ -483,7 +483,7 @@ const TOPIC_BANK = [
     fr: 'Meilleures Odeurs du Quotidien',
     items: [
       { id: 'a', emoji: '🥖', en: 'Freshly Baked Bread', fr: 'Pain chaud du four' },
-      { id: 'b', emoji: '🌧️', en: 'Rain on Hot Asphalt', fr: 'Pluie sur le bitume chaud' },
+      { id: 'b', emoji: '🌧️', en: 'Rain on Hot Tarmac', fr: 'Pluie sur le bitume chaud' },
       { id: 'c', emoji: '☕', en: 'Freshly Ground Coffee', fr: 'Café fraîchement moulu' },
       { id: 'd', emoji: '🔥', en: 'Campfire Smoke', fr: 'Feu de camp' },
       { id: 'e', emoji: '🚗', en: 'New Car Interior', fr: 'Voiture neuve' },
@@ -493,7 +493,7 @@ const TOPIC_BANK = [
     id: 'late_excuses',
     emoji: '⏰',
     en: 'Excuses for Being Late (Most Believable to Wildest)',
-    fr: 'Excuses de Retard (Plus Crédible à Plus Osée)',
+    fr: 'Excuses de Retard (Plus Crédible à Plus Osée)',
     items: [
       { id: 'a', emoji: '🚦', en: 'Traffic Was Insane', fr: 'Bouchons incroyables' },
       { id: 'b', emoji: '🚆', en: 'Missed the Train', fr: 'Train raté de peu' },
@@ -524,8 +524,8 @@ const TOPIC_BANK = [
       { id: 'a', emoji: '🍟', en: 'Chips', fr: 'Frites' },
       { id: 'b', emoji: '🥣', en: 'Garlic Mashed Potatoes', fr: 'Purée à l’ail' },
       { id: 'c', emoji: '🧇', en: 'Crispy Hash Browns', fr: 'Röstis croustillants' },
-      { id: 'd', emoji: '🥔', en: 'Loaded Baked Potato', fr: 'Patate au four garnie' },
-      { id: 'e', emoji: '🥨', en: 'Kettle Chips', fr: 'Chips artisanales' },
+      { id: 'd', emoji: '🥔', en: 'Loaded Jacket Potato', fr: 'Patate au four garnie' },
+      { id: 'e', emoji: '🥨', en: 'Kettle Crisps', fr: 'Chips artisanales' },
     ],
   },
   {
@@ -573,11 +573,11 @@ const TOPIC_BANK = [
     en: 'Ultimate Sandwiches',
     fr: 'Meilleurs Sandwichs',
     items: [
-      { id: 'a', emoji: '🧀', en: 'Crispy Grilled Cheese', fr: 'Grilled cheese fondant' },
+      { id: 'a', emoji: '🧀', en: 'Crispy Cheese Toastie', fr: 'Grilled cheese fondant' },
       { id: 'b', emoji: '🥓', en: 'Classic BLT', fr: 'BLT classique' },
       { id: 'c', emoji: '🥪', en: 'Triple-Decker Club', fr: 'Club sandwich' },
       { id: 'd', emoji: '🥖', en: 'Spicy Bánh Mì', fr: 'Bánh Mì épicé' },
-      { id: 'e', emoji: '🥜', en: 'PB & J', fr: 'Beurre de cacahuète confiture' },
+      { id: 'e', emoji: '🥜', en: 'Peanut Butter & Jam', fr: 'Beurre de cacahuète confiture' },
     ],
   },
   {
@@ -588,8 +588,8 @@ const TOPIC_BANK = [
     items: [
       { id: 'a', emoji: '🍳', en: 'Weird Kitchen Gadget', fr: 'Gadget de cuisine bizarre' },
       { id: 'b', emoji: '👟', en: "Trainers You Don't Need", fr: 'Baskets inutiles' },
-      { id: 'c', emoji: '🎟️', en: 'Impulse Concert Tickets', fr: 'Billets de concert' },
-      { id: 'd', emoji: '🧥', en: 'Oversized Cozy Hoodie', fr: 'Sweat géant ultra-doux' },
+      { id: 'c', emoji: '🎟️', en: 'Impulse Gig Tickets', fr: 'Billets de concert' },
+      { id: 'd', emoji: '🧥', en: 'Oversized Cosy Hoodie', fr: 'Sweat géant ultra-doux' },
       { id: 'e', emoji: '🧸', en: 'Giant Plushie', fr: 'Peluche géante' },
     ],
   },
@@ -613,7 +613,7 @@ const TOPIC_BANK = [
     fr: 'Boissons de Soirée',
     items: [
       { id: 'a', emoji: '🌶️', en: 'Spicy Margarita', fr: 'Margarita épicée' },
-      { id: 'b', emoji: '🍺', en: 'Cold Craft Beer', fr: 'Bière artisanale fraîche' },
+      { id: 'b', emoji: '🍺', en: 'Cold Craft Pint', fr: 'Bière artisanale fraîche' },
       { id: 'c', emoji: '☕', en: 'Espresso Martini', fr: 'Espresso Martini' },
       { id: 'd', emoji: '🍋', en: 'Gin & Tonic', fr: 'Gin Tonic' },
       { id: 'e', emoji: '🍓', en: 'Fancy Mocktail', fr: 'Cocktail sans alcool' },
@@ -642,7 +642,7 @@ const TOPIC_BANK = [
       { id: 'b', emoji: '❄️', en: 'Cold Side of the Pillow', fr: "Côté frais de l'oreiller" },
       { id: 'c', emoji: '🌀', en: 'White Noise Fan', fr: 'Ventilateur bruit blanc' },
       { id: 'd', emoji: '☁️', en: 'Giant Fluffy Duvet', fr: 'Couette nuage géante' },
-      { id: 'e', emoji: '🔌', en: 'Extra-Long Charger Cord', fr: 'Câble chargeur extra-long' },
+      { id: 'e', emoji: '🔌', en: 'Extra-Long Charger Cable', fr: 'Câble chargeur extra-long' },
     ],
   },
   {
@@ -665,8 +665,8 @@ const TOPIC_BANK = [
     fr: 'Boosters de Bonne Humeur',
     items: [
       { id: 'a', emoji: '🗓️', en: 'Surprise Day Off', fr: 'Jour de congé surprise' },
-      { id: 'b', emoji: '🐶', en: 'Petting a Random Dog', fr: 'Caresser un chien croisé' },
-      { id: 'c', emoji: '💵', en: 'Finding Cash in a Jacket', fr: 'Trouver un billet dans une veste' },
+      { id: 'b', emoji: '🐶', en: 'Stroking a Random Dog', fr: 'Caresser un chien croisé' },
+      { id: 'c', emoji: '💷', en: 'Finding a Tenner in a Jacket', fr: 'Trouver un billet dans une veste' },
       { id: 'd', emoji: '🙌', en: 'Plans You Dreaded Cancelled', fr: 'Sortie redoutée annulée' },
       { id: 'e', emoji: '🎶', en: 'Perfect Song on Shuffle', fr: 'La chanson parfaite en aléatoire' },
     ],
@@ -674,12 +674,12 @@ const TOPIC_BANK = [
   {
     id: 'theme_park_rides',
     emoji: '🎢',
-    en: 'Amusement Park Rides',
+    en: 'Theme Park Rides',
     fr: "Attractions de Parc d'Attractions",
     items: [
       { id: 'a', emoji: '🎢', en: 'Mega Rollercoaster', fr: 'Méga grand huit' },
       { id: 'b', emoji: '💦', en: 'Water Log Flume', fr: 'Bûches aquatiques' },
-      { id: 'c', emoji: '🚗', en: 'Bumper Cars', fr: 'Auto-tamponneuses' },
+      { id: 'c', emoji: '🚗', en: 'Dodgems', fr: 'Auto-tamponneuses' },
       { id: 'd', emoji: '🎡', en: 'Giant Ferris Wheel', fr: 'Grande roue' },
       { id: 'e', emoji: '👻', en: 'Haunted Mansion', fr: 'Maison hantée' },
     ],
@@ -704,7 +704,7 @@ const TOPIC_BANK = [
     fr: 'Plaisirs Coupables',
     items: [
       { id: 'a', emoji: '🍪', en: 'Eating Raw Cookie Dough', fr: 'Manger de la pâte à cookies crue' },
-      { id: 'b', emoji: '🎤', en: 'Screaming Songs in the Car', fr: 'Chanter à tue-tête en voiture' },
+      { id: 'b', emoji: '🎤', en: 'Belting Songs in the Car', fr: 'Chanter à tue-tête en voiture' },
       { id: 'c', emoji: '📱', en: 'Stalking Old Classmates', fr: 'Stalker ses anciens camarades' },
       { id: 'd', emoji: '📺', en: 'Rewatching Teen Dramas', fr: 'Revoir des séries ado' },
       { id: 'e', emoji: '🧼', en: 'Oddly Satisfying Cleaning Clips', fr: 'Vidéos satisfaisantes de nettoyage' },
@@ -719,8 +719,8 @@ const TOPIC_BANK = [
       { id: 'a', emoji: '🎨', en: 'Art & Music', fr: 'Arts & Musique' },
       { id: 'b', emoji: '🏛️', en: 'History', fr: 'Histoire' },
       { id: 'c', emoji: '🧪', en: 'Science Lab', fr: 'Sciences & Labo' },
-      { id: 'd', emoji: '🏀', en: 'Gym / P.E.', fr: 'Sport / EPS' },
-      { id: 'e', emoji: '➗', en: 'Math', fr: 'Maths' },
+      { id: 'd', emoji: '⚽', en: 'P.E.', fr: 'Sport / EPS' },
+      { id: 'e', emoji: '➗', en: 'Maths', fr: 'Maths' },
     ],
   },
   {
@@ -733,7 +733,7 @@ const TOPIC_BANK = [
       { id: 'b', emoji: '🚘', en: 'Convertible Road Trip', fr: 'Road trip en décapotable' },
       { id: 'c', emoji: '🚢', en: 'Ocean Cruise Ship', fr: 'Paquebot de croisière' },
       { id: 'd', emoji: '✈️', en: 'First-Class Flight', fr: 'Vol en première classe' },
-      { id: 'e', emoji: '🚐', en: 'Cozy Campervan', fr: 'Van aménagé' },
+      { id: 'e', emoji: '🚐', en: 'Cosy Campervan', fr: 'Van aménagé' },
     ],
   },
   {
@@ -743,7 +743,7 @@ const TOPIC_BANK = [
     fr: 'Indispensables sur une Île Déserte',
     items: [
       { id: 'a', emoji: '🔪', en: 'Swiss Army Knife', fr: 'Couteau suisse' },
-      { id: 'b', emoji: '🧴', en: 'Endless Sunscreen', fr: 'Crème solaire infinie' },
+      { id: 'b', emoji: '🧴', en: 'Endless Sun Cream', fr: 'Crème solaire infinie' },
       { id: 'c', emoji: '🔊', en: 'Solar Speaker + Playlists', fr: 'Enceinte solaire + playlists' },
       { id: 'd', emoji: '🪢', en: 'Comfy Hammock', fr: 'Hamac ultra-confort' },
       { id: 'e', emoji: '🏐', en: 'Wilson the Volleyball', fr: 'Wilson le ballon de volley' },
@@ -756,22 +756,22 @@ const TOPIC_BANK = [
     fr: 'Hiérarchie des Fromages',
     items: [
       { id: 'a', emoji: '🍕', en: 'Melted Mozzarella', fr: 'Mozzarella fondue' },
-      { id: 'b', emoji: '🧀', en: 'Sharp Aged Cheddar', fr: 'Cheddar affiné' },
+      { id: 'b', emoji: '🧀', en: 'Mature Cheddar', fr: 'Cheddar affiné' },
       { id: 'c', emoji: '🥖', en: 'Creamy Brie', fr: 'Brie crémeux' },
-      { id: 'd', emoji: '🔵', en: 'Blue Cheese', fr: 'Fromage bleu' },
+      { id: 'd', emoji: '🔵', en: 'Stilton Blue Cheese', fr: 'Fromage bleu' },
       { id: 'e', emoji: '🍝', en: 'Parmigiano-Reggiano', fr: 'Parmesan' },
     ],
   },
   {
     id: 'holidays',
     emoji: '🎉',
-    en: 'Holidays & Celebrations',
+    en: 'Celebrations & Bank Holidays',
     fr: 'Fêtes de l’Année',
     items: [
-      { id: 'a', emoji: '🎄', en: 'Winter Holidays', fr: 'Noël & Fêtes d’hiver' },
+      { id: 'a', emoji: '🎄', en: 'Christmas', fr: 'Noël & Fêtes d’hiver' },
       { id: 'b', emoji: '🎃', en: 'Halloween', fr: 'Halloween' },
       { id: 'c', emoji: '🎆', en: "New Year's Eve", fr: 'Nouvel An' },
-      { id: 'd', emoji: '☀️', en: 'Summer Long Weekend', fr: 'Long week-end d’été' },
+      { id: 'd', emoji: '☀️', en: 'Summer Bank Holiday', fr: 'Long week-end d’été' },
       { id: 'e', emoji: '🎂', en: 'Your Own Birthday', fr: 'Ton propre anniversaire' },
     ],
   },
@@ -808,7 +808,7 @@ const TOPIC_BANK = [
     fr: 'Personnalités de Groupe de Chat',
     items: [
       { id: 'a', emoji: '🐸', en: 'The Meme Spammer', fr: 'Le Spammeur de mèmes' },
-      { id: 'b', emoji: '📅', en: 'The Event Planner', fr: "L'Organisateur officiel" },
+      { id: 'b', emoji: '📅', en: 'The Event Organiser', fr: "L'Organisateur officiel" },
       { id: 'c', emoji: '👻', en: 'The Silent Lurker', fr: 'Le Fantôme qui lit tout' },
       { id: 'd', emoji: '🎙️', en: 'The 5-Min Voice Note Sender', fr: 'Le Roi des vocaux de 5 min' },
       { id: 'e', emoji: '⚡', en: 'The Instant Replier', fr: 'Celui qui répond en 2 sec' },
@@ -823,7 +823,7 @@ const TOPIC_BANK = [
       { id: 'a', emoji: '🥭', en: 'Ripe Mango', fr: 'Mangue bien mûre' },
       { id: 'b', emoji: '🍓', en: 'Fresh Strawberries', fr: 'Fraises fraîches' },
       { id: 'c', emoji: '🍉', en: 'Ice-Cold Watermelon', fr: 'Pastèque bien fraîche' },
-      { id: 'd', emoji: '🍎', en: 'Crisp Honeycrisp Apple', fr: 'Pomme croquante' },
+      { id: 'd', emoji: '🍎', en: 'Crisp Red Apple', fr: 'Pomme croquante' },
       { id: 'e', emoji: '🍑', en: 'Juicy Peach', fr: 'Pêche juteuse' },
     ],
   },
@@ -835,15 +835,15 @@ const TOPIC_BANK = [
     items: [
       { id: 'a', emoji: '☃️', en: 'Build a Giant Snowman', fr: 'Bonhomme de neige géant' },
       { id: 'b', emoji: '♨️', en: 'Outdoor Hot Tub', fr: 'Jacuzzi sous la neige' },
-      { id: 'c', emoji: '🛋️', en: 'Pajamas & Movies All Day', fr: 'Pyjama & films toute la journée' },
-      { id: 'd', emoji: '🛷', en: 'Sledding Down a Hill', fr: 'Descente en luge' },
-      { id: 'e', emoji: '🍪', en: 'Bake Warm Cookies', fr: 'Préparer des cookies chauds' },
+      { id: 'c', emoji: '🛋️', en: 'Pyjamas & Films All Day', fr: 'Pyjama & films toute la journée' },
+      { id: 'd', emoji: '🛷', en: 'Sledging Down a Hill', fr: 'Descente en luge' },
+      { id: 'e', emoji: '🍪', en: 'Bake Warm Biscuits', fr: 'Préparer des biscuits chauds' },
     ],
   },
   {
     id: 'mythical_roommates',
     emoji: '🐉',
-    en: 'Mythical Creatures as a Roommate',
+    en: 'Mythical Creatures as a Flatmate',
     fr: 'Créatures Mythiques en Coloc',
     items: [
       { id: 'a', emoji: '🐉', en: 'Friendly Dragon', fr: 'Dragon sympa' },
@@ -853,31 +853,558 @@ const TOPIC_BANK = [
       { id: 'e', emoji: '🧜', en: 'Dramatic Mermaid', fr: 'Sirène dramatique' },
     ],
   },
+  {
+    id: 'british_biscuits',
+    emoji: '🍪',
+    en: 'Ultimate Biscuits',
+    fr: 'Meilleurs Biscuits',
+    items: [
+      { id: 'a', emoji: '🍫', en: 'Chocolate Digestive', fr: 'Biscuit digestif au chocolat' },
+      { id: 'b', emoji: '🌾', en: 'Oaty Hobnob', fr: 'Biscuit croustillant à l’avoine' },
+      { id: 'c', emoji: '🍓', en: 'Jammie Dodger', fr: 'Sablé à la confiture' },
+      { id: 'd', emoji: '🍦', en: 'Custard Cream', fr: 'Biscuit fourré vanille' },
+      { id: 'e', emoji: '🤎', en: 'Bourbon Cream', fr: 'Biscuit fourré chocolat' },
+    ],
+  },
+  {
+    id: 'crisp_flavours',
+    emoji: '🥔',
+    en: 'Crisp Flavours',
+    fr: 'Parfums de Chips',
+    items: [
+      { id: 'a', emoji: '🧂', en: 'Ready Salted', fr: 'Nature salées' },
+      { id: 'b', emoji: '🍋', en: 'Salt & Vinegar', fr: 'Sel et vinaigre' },
+      { id: 'c', emoji: '🧀', en: 'Cheese & Onion', fr: 'Fromage et oignon' },
+      { id: 'd', emoji: '🦐', en: 'Prawn Cocktail', fr: 'Cocktail de crevettes' },
+      { id: 'e', emoji: '🥓', en: 'Smoky Bacon', fr: 'Bacon fumé' },
+    ],
+  },
+  {
+    id: 'pub_snacks',
+    emoji: '🍺',
+    en: 'Pub Snacks',
+    fr: 'Snacks de Pub',
+    items: [
+      { id: 'a', emoji: '🥜', en: 'Dry Roasted Peanuts', fr: 'Cacahuètes grillées' },
+      { id: 'b', emoji: '🥓', en: 'Pork Scratchings', fr: 'Grattons croustillants' },
+      { id: 'c', emoji: '🍟', en: 'Bowl of Cheesy Chips', fr: 'Frites au fromage fondu' },
+      { id: 'd', emoji: '🫒', en: 'Olives & Warm Bread', fr: 'Olives et pain chaud' },
+      { id: 'e', emoji: '🍤', en: 'Scampi Fries', fr: 'Biscuits apéro scampi' },
+    ],
+  },
+  {
+    id: 'sunday_roast',
+    emoji: '🍗',
+    en: 'Sunday Roast Essentials',
+    fr: 'Garnitures du Rôti du Dimanche',
+    items: [
+      { id: 'a', emoji: '🥐', en: 'Yorkshire Pudding', fr: 'Yorkshire Pudding' },
+      { id: 'b', emoji: '🥔', en: 'Crispy Roast Potatoes', fr: 'Pommes de terre rôties' },
+      { id: 'c', emoji: '🥕', en: 'Honey-Glazed Carrots', fr: 'Carottes glacées au miel' },
+      { id: 'd', emoji: '🌭', en: 'Pigs in Blankets', fr: 'Saucisses roulées au bacon' },
+      { id: 'e', emoji: '🥣', en: 'Lashings of Gravy', fr: 'Sauce brune maison' },
+    ],
+  },
+  {
+    id: 'friday_takeaways',
+    emoji: '🥡',
+    en: 'Friday Night Takeaways',
+    fr: 'Plats à Emporter du Vendredi',
+    items: [
+      { id: 'a', emoji: '🐟', en: 'Fish & Chips', fr: 'Fish & Chips' },
+      { id: 'b', emoji: '🍛', en: 'Indian Curry & Naan', fr: 'Curry indien et naan' },
+      { id: 'c', emoji: '🍕', en: 'Stone-Baked Pizza', fr: 'Pizza feu de bois' },
+      { id: 'd', emoji: '🥢', en: 'Chinese Crispy Duck', fr: 'Canard laqué croustillant' },
+      { id: 'e', emoji: '🥙', en: 'Late-Night Kebab', fr: 'Kebab de fin de soirée' },
+    ],
+  },
+  {
+    id: 'british_weather',
+    emoji: '🌧️',
+    en: 'Classic Weather Complaints (Least to Most Grim)',
+    fr: 'Plaintes Météo Classiques (Moins au Plus Pénible)',
+    items: [
+      { id: 'a', emoji: '🌧️', en: 'Sideways Drizzle', fr: 'Crachin qui mouille bien' },
+      { id: 'b', emoji: '🥵', en: 'Muggy Heatwave', fr: 'Canicule étouffante' },
+      { id: 'c', emoji: '💨', en: 'Freezing Wind Tunnel', fr: 'Vent glacial en pleine face' },
+      { id: 'd', emoji: '☁️', en: 'Grey Skies for Weeks', fr: 'Ciel gris pendant des semaines' },
+      { id: 'e', emoji: '🧊', en: 'Surprise Hailstorm', fr: 'Averse de grêle surprise' },
+    ],
+  },
+  {
+    id: 'queue_etiquette',
+    emoji: '🚶',
+    en: 'Queueing Crimes (Least to Most Unforgivable)',
+    fr: "Crimes dans la File d'Attente",
+    items: [
+      { id: 'a', emoji: '👀', en: 'Subtle Queue-Jumping', fr: 'Doubler discrètement' },
+      { id: 'b', emoji: '😬', en: 'Standing Too Close', fr: 'Coller la personne devant' },
+      { id: 'c', emoji: '🪙', en: 'Slow Coin Counting', fr: 'Compter ses centimes lentement' },
+      { id: 'd', emoji: '📢', en: 'Loud Speakerphone Call', fr: 'Appel sur haut-parleur' },
+      { id: 'e', emoji: '👥', en: 'Saving a Spot for 6 Mates', fr: 'Garder la place pour 6 amis' },
+    ],
+  },
+  {
+    id: 'tea_and_hot_drinks',
+    emoji: '🫖',
+    en: 'Proper Hot Drinks',
+    fr: 'Boissons Chaudes Réconfortantes',
+    items: [
+      { id: 'a', emoji: '🫖', en: "Builder's Tea", fr: 'Thé noir bien fort au lait' },
+      { id: 'b', emoji: '🍋', en: 'Earl Grey', fr: 'Thé Earl Grey' },
+      { id: 'c', emoji: '☕', en: 'Flat White', fr: 'Flat White' },
+      { id: 'd', emoji: '🌶️', en: 'Spiced Chai Latte', fr: 'Chai latte épicé' },
+      { id: 'e', emoji: '🌿', en: 'Peppermint Tea', fr: 'Infusion à la menthe' },
+    ],
+  },
+  {
+    id: 'chocolate_bars',
+    emoji: '🍫',
+    en: 'Corner Shop Chocolate Bars',
+    fr: 'Barres Chocolatées de Bureau de Tabac',
+    items: [
+      { id: 'a', emoji: '🟣', en: 'Dairy Milk', fr: 'Chocolat au lait fondant' },
+      { id: 'b', emoji: '🔴', en: 'KitKat', fr: 'KitKat' },
+      { id: 'c', emoji: '🟡', en: 'Twix', fr: 'Twix' },
+      { id: 'd', emoji: '🟠', en: 'Maltesers', fr: 'Maltesers' },
+      { id: 'e', emoji: '🥜', en: 'Snickers', fr: 'Snickers' },
+    ],
+  },
+  {
+    id: 'petrol_station_treats',
+    emoji: '⛽',
+    en: 'Service Station Road-Trip Treats',
+    fr: "Snacks d'Aire d'Autoroute",
+    items: [
+      { id: 'a', emoji: '🥐', en: 'Warm Sausage Roll', fr: 'Feuilleté saucisse chaud' },
+      { id: 'b', emoji: '🍬', en: 'Share Bag of Sweets', fr: 'Gros sachet de bonbons' },
+      { id: 'c', emoji: '🧊', en: 'Iced Coffee Can', fr: 'Canette de café glacé' },
+      { id: 'd', emoji: '🥪', en: 'Meal Deal Sandwich', fr: 'Sandwich triangle formule' },
+      { id: 'e', emoji: '🍫', en: 'Giant Chocolate Bar', fr: 'Tablette de chocolat géante' },
+    ],
+  },
+  {
+    id: 'festival_essentials',
+    emoji: '🎪',
+    en: 'Music Festival Essentials',
+    fr: 'Indispensables de Festival',
+    items: [
+      { id: 'a', emoji: '🥾', en: 'Sturdy Wellies', fr: 'Bottes de pluie solides' },
+      { id: 'b', emoji: '🔋', en: 'Portable Power Bank', fr: 'Batterie externe chargée' },
+      { id: 'c', emoji: '🕶️', en: 'Sunglasses & Bucket Hat', fr: 'Lunettes de soleil & bob' },
+      { id: 'd', emoji: '🪑', en: 'Comfy Folding Chair', fr: 'Chaise pliante confortable' },
+      { id: 'e', emoji: '🧻', en: 'Pack of Wet Wipes', fr: 'Paquet de lingettes' },
+    ],
+  },
+  {
+    id: 'seaside_day',
+    emoji: '🏖️',
+    en: 'Seaside Day Classics',
+    fr: 'Classiques du Bord de Mer',
+    items: [
+      { id: 'a', emoji: '🍟', en: 'Chips on the Pier', fr: 'Frites sur la jetée' },
+      { id: 'b', emoji: '🪙', en: '2p Arcade Machines', fr: 'Machines à pièces de fête' },
+      { id: 'c', emoji: '🍦', en: '99 Flake Ice Cream', fr: 'Glace italienne avec chocolat' },
+      { id: 'd', emoji: '🕊️', en: 'Dodging Cheeky Seagulls', fr: 'Esquiver les mouettes voleuses' },
+      { id: 'e', emoji: '🌊', en: 'Freezing Sea Dip', fr: 'Baignade dans une eau glacée' },
+    ],
+  },
+  {
+    id: 'tube_commute',
+    emoji: '🚇',
+    en: 'Commuting Nightmares (Least to Most Painful)',
+    fr: 'Galères de Transports en Commun',
+    items: [
+      { id: 'a', emoji: '🧍', en: 'Standing Room Only', fr: 'Serré debout tout le trajet' },
+      { id: 'b', emoji: '🔊', en: 'Music Without Headphones', fr: 'Musique sans écouteurs' },
+      { id: 'c', emoji: '🚨', en: 'Delayed Signal Failure', fr: 'Arrêt prolongé en tunnel' },
+      { id: 'd', emoji: '☂️', en: 'Wet Umbrella Drip', fr: 'Parapluie trempé contre toi' },
+      { id: 'e', emoji: '🐟', en: 'Hot Tuna on the Train', fr: 'Thon chaud mangé dans le wagon' },
+    ],
+  },
+  {
+    id: 'pub_quiz_rounds',
+    emoji: '🧠',
+    en: 'Pub Quiz Rounds',
+    fr: 'Manches de Quiz au Pub',
+    items: [
+      { id: 'a', emoji: '🎵', en: 'Music Intro Round', fr: 'Blind test musical' },
+      { id: 'b', emoji: '🖼️', en: 'Picture Round', fr: 'Manche images' },
+      { id: 'c', emoji: '🎬', en: 'Film & Telly', fr: 'Cinéma et séries' },
+      { id: 'd', emoji: '🌍', en: 'Geography & Flags', fr: 'Géographie et drapeaux' },
+      { id: 'e', emoji: '📚', en: 'General Knowledge', fr: 'Culture générale' },
+    ],
+  },
+  {
+    id: 'cosy_evenings',
+    emoji: '🕯️',
+    en: 'Cosy Night-In Rituals',
+    fr: 'Rituels de Soirée Cocooning',
+    items: [
+      { id: 'a', emoji: '🛁', en: 'Hot Bubble Bath', fr: 'Bain moussant brûlant' },
+      { id: 'b', emoji: '🛏️', en: 'Freshly Washed Bedding', fr: 'Draps tout juste lavés' },
+      { id: 'c', emoji: '🕯️', en: 'Lighting a Scented Candle', fr: 'Allumer une bougie parfumée' },
+      { id: 'd', emoji: '🧦', en: 'Thick Fluffy Socks', fr: 'Grosses chaussettes douillettes' },
+      { id: 'e', emoji: '🎬', en: 'Rewatching a Comfort Film', fr: 'Revoir un film doudou' },
+    ],
+  },
+  {
+    id: 'household_upgrades',
+    emoji: '🏠',
+    en: 'Dream Home Upgrades',
+    fr: 'Améliorations de Maison de Rêve',
+    items: [
+      { id: 'a', emoji: '🦶', en: 'Heated Bathroom Floors', fr: 'Sol chauffant salle de bain' },
+      { id: 'b', emoji: '🥫', en: 'Walk-In Pantry', fr: 'Garde-manger géant' },
+      { id: 'c', emoji: '🎥', en: 'Proper Home Cinema', fr: 'Vraie salle de cinéma' },
+      { id: 'd', emoji: '🍕', en: 'Garden Pizza Oven', fr: 'Four à pizza au jardin' },
+      { id: 'e', emoji: '📚', en: 'Secret Bookcase Door', fr: 'Porte secrète bibliothèque' },
+    ],
+  },
+  {
+    id: 'office_perks',
+    emoji: '💼',
+    en: 'Workplace Perks',
+    fr: 'Avantages au Bureau',
+    items: [
+      { id: 'a', emoji: '📅', en: 'Four-Day Working Week', fr: 'Semaine de 4 jours' },
+      { id: 'b', emoji: '☕', en: 'Free Barista Coffee', fr: 'Café barista gratuit' },
+      { id: 'c', emoji: '🏡', en: 'Working From Home', fr: 'Télétravail libre' },
+      { id: 'd', emoji: '🐶', en: 'Dog-Friendly Office', fr: 'Chiens acceptés au bureau' },
+      { id: 'e', emoji: '✈️', en: 'Extra Paid Holiday Days', fr: 'Congés payés en plus' },
+    ],
+  },
+  {
+    id: 'wedding_moments',
+    emoji: '💍',
+    en: 'Best Parts of a Wedding',
+    fr: "Meilleurs Moments d'un Mariage",
+    items: [
+      { id: 'a', emoji: '🥂', en: 'Open Bar Cocktails', fr: 'Open bar et cocktails' },
+      { id: 'b', emoji: '🎤', en: 'Hilarious Best Man Speech', fr: 'Discours hilarant des témoins' },
+      { id: 'c', emoji: '🕺', en: 'Chaos on the Dancefloor', fr: 'Folie sur la piste de danse' },
+      { id: 'd', emoji: '🥓', en: 'Late-Night Bacon Butties', fr: 'Snacks chauds de minuit' },
+      { id: 'e', emoji: '🎂', en: 'Three-Tier Wedding Cake', fr: 'Pièce montée / gâteau' },
+    ],
+  },
+  {
+    id: 'childhood_nostalgia',
+    emoji: '📼',
+    en: 'Childhood Throwbacks',
+    fr: "Souvenirs d'Enfance",
+    items: [
+      { id: 'a', emoji: '⛺', en: 'Building a Blanket Fort', fr: 'Cabane en couvertures' },
+      { id: 'b', emoji: '📺', en: 'Saturday Morning Cartoons', fr: 'Dessins animés du samedi matin' },
+      { id: 'c', emoji: '🃏', en: 'Trading Playground Cards', fr: 'Échanger des cartes à la récré' },
+      { id: 'd', emoji: '🌙', en: 'Staying Up Past Bedtime', fr: 'Veiller après l’heure du coucher' },
+      { id: 'e', emoji: '🍦', en: 'Ice Cream Van Jingle', fr: 'Camion de glaces dans la rue' },
+    ],
+  },
+  {
+    id: 'cooking_herbs',
+    emoji: '🌿',
+    en: 'Kitchen Flavour Heroes',
+    fr: 'Indispensables de la Cuisine',
+    items: [
+      { id: 'a', emoji: '🧄', en: 'Fresh Garlic', fr: 'Ail frais' },
+      { id: 'b', emoji: '🌶️', en: 'Smoked Paprika', fr: 'Paprika fumé' },
+      { id: 'c', emoji: '🧂', en: 'Flaky Sea Salt', fr: 'Fleur de sel' },
+      { id: 'd', emoji: '🍋', en: 'Zesty Fresh Lemon', fr: 'Citron frais pressé' },
+      { id: 'e', emoji: '🔥', en: 'Crushed Chilli Flakes', fr: 'Piment concassé' },
+    ],
+  },
+  {
+    id: 'condiments',
+    emoji: '🥫',
+    en: 'Condiment Tier List',
+    fr: 'Classement des Sauces',
+    items: [
+      { id: 'a', emoji: '🍅', en: 'Tomato Ketchup', fr: 'Ketchup' },
+      { id: 'b', emoji: '🧄', en: 'Garlic Mayo', fr: 'Mayonnaise à l’ail' },
+      { id: 'c', emoji: '🌶️', en: 'Sweet Chilli Sauce', fr: 'Sauce sweet chilli' },
+      { id: 'd', emoji: '🔥', en: 'Hot Sriracha', fr: 'Sauce Sriracha' },
+      { id: 'e', emoji: '🟤', en: 'Brown Sauce', fr: 'Sauce brune HP' },
+    ],
+  },
+  {
+    id: 'fitness_vibes',
+    emoji: '🏋️',
+    en: 'Ways to Stay Active',
+    fr: 'Façons de Faire du Sport',
+    items: [
+      { id: 'a', emoji: '🏃', en: 'Scenic Park Run', fr: 'Footing au parc' },
+      { id: 'b', emoji: '⚽', en: 'Five-a-Side Football', fr: 'Foot à cinq entre amis' },
+      { id: 'c', emoji: '🧘', en: 'Hot Yoga Class', fr: 'Cours de yoga' },
+      { id: 'd', emoji: '🏋️', en: 'Lifting Heavy Weights', fr: 'Séance de musculation' },
+      { id: 'e', emoji: '🏊', en: 'Open-Water Swim', fr: 'Nage en eau libre' },
+    ],
+  },
+  {
+    id: 'card_and_pub_games',
+    emoji: '🎯',
+    en: 'Pub & Table Games',
+    fr: 'Jeux de Bar et de Table',
+    items: [
+      { id: 'a', emoji: '🎯', en: 'Darts', fr: 'Fléchettes' },
+      { id: 'b', emoji: '🎱', en: 'Pool', fr: 'Billard' },
+      { id: 'c', emoji: '⚽', en: 'Table Football', fr: 'Baby-foot' },
+      { id: 'd', emoji: '🧱', en: 'Giant Jenga', fr: 'Jenga géant' },
+      { id: 'e', emoji: '♠️', en: 'Classic Poker', fr: 'Poker classique' },
+    ],
+  },
+  {
+    id: 'music_instruments',
+    emoji: '🎸',
+    en: 'Instruments to Master Instantly',
+    fr: 'Instruments à Maîtriser sur le Champ',
+    items: [
+      { id: 'a', emoji: '🎸', en: 'Electric Guitar', fr: 'Guitare électrique' },
+      { id: 'b', emoji: '🎹', en: 'Grand Piano', fr: 'Piano à queue' },
+      { id: 'c', emoji: '🎷', en: 'Jazz Saxophone', fr: 'Saxophone jazz' },
+      { id: 'd', emoji: '🥁', en: 'Rock Drums', fr: 'Batterie rock' },
+      { id: 'e', emoji: '🎻', en: 'Classical Violin', fr: 'Violon classique' },
+    ],
+  },
+  {
+    id: 'city_breaks',
+    emoji: '🏙️',
+    en: 'European City Breaks',
+    fr: 'Escapades en Europe',
+    items: [
+      { id: 'a', emoji: '🍝', en: 'Rome for Pasta', fr: 'Rome pour les pâtes' },
+      { id: 'b', emoji: '☀️', en: 'Barcelona for Sun', fr: 'Barcelone pour le soleil' },
+      { id: 'c', emoji: '🚲', en: 'Amsterdam by Bike', fr: 'Amsterdam à vélo' },
+      { id: 'd', emoji: '🏰', en: 'Prague for Architecture', fr: 'Prague pour les vues' },
+      { id: 'e', emoji: '🏴󠁧󠁢󠁳󠁣󠁴󠁿', en: 'Edinburgh for Charm', fr: 'Édimbourg pour le charme' },
+    ],
+  },
+  {
+    id: 'bakery_treats',
+    emoji: '🥐',
+    en: 'Bakery Counter Picks',
+    fr: 'Choix à la Boulangerie',
+    items: [
+      { id: 'a', emoji: '🌀', en: 'Cinnamon Bun', fr: 'Roulé à la cannelle' },
+      { id: 'b', emoji: '🍫', en: 'Pain au Chocolat', fr: 'Pain au chocolat' },
+      { id: 'c', emoji: '🍓', en: 'Warm Scone with Jam', fr: 'Scone chaud et confiture' },
+      { id: 'd', emoji: '🥐', en: 'Almond Croissant', fr: 'Croissant aux amandes' },
+      { id: 'e', emoji: '🍩', en: 'Glazed Doughnut', fr: 'Donut glacé' },
+    ],
+  },
+  {
+    id: 'soups',
+    emoji: '🍲',
+    en: 'Winter Warmer Soups',
+    fr: "Soupes Réconfortantes d'Hiver",
+    items: [
+      { id: 'a', emoji: '🍅', en: 'Roasted Tomato & Basil', fr: 'Tomate rôtie et basilic' },
+      { id: 'b', emoji: '🥔', en: 'Chunky Leek & Potato', fr: 'Poireaux pommes de terre' },
+      { id: 'c', emoji: '🍜', en: 'Spicy Thai Laksa', fr: 'Laksa thaï épicé' },
+      { id: 'd', emoji: '🧅', en: 'French Onion Soup', fr: "Soupe à l'oignon gratinée" },
+      { id: 'e', emoji: '🍗', en: 'Classic Chicken Noodle', fr: 'Bouillon poulet nouilles' },
+    ],
+  },
+  {
+    id: 'dips',
+    emoji: '🥣',
+    en: 'Party Dips',
+    fr: 'Sauces Apéro à Partager',
+    items: [
+      { id: 'a', emoji: '🫘', en: 'Creamy Hummus', fr: 'Houmous crémeux' },
+      { id: 'b', emoji: '🥑', en: 'Chunky Guacamole', fr: 'Guacamole maison' },
+      { id: 'c', emoji: '🥒', en: 'Cool Tzatziki', fr: 'Tzatziki bien frais' },
+      { id: 'd', emoji: '🧀', en: 'Baked Camembert', fr: 'Camembert rôti au four' },
+      { id: 'e', emoji: '🌶️', en: 'Spicy Salsa', fr: 'Salsa relevée' },
+    ],
+  },
+  {
+    id: 'phone_notifications',
+    emoji: '🔔',
+    en: 'Best Phone Notifications',
+    fr: 'Meilleures Notifications',
+    items: [
+      { id: 'a', emoji: '💷', en: '"Salary Paid"', fr: '« Salaire versé »' },
+      { id: 'b', emoji: '📦', en: '"Parcel Delivered"', fr: '« Colis livré »' },
+      { id: 'c', emoji: '✈️', en: '"Flight Upgraded"', fr: '« Vol surclassé »' },
+      { id: 'd', emoji: '🎉', en: '"Drinks Tonight?"', fr: '« Un verre ce soir ? »' },
+      { id: 'e', emoji: '💌', en: '"Text From Your Crush"', fr: '« Message de ton crush »' },
+    ],
+  },
+  {
+    id: 'supermarket_aisles',
+    emoji: '🛒',
+    en: 'Best Supermarket Aisles',
+    fr: 'Meilleurs Rayons de Supermarché',
+    items: [
+      { id: 'a', emoji: '🥖', en: 'Fresh Bakery', fr: 'Boulangerie fraîche' },
+      { id: 'b', emoji: '🍜', en: 'World Foods Aisle', fr: 'Rayon produits du monde' },
+      { id: 'c', emoji: '🥔', en: 'Crisps & Snacks', fr: 'Chips et apéritifs' },
+      { id: 'd', emoji: '🧀', en: 'Fancy Cheese Counter', fr: 'Rayon fromagerie' },
+      { id: 'e', emoji: '🔧', en: 'Middle Aisle Mystery Deals', fr: 'Allée centrale promos folles' },
+    ],
+  },
+  {
+    id: 'movie_tropes',
+    emoji: '🎥',
+    en: 'Classic Film Tropes',
+    fr: 'Clichés de Cinéma',
+    items: [
+      { id: 'a', emoji: '💥', en: 'Walking Away From Explosions', fr: 'Marcher dos à une explosion' },
+      { id: 'b', emoji: '🌧️', en: 'Dramatic Rain Kiss', fr: 'Baiser dramatique sous la pluie' },
+      { id: 'c', emoji: '🥊', en: 'Training Montage', fr: 'Montage d’entraînement épique' },
+      { id: 'd', emoji: '🕵️', en: 'Plot-Twist Villain Reveal', fr: 'Révélation choc du méchant' },
+      { id: 'e', emoji: '🏎️', en: 'High-Speed Car Chase', fr: 'Course-poursuite en voiture' },
+    ],
+  },
+  {
+    id: 'coffee_shops',
+    emoji: '☕',
+    en: 'Café Order Personalities',
+    fr: 'Commandes au Café',
+    items: [
+      { id: 'a', emoji: '🥛', en: 'Oat Flat White', fr: 'Flat white lait d’avoine' },
+      { id: 'b', emoji: '☕', en: 'Classic Cappuccino', fr: 'Cappuccino classique' },
+      { id: 'c', emoji: '🧊', en: 'Iced Caramel Latte', fr: 'Latte glacé caramel' },
+      { id: 'd', emoji: '🖤', en: 'Black Americano', fr: 'Café allongé noir' },
+      { id: 'e', emoji: '🥐', en: 'Fancy Pistachio Pastry', fr: 'Viennoiserie à la pistache' },
+    ],
+  },
+  {
+    id: 'dog_breeds',
+    emoji: '🐕',
+    en: 'Dog Breeds to Befriend',
+    fr: 'Races de Chiens à Câliner',
+    items: [
+      { id: 'a', emoji: '🦊', en: 'Cheeky Corgi', fr: 'Corgi malicieux' },
+      { id: 'b', emoji: '☁️', en: 'Fluffy Samoyed', fr: 'Samoyède tout doux' },
+      { id: 'c', emoji: '🐕', en: 'Loyal Labrador', fr: 'Labrador fidèle' },
+      { id: 'd', emoji: '🌭', en: 'Tiny Dachshund', fr: 'Petit teckel' },
+      { id: 'e', emoji: '💨', en: 'Zoomy Greyhound', fr: 'Lévrier ultra rapide' },
+    ],
+  },
+  {
+    id: 'texting_habits',
+    emoji: '💬',
+    en: 'Texting Red Flags (Least to Most Annoying)',
+    fr: 'Mauvaises Habitudes par SMS',
+    items: [
+      { id: 'a', emoji: '👀', en: 'Leaving You on Read', fr: 'Laisser en « Vu »' },
+      { id: 'b', emoji: '😐', en: 'Replying "K."', fr: 'Répondre juste « Ok. »' },
+      { id: 'c', emoji: '👻', en: 'Three-Day Ghosting', fr: 'Répondre 3 jours plus tard' },
+      { id: 'd', emoji: '💬', en: 'Typing Dots Then Nothing', fr: 'Écrit puis n’envoie rien' },
+      { id: 'e', emoji: '🔔', en: '12 One-Word Texts in a Row', fr: '12 messages d’un mot d’affilée' },
+    ],
+  },
+  {
+    id: 'historical_inventions',
+    emoji: '💡',
+    en: 'Greatest Inventions Ever',
+    fr: 'Plus Grandes Inventions',
+    items: [
+      { id: 'a', emoji: '🌐', en: 'The Internet', fr: 'Internet' },
+      { id: 'b', emoji: '🚿', en: 'Hot Running Showers', fr: 'Douches chaudes' },
+      { id: 'c', emoji: '✈️', en: 'Commercial Flights', fr: 'Avions commerciaux' },
+      { id: 'd', emoji: '❄️', en: 'Air Conditioning', fr: 'Climatisation' },
+      { id: 'e', emoji: '🎧', en: 'Noise-Cancelling Headphones', fr: 'Casque à réduction de bruit' },
+    ],
+  },
+  {
+    id: 'dinner_party_roles',
+    emoji: '🍷',
+    en: 'Dinner Party Guest Roles',
+    fr: 'Rôles en Dîner entre Amis',
+    items: [
+      { id: 'a', emoji: '👨‍🍳', en: 'The Head Chef', fr: 'Le Chef cuistot' },
+      { id: 'b', emoji: '🍷', en: 'The Wine Pourer', fr: 'Le Sommelier officiel' },
+      { id: 'c', emoji: '🎵', en: 'The Playlist DJ', fr: 'Le DJ de la playlist' },
+      { id: 'd', emoji: '🎭', en: 'The Storyteller', fr: 'Le Conteur d’anecdotes' },
+      { id: 'e', emoji: '🧽', en: 'The Washing-Up Hero', fr: 'Le Héros de la vaisselle' },
+    ],
+  },
+  {
+    id: 'sleep_positions',
+    emoji: '😴',
+    en: 'Sleeping Setups',
+    fr: 'Positions pour Dormir',
+    items: [
+      { id: 'a', emoji: '⭐', en: 'Starfish Across the Bed', fr: 'Étoile de mer sur tout le lit' },
+      { id: 'b', emoji: '🥐', en: 'Cosy Side Curl', fr: 'En boule sur le côté' },
+      { id: 'c', emoji: '🦶', en: 'One Foot Out of the Duvet', fr: 'Un pied hors de la couette' },
+      { id: 'd', emoji: '🪵', en: 'Flat on Your Back', fr: 'Droit sur le dos' },
+      { id: 'e', emoji: '🏔️', en: 'Pillow Mountain Fortress', fr: 'Forteresse d’oreillers' },
+    ],
+  },
+  {
+    id: 'charity_shop_finds',
+    emoji: '🧥',
+    en: 'Charity Shop & Vintage Finds',
+    fr: 'Trésors de Friperie & Brocante',
+    items: [
+      { id: 'a', emoji: '🧥', en: 'Vintage Leather Jacket', fr: 'Veste en cuir vintage' },
+      { id: 'b', emoji: '💿', en: 'Rare Vinyl Record', fr: 'Vinyle rare de collection' },
+      { id: 'c', emoji: '⚽', en: 'Retro Football Shirt', fr: 'Maillot de foot rétro' },
+      { id: 'd', emoji: '☕', en: 'Quirky Ceramic Mug', fr: 'Mug en céramique insolite' },
+      { id: 'e', emoji: '📷', en: 'Classic Film Camera', fr: 'Appareil photo argentique' },
+    ],
+  },
+  {
+    id: 'airport_rituals',
+    emoji: '🛂',
+    en: 'Pre-Flight Airport Rituals',
+    fr: "Rituels d'Aéroport Avant Vol",
+    items: [
+      { id: 'a', emoji: '🍺', en: '6 AM Airport Pint', fr: 'Pinte matinale à l’aéroport' },
+      { id: 'b', emoji: '🧴', en: 'Duty-Free Perfume Spray', fr: 'Test parfums en duty-free' },
+      { id: 'c', emoji: '🥐', en: 'Overpriced Pretzel & Coffee', fr: 'Café et viennoiserie hors de prix' },
+      { id: 'd', emoji: '🚪', en: 'Checking the Gate 10 Times', fr: 'Vérifier la porte 10 fois' },
+      { id: 'e', emoji: '🛫', en: 'Watching Planes Take Off', fr: 'Regarder décoller les avions' },
+    ],
+  },
+  {
+    id: 'ice_lollies',
+    emoji: '🍦',
+    en: 'Hot-Day Ice Lollies',
+    fr: "Glaces d'Été en Bâtonnet",
+    items: [
+      { id: 'a', emoji: '🍫', en: 'Classic Magnum', fr: 'Magnum classique' },
+      { id: 'b', emoji: '🥭', en: 'Fruity Solero', fr: 'Solero exotique' },
+      { id: 'c', emoji: '🌀', en: 'Twister Lolly', fr: 'Glace Twister' },
+      { id: 'd', emoji: '🍊', en: 'Calippo Tube', fr: 'Calippo à pousser' },
+      { id: 'e', emoji: '🚀', en: 'Rocket Ice Lolly', fr: 'Glace fusée à l’eau' },
+    ],
+  },
+  {
+    id: 'garden_bbq',
+    emoji: '🔥',
+    en: 'Summer BBQ Essentials',
+    fr: 'Indispensables du Barbecue',
+    items: [
+      { id: 'a', emoji: '🧀', en: 'Charred Halloumi Skewers', fr: 'Brochettes d’halloumi grillé' },
+      { id: 'b', emoji: '🍔', en: 'Smash Burgers', fr: 'Smash burgers maison' },
+      { id: 'c', emoji: '🌽', en: 'Buttered Corn on the Cob', fr: 'Épis de maïs au beurre' },
+      { id: 'd', emoji: '🍹', en: "Cold Pitcher of Pimm's", fr: 'Pichet de cocktail bien frais' },
+      { id: 'e', emoji: '🍡', en: 'Toasted Marshmallows', fr: 'Chamallows grillés' },
+    ],
+  },
+  {
+    id: 'life_milestones',
+    emoji: '🌟',
+    en: 'Underrated Adulting Wins',
+    fr: "Petites Victoires d'Adulte",
+    items: [
+      { id: 'a', emoji: '🥡', en: 'Matching Tupperware Lids', fr: 'Tous les couvercles assortis' },
+      { id: 'b', emoji: '📧', en: 'Reaching Inbox Zero', fr: 'Boîte mail à zéro' },
+      { id: 'c', emoji: '🍳', en: 'Owning a Really Good Pan', fr: 'Avoir une super poêle' },
+      { id: 'd', emoji: '🚗', en: 'Parallel Parking First Try', fr: 'Créneau réussi du premier coup' },
+      { id: 'e', emoji: '🪴', en: 'Keeping a Houseplant Alive', fr: 'Garder une plante en vie' },
+    ],
+  },
 ];
 
 /* ============================================================================
- *  LOCALSTORAGE ANTI-REPEAT TRACKING
+ *  PERSISTENT SHUFFLE-DECK QUEUE (LOCALSTORAGE ANTI-REPEAT)
  * ========================================================================== */
-const SEEN_KEY = 'vibecheck_seen_v1';
-
-function readSeenIds() {
-  try {
-    const raw = localStorage.getItem(SEEN_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function writeSeenIds(ids) {
-  try {
-    localStorage.setItem(SEEN_KEY, JSON.stringify(ids.slice(-TOPIC_BANK.length)));
-  } catch {
-    // ignore storage quota errors
-  }
-}
+const DECK_QUEUE_KEY = 'vibecheck_deck_queue_v1';
 
 function shuffleArray(arr) {
   const copy = [...arr];
@@ -888,29 +1415,79 @@ function shuffleArray(arr) {
   return copy;
 }
 
-function pickTopicsForGame(count) {
-  const seenSet = new Set(readSeenIds());
-  let unseen = TOPIC_BANK.filter((t) => !seenSet.has(t.id));
-  let chosen = [];
-
-  if (unseen.length >= count) {
-    chosen = shuffleArray(unseen).slice(0, count);
-    writeSeenIds([...seenSet, ...chosen.map((t) => t.id)]);
-  } else {
-    // Use all remaining unseen, then wrap cleanly from the rest
-    chosen = shuffleArray(unseen);
-    const chosenIds = new Set(chosen.map((t) => t.id));
-    const remainder = shuffleArray(TOPIC_BANK.filter((t) => !chosenIds.has(t.id))).slice(
-      0,
-      count - chosen.length
-    );
-    chosen = [...chosen, ...remainder];
-    writeSeenIds(remainder.map((t) => t.id));
+function readDeckState() {
+  try {
+    const raw = localStorage.getItem(DECK_QUEUE_KEY);
+    if (!raw) return { queue: [], recent: [] };
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return { queue: [], recent: [] };
+    const validIds = new Set(RANKING_SETS.map((t) => t.id));
+    const seenInQueue = new Set();
+    const queue = Array.isArray(parsed.queue)
+      ? parsed.queue.filter((id) => {
+          if (typeof id !== 'string' || !validIds.has(id) || seenInQueue.has(id)) return false;
+          seenInQueue.add(id);
+          return true;
+        })
+      : [];
+    const recent = Array.isArray(parsed.recent)
+      ? parsed.recent.filter((id) => typeof id === 'string' && validIds.has(id)).slice(-5)
+      : [];
+    return { queue, recent };
+  } catch {
+    return { queue: [], recent: [] };
   }
-  return chosen.map((t) => t.id);
 }
 
-const TOPIC_MAP = Object.fromEntries(TOPIC_BANK.map((t) => [t.id, t]));
+function writeDeckState(state) {
+  try {
+    localStorage.setItem(
+      DECK_QUEUE_KEY,
+      JSON.stringify({
+        queue: Array.isArray(state.queue) ? state.queue : [],
+        recent: Array.isArray(state.recent) ? state.recent.slice(-5) : [],
+      })
+    );
+  } catch {
+    // ignore storage quota or private-mode errors
+  }
+}
+
+function buildFreshDeck(recentIds = []) {
+  const allIds = RANKING_SETS.map((t) => t.id);
+  const validSet = new Set(allIds);
+  const lastFive = recentIds.filter((id) => validSet.has(id)).slice(-5);
+  const lastFiveSet = new Set(lastFive);
+  const front = shuffleArray(allIds.filter((id) => !lastFiveSet.has(id)));
+  const back = shuffleArray(lastFive);
+  return [...front, ...back];
+}
+
+function pickTopicsForGame(count) {
+  const state = readDeckState();
+  let queue = [...state.queue];
+  let recent = [...state.recent];
+  const chosen = [];
+  const chosenSet = new Set();
+
+  let safety = 0;
+  while (chosen.length < count && safety < RANKING_SETS.length * 3) {
+    safety += 1;
+    if (queue.length === 0) {
+      queue = buildFreshDeck(recent);
+    }
+    const nextId = queue.shift();
+    if (!nextId || chosenSet.has(nextId)) continue;
+    chosen.push(nextId);
+    chosenSet.add(nextId);
+    recent = [...recent.filter((id) => id !== nextId), nextId].slice(-5);
+  }
+
+  writeDeckState({ queue, recent });
+  return chosen;
+}
+
+const TOPIC_MAP = Object.fromEntries(RANKING_SETS.map((t) => [t.id, t]));
 
 /* ============================================================================
  *  WEB AUDIO SYNTHESIZED SFX
@@ -980,8 +1557,6 @@ function createSfxEngine() {
   };
 }
 
-const RANK_COLORS = ['#fbbf24', '#38bdf8', '#a78bfa', '#fb923c', '#f43f5e'];
-
 /* ============================================================================
  *  RANKING PICKER COMPONENT (PHONE)
  * ========================================================================== */
@@ -1036,18 +1611,16 @@ function RankingPicker({
         {[0, 1, 2, 3, 4].map((slotIdx) => {
           const id = order[slotIdx];
           const item = id ? itemById[id] : null;
-          const badgeColor = RANK_COLORS[slotIdx];
           const isNext = !item && slotIdx === order.length;
 
           return (
             <div
               key={slotIdx}
-              className={`vc-slot ${item ? 'filled' : 'empty'} ${isNext ? 'next-target' : ''}`}
+              className={`vc-slot ${item ? 'filled' : 'empty'} ${isNext ? 'next-target' : ''} ${slotIdx === 0 ? 'rank-1' : ''}`}
               onClick={() => item && handleRemoveAt(slotIdx)}
-              style={{ '--rank-color': badgeColor }}
             >
-              <div className="vc-slot-rank" style={{ backgroundColor: badgeColor }}>
-                #{slotIdx + 1}
+              <div className="vc-slot-rank">
+                {slotIdx + 1}
               </div>
 
               {item ? (
@@ -1199,7 +1772,7 @@ export default function VibeCheck({
 
   const buildRoundState = useCallback(
     (base, roundIndex) => {
-      const topicId = base.topicIds[roundIndex] || TOPIC_BANK[0].id;
+      const topicId = base.topicIds[roundIndex] || RANKING_SETS[0].id;
       const masterId = base.masterOrder[roundIndex % base.masterOrder.length] || players[0]?.id || '';
       const shuffledItemIds = shuffleArray(['a', 'b', 'c', 'd', 'e']);
       return {
@@ -1568,7 +2141,7 @@ export default function VibeCheck({
     );
   }
 
-  const topic = TOPIC_MAP[gameState.topicId] || TOPIC_BANK[0];
+  const topic = TOPIC_MAP[gameState.topicId] || RANKING_SETS[0];
   const topicTitle = topic[safeLang] || topic.en;
   const itemById = Object.fromEntries(topic.items.map((it) => [it.id, it]));
   const shuffledItems = (gameState.shuffledItemIds || ['a', 'b', 'c', 'd', 'e'])
@@ -1578,7 +2151,7 @@ export default function VibeCheck({
   const masterPlayer = playerMap[gameState.masterId] || {
     id: gameState.masterId,
     name: 'Vibe Master',
-    color: '#a78bfa',
+    color: '#e59f3c',
   };
   const guessers = players.filter((p) => p.id !== gameState.masterId);
   const guesses = gameState.guesses || {};
@@ -1646,14 +2219,14 @@ export default function VibeCheck({
             <div className="vc-master-spotlight">
               <div
                 className="vc-avatar-badge"
-                style={{ backgroundColor: masterPlayer.color || '#a78bfa' }}
+                style={{ backgroundColor: masterPlayer.color || '#e59f3c' }}
               >
                 <Crown size={22} />
               </div>
               <div className="vc-spotlight-text">
                 <span className="vc-spotlight-kicker">{L.vibeMaster}</span>
                 <span className="vc-spotlight-line">
-                  <strong style={{ color: masterPlayer.color || '#c4b5fd' }}>{masterPlayer.name}</strong>{' '}
+                  <strong style={{ color: masterPlayer.color || '#e59f3c' }}>{masterPlayer.name}</strong>{' '}
                   {L.masterProjectorWaiting}
                 </span>
               </div>
@@ -1695,7 +2268,7 @@ export default function VibeCheck({
                 const isDone = Boolean(guesses[p.id]);
                 return (
                   <div key={p.id} className={`vc-player-status ${isDone ? 'locked' : ''}`}>
-                    <span className="vc-dot" style={{ backgroundColor: p.color || '#38bdf8' }} />
+                    <span className="vc-dot" style={{ backgroundColor: p.color || '#e59f3c' }} />
                     <span className="vc-player-name">{p.name}</span>
                     <span className="vc-status-tag">
                       {isDone ? (
@@ -1737,7 +2310,7 @@ export default function VibeCheck({
               </div>
 
               <div className="vc-master-bonus-pill">
-                <Crown size={18} style={{ color: '#fbbf24' }} />
+                <Crown size={18} style={{ color: '#e59f3c' }} />
                 <div>
                   <div className="vc-mb-title">
                     {masterPlayer.name}: {L.masterBonusLabel}
@@ -1757,7 +2330,7 @@ export default function VibeCheck({
               {/* Left: Vibe Master True #1 -> #5 */}
               <section className="vc-true-col">
                 <div className="vc-true-header">
-                  <Crown size={18} style={{ color: '#fbbf24' }} />
+                  <Crown size={18} style={{ color: '#e59f3c' }} />
                   <span>{L.trueRanking.replace('{name}', masterPlayer.name)}</span>
                 </div>
                 <div className="vc-true-list">
@@ -1767,14 +2340,11 @@ export default function VibeCheck({
                     return (
                       <div
                         key={itemId}
-                        className="vc-true-card"
-                        style={{
-                          '--rank-color': RANK_COLORS[idx],
-                          animationDelay: `${idx * 90}ms`,
-                        }}
+                        className={`vc-true-card ${idx === 0 ? 'rank-1' : ''}`}
+                        style={{ animationDelay: `${idx * 90}ms` }}
                       >
-                        <div className="vc-true-rank" style={{ backgroundColor: RANK_COLORS[idx] }}>
-                          #{idx + 1}
+                        <div className="vc-true-rank">
+                          {idx + 1}
                         </div>
                         <span className="vc-true-emoji">{item.emoji}</span>
                         <span className="vc-true-name">{item[safeLang] || item.en}</span>
@@ -1799,7 +2369,7 @@ export default function VibeCheck({
                       >
                         <div className="vc-guess-card-top">
                           <div className="vc-guess-player">
-                            <span className="vc-dot" style={{ backgroundColor: p.color || '#38bdf8' }} />
+                            <span className="vc-dot" style={{ backgroundColor: p.color || '#e59f3c' }} />
                             <span>{p.name}</span>
                           </div>
                           <div className="vc-guess-score-pill">
@@ -1823,7 +2393,7 @@ export default function VibeCheck({
                                   key={`${p.id}_${idx}`}
                                   className={`vc-guess-row ${matched ? 'hit' : 'miss'}`}
                                 >
-                                  <span className="vc-gr-num">#{idx + 1}</span>
+                                  <span className="vc-gr-num">{idx + 1}</span>
                                   <span className="vc-gr-emoji">{item?.emoji}</span>
                                   <span className="vc-gr-name">{item?.[safeLang] || item?.en}</span>
                                   <span className="vc-gr-mark">
@@ -1858,7 +2428,7 @@ export default function VibeCheck({
                 {sortedStandings.map((p, idx) => (
                   <div key={p.id} className="vc-mini-chip">
                     <span className="vc-mini-pos">#{idx + 1}</span>
-                    <span className="vc-dot" style={{ backgroundColor: p.color || '#a78bfa' }} />
+                    <span className="vc-dot" style={{ backgroundColor: p.color || '#e59f3c' }} />
                     <span className="vc-mini-name">{p.name}</span>
                     <strong className="vc-mini-pts">{p.score}</strong>
                   </div>
@@ -1896,7 +2466,7 @@ export default function VibeCheck({
                     <div className="vc-podium-crown">
                       {rankIdx === 0 ? '👑' : rankIdx === 1 ? '🥈' : '🥉'}
                     </div>
-                    <div className="vc-podium-name" style={{ color: p.color || '#fff' }}>
+                    <div className="vc-podium-name" style={{ color: p.color || '#f4ebd9' }}>
                       {p.name}
                     </div>
                     <div className="vc-podium-score">{p.score} pts</div>
@@ -1914,7 +2484,7 @@ export default function VibeCheck({
                 {sortedStandings.slice(3).map((p, i) => (
                   <div key={p.id} className="vc-mini-chip">
                     <span className="vc-mini-pos">#{i + 4}</span>
-                    <span className="vc-dot" style={{ backgroundColor: p.color || '#94a3b8' }} />
+                    <span className="vc-dot" style={{ backgroundColor: p.color || '#e59f3c' }} />
                     <span className="vc-mini-name">{p.name}</span>
                     <strong className="vc-mini-pts">{p.score} pts</strong>
                   </div>
@@ -1924,11 +2494,11 @@ export default function VibeCheck({
 
             {bestMindReader && (
               <div className="vc-award-banner">
-                <Award size={26} style={{ color: '#38bdf8' }} />
+                <Award size={26} style={{ color: '#e59f3c' }} />
                 <div>
                   <div className="vc-award-kicker">{L.bestMindReader}</div>
                   <div className="vc-award-body">
-                    <strong style={{ color: bestMindReader.color || '#fff' }}>
+                    <strong style={{ color: bestMindReader.color || '#f4ebd9' }}>
                       {bestMindReader.name}
                     </strong>{' '}
                     ({bestMindReader.exactMatches} {L.exactTotal})
@@ -2029,7 +2599,7 @@ export default function VibeCheck({
                 </div>
                 <h3>{L.otherPhoneWaitingTitle}</h3>
                 <p>
-                  <strong style={{ color: masterPlayer.color || '#c4b5fd' }}>
+                  <strong style={{ color: masterPlayer.color || '#e59f3c' }}>
                     {masterPlayer.name}
                   </strong>{' '}
                   {L.otherPhoneWaitingSub}
@@ -2088,9 +2658,9 @@ export default function VibeCheck({
                       {(gameState.masterRanking || []).map((id, idx) => {
                         const it = itemById[id];
                         return (
-                          <div key={id} className="vc-lp-row">
-                            <span className="vc-lp-num" style={{ backgroundColor: RANK_COLORS[idx] }}>
-                              #{idx + 1}
+                          <div key={id} className={`vc-lp-row ${idx === 0 ? 'rank-1' : ''}`}>
+                            <span className="vc-lp-num">
+                              {idx + 1}
                             </span>
                             <span>{it?.emoji}</span>
                             <span>{it?.[safeLang] || it?.en}</span>
@@ -2113,9 +2683,9 @@ export default function VibeCheck({
                   {myGuess.map((id, idx) => {
                     const it = itemById[id];
                     return (
-                      <div key={id} className="vc-lp-row">
-                        <span className="vc-lp-num" style={{ backgroundColor: RANK_COLORS[idx] }}>
-                          #{idx + 1}
+                      <div key={id} className={`vc-lp-row ${idx === 0 ? 'rank-1' : ''}`}>
+                        <span className="vc-lp-num">
+                          {idx + 1}
                         </span>
                         <span>{it?.emoji}</span>
                         <span>{it?.[safeLang] || it?.en}</span>
@@ -2201,9 +2771,9 @@ export default function VibeCheck({
                 const myPickId = myGuess?.[idx];
                 const matched = !isMeMaster && myPickId === trueId;
                 return (
-                  <div key={trueId} className={`vc-compare-row ${matched ? 'hit' : ''}`}>
-                    <span className="vc-lp-num" style={{ backgroundColor: RANK_COLORS[idx] }}>
-                      #{idx + 1}
+                  <div key={trueId} className={`vc-compare-row ${matched ? 'hit' : ''} ${idx === 0 ? 'rank-1' : ''}`}>
+                    <span className="vc-lp-num">
+                      {idx + 1}
                     </span>
                     <span className="vc-cr-emoji">{trueItem?.emoji}</span>
                     <span className="vc-cr-name">{trueItem?.[safeLang] || trueItem?.en}</span>
@@ -2240,17 +2810,15 @@ export default function VibeCheck({
 }
 
 /* ============================================================================
- *  SCOPED STYLES (.vc-*)
+ *  SCOPED STYLES (.vc-*) - BOARDROOM CLASSIC (PINE & OCHRE CUT-PAPER)
  * ========================================================================== */
 const STYLES = `
 .vc-root {
   min-height: 100%;
-  background:
-    radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.24), transparent 45%),
-    radial-gradient(circle at 85% 20%, rgba(244, 63, 94, 0.2), transparent 42%),
-    radial-gradient(circle at 50% 90%, rgba(34, 211, 238, 0.16), transparent 50%),
-    #090b18;
-  color: #f8fafc;
+  background-color: #14453a;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.09) 1px, transparent 0);
+  background-size: 7px 7px;
+  color: #f4ebd9;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   display: flex;
   flex-direction: column;
@@ -2262,14 +2830,15 @@ const STYLES = `
   align-items: center;
   justify-content: center;
   gap: 1rem;
-  color: #94a3b8;
+  color: #f4ebd9;
 }
 .vc-spinner {
   width: 36px;
   height: 36px;
-  border-radius: 50%;
-  border: 3px solid rgba(139, 92, 246, 0.25);
-  border-top-color: #a78bfa;
+  border-radius: 4px;
+  border: 3px solid #0b0d0c;
+  border-top-color: #e59f3c;
+  background: #111312;
   animation: vc-spin 0.8s linear infinite;
 }
 @keyframes vc-spin { to { transform: rotate(360deg); } }
@@ -2280,66 +2849,88 @@ const STYLES = `
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border: none;
-  border-radius: 14px;
-  padding: 0.85rem 1.5rem;
-  font-weight: 800;
+  border: 2px solid #0b0d0c;
+  border-radius: 4px;
+  padding: 0.82rem 1.45rem;
+  font-weight: 900;
   font-size: 1rem;
-  color: #fff;
-  background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
-  box-shadow: 0 8px 24px rgba(139, 92, 246, 0.35);
+  letter-spacing: 0.02em;
+  color: #111312;
+  background: #e59f3c;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.32);
   cursor: pointer;
-  transition: transform 0.15s ease, filter 0.15s ease, opacity 0.15s ease;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
 }
-.vc-btn-primary:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.08); }
-.vc-btn-primary:active:not(:disabled) { transform: translateY(0); }
-.vc-btn-primary:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
-.vc-btn-primary.vc-lg { padding: 1rem 2rem; font-size: 1.1rem; border-radius: 16px; }
+.vc-btn-primary:hover:not(:disabled) {
+  background: #efb04f;
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.36);
+}
+.vc-btn-primary:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.32);
+}
+.vc-btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.vc-btn-primary.vc-lg { padding: 0.95rem 1.9rem; font-size: 1.08rem; border-radius: 4px; }
 
 .vc-btn-ghost {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.06);
-  color: #e2e8f0;
-  border-radius: 12px;
-  padding: 0.65rem 1rem;
-  font-weight: 700;
-  font-size: 0.92rem;
+  border: 2px solid #0b0d0c;
+  background: #111312;
+  color: #f4ebd9;
+  border-radius: 4px;
+  padding: 0.62rem 1rem;
+  font-weight: 800;
+  font-size: 0.9rem;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition: transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
 }
-.vc-btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); border-color: rgba(255,255,255,0.28); }
-.vc-btn-ghost:disabled { opacity: 0.35; cursor: not-allowed; }
-.vc-btn-ghost.vc-sm { padding: 0.48rem 0.85rem; font-size: 0.85rem; }
-.vc-btn-ghost.vc-xs { padding: 0.3rem 0.65rem; font-size: 0.78rem; border-radius: 8px; }
-.vc-btn-ghost.vc-lg { padding: 1rem 1.75rem; font-size: 1.05rem; border-radius: 16px; }
+.vc-btn-ghost:hover:not(:disabled) {
+  background: #1c201e;
+  border-color: #e59f3c;
+}
+.vc-btn-ghost:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+}
+.vc-btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+.vc-btn-ghost.vc-sm { padding: 0.46rem 0.85rem; font-size: 0.84rem; }
+.vc-btn-ghost.vc-xs { padding: 0.3rem 0.65rem; font-size: 0.78rem; border-radius: 3px; box-shadow: 2px 2px 0 rgba(0,0,0,0.3); }
+.vc-btn-ghost.vc-lg { padding: 0.95rem 1.7rem; font-size: 1.05rem; border-radius: 4px; }
 
 .vc-icon-btn {
   width: 40px;
   height: 40px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  background: rgba(255, 255, 255, 0.06);
-  color: #e2e8f0;
+  border-radius: 4px;
+  border: 2px solid #0b0d0c;
+  background: #1b201e;
+  color: #f4ebd9;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
 }
-.vc-icon-btn.vc-sm-icon { width: 34px; height: 34px; border-radius: 10px; }
+.vc-icon-btn:hover { border-color: #e59f3c; color: #e59f3c; }
+.vc-icon-btn.vc-sm-icon { width: 34px; height: 34px; border-radius: 4px; }
 
-/* Host Topbar */
+/* Host Topbar (Structural - Straight Pitch Ink) */
 .vc-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1rem 1.75rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(9, 11, 24, 0.6);
-  backdrop-filter: blur(12px);
+  padding: 0.9rem 1.75rem;
+  border-bottom: 2px solid #0b0d0c;
+  background: #111312;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.28);
 }
 .vc-topbar-left { display: flex; align-items: center; gap: 1rem; }
 .vc-brand {
@@ -2347,25 +2938,30 @@ const STYLES = `
   align-items: center;
   gap: 0.5rem;
   font-weight: 900;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   font-size: 1.05rem;
+  color: #f4ebd9;
 }
-.vc-brand-icon { color: #f472b6; }
+.vc-brand-icon { color: #e59f3c; }
 .vc-brand-sub {
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.8rem;
-  color: #94a3b8;
-  letter-spacing: 0.02em;
-  padding-left: 0.4rem;
-  border-left: 1px solid rgba(255,255,255,0.16);
+  color: #c8bfa8;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding-left: 0.55rem;
+  border-left: 2px solid #2b312e;
 }
 .vc-round-pill {
-  padding: 0.42rem 1rem;
-  border-radius: 999px;
-  background: rgba(139, 92, 246, 0.18);
-  border: 1px solid rgba(167, 139, 250, 0.38);
-  font-size: 0.92rem;
-  color: #ddd6fe;
+  padding: 0.38rem 0.95rem;
+  border-radius: 3px;
+  background: #e59f3c;
+  border: 2px solid #0b0d0c;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.9rem;
+  font-weight: 900;
+  color: #111312;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
 }
 
 /* Host Main */
@@ -2390,18 +2986,16 @@ const STYLES = `
   gap: 0.5rem;
 }
 .vc-topic-emoji {
-  font-size: 3.6rem;
+  font-size: 3.4rem;
   line-height: 1;
-  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.45));
 }
 .vc-topic-title {
   margin: 0;
   font-size: clamp(2rem, 3.8vw, 3.2rem);
   font-weight: 900;
   letter-spacing: -0.02em;
-  background: linear-gradient(135deg, #ffffff 0%, #e0e7ff 55%, #f9a8d4 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #f4ebd9;
+  text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
 }
 .vc-topic-title.vc-compact {
   font-size: clamp(1.5rem, 2.8vw, 2.3rem);
@@ -2410,16 +3004,19 @@ const STYLES = `
   gap: 0.55rem;
 }
 
+/* Variable Item Cards (Crisp Cream, Alternating ±0.6deg Tilt) */
 .vc-unranked-row {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 1.1rem;
   width: 100%;
 }
 .vc-unranked-card {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 20px;
+  --card-tilt: -0.6deg;
+  background: #f4ebd9;
+  color: #111312;
+  border: 2px solid #111312;
+  border-radius: 4px;
   padding: 1.5rem 1rem;
   display: flex;
   flex-direction: column;
@@ -2427,58 +3024,63 @@ const STYLES = `
   justify-content: center;
   text-align: center;
   gap: 0.75rem;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
-  animation: vc-pop-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.3);
+  transform: rotate(var(--card-tilt));
+  animation: vc-pop-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.vc-unranked-emoji { font-size: 2.5rem; }
-.vc-unranked-name { font-weight: 800; font-size: 1.12rem; line-height: 1.25; }
+.vc-unranked-card:nth-child(even) { --card-tilt: 0.6deg; }
+.vc-unranked-emoji { font-size: 2.5rem; line-height: 1; }
+.vc-unranked-name { font-weight: 900; font-size: 1.1rem; line-height: 1.25; color: #111312; }
 
 @keyframes vc-pop-in {
-  from { opacity: 0; transform: translateY(14px) scale(0.96); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translateY(12px) scale(0.96) rotate(var(--card-tilt, 0deg)); }
+  to { opacity: 1; transform: translateY(0) scale(1) rotate(var(--card-tilt, 0deg)); }
 }
 
+/* Structural Spotlight Panel (Pitch Ink, Straight) */
 .vc-master-spotlight {
   display: flex;
   align-items: center;
   gap: 1rem;
-  padding: 1rem 1.6rem;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid rgba(167, 139, 250, 0.45);
-  box-shadow: 0 0 40px rgba(139, 92, 246, 0.25);
+  padding: 0.95rem 1.5rem;
+  border-radius: 4px;
+  background: #111312;
+  border: 2px solid #0b0d0c;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.32);
 }
 .vc-avatar-badge {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  border-radius: 3px;
+  border: 2px solid #0b0d0c;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #090b18;
+  color: #111312;
   flex-shrink: 0;
 }
-.vc-spotlight-text { display: flex; flex-direction: column; }
+.vc-spotlight-text { display: flex; flex-direction: column; gap: 0.15rem; }
 .vc-spotlight-kicker {
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 900;
-  letter-spacing: 0.12em;
-  color: #fbbf24;
+  letter-spacing: 0.14em;
+  color: #e59f3c;
+  text-transform: uppercase;
 }
-.vc-spotlight-line { font-size: 1.15rem; font-weight: 700; }
+.vc-spotlight-line { font-size: 1.15rem; font-weight: 800; color: #f4ebd9; }
 
-.vc-pulse-dots { display: flex; gap: 5px; margin-left: 0.5rem; }
+.vc-pulse-dots { display: flex; gap: 6px; margin-left: 0.5rem; }
 .vc-pulse-dots span {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
-  background: #a78bfa;
+  border-radius: 2px;
+  background: #e59f3c;
   animation: vc-bounce 1.2s infinite ease-in-out;
 }
 .vc-pulse-dots span:nth-child(2) { animation-delay: 0.2s; }
 .vc-pulse-dots span:nth-child(3) { animation-delay: 0.4s; }
 @keyframes vc-bounce {
-  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+  0%, 80%, 100% { transform: scale(0.65); opacity: 0.45; }
   40% { transform: scale(1.15); opacity: 1; }
 }
 
@@ -2494,39 +3096,45 @@ const STYLES = `
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.4rem 1rem;
-  border-radius: 999px;
-  background: rgba(56, 189, 248, 0.16);
-  border: 1px solid rgba(56, 189, 248, 0.42);
-  color: #7dd3fc;
-  font-weight: 800;
+  padding: 0.38rem 0.95rem;
+  border-radius: 3px;
+  background: #111312;
+  border: 2px solid #0b0d0c;
+  color: #e59f3c;
+  font-weight: 900;
   font-size: 0.82rem;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
 }
 .vc-phase-pill.reveal {
-  background: rgba(251, 191, 36, 0.15);
-  border-color: rgba(251, 191, 36, 0.45);
-  color: #fde68a;
+  background: #e59f3c;
+  border-color: #0b0d0c;
+  color: #111312;
 }
-.vc-phase-sub { margin: 0; color: #cbd5e1; font-size: 1.1rem; }
+.vc-phase-sub { margin: 0; color: #f4ebd9; font-size: 1.08rem; font-weight: 700; }
 
 .vc-compact-row {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.65rem;
+  gap: 0.7rem;
 }
 .vc-unranked-chip {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.55rem 1rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  font-weight: 700;
-  font-size: 0.96rem;
+  padding: 0.5rem 0.95rem;
+  border-radius: 4px;
+  background: #f4ebd9;
+  color: #111312;
+  border: 2px solid #111312;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.3);
+  font-weight: 800;
+  font-size: 0.95rem;
+  transform: rotate(-0.6deg);
 }
+.vc-unranked-chip:nth-child(even) { transform: rotate(0.6deg); }
 
 .vc-readiness-grid {
   display: flex;
@@ -2534,40 +3142,43 @@ const STYLES = `
   justify-content: center;
   gap: 1rem;
   width: 100%;
-  max-width: 900px;
+  max-width: 920px;
 }
 .vc-player-status {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.95rem 1.35rem;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  min-width: 210px;
-  transition: all 0.25s ease;
+  padding: 0.9rem 1.25rem;
+  border-radius: 4px;
+  background: #111312;
+  border: 2px solid #0b0d0c;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.32);
+  color: #f4ebd9;
+  min-width: 215px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 .vc-player-status.locked {
-  background: rgba(16, 185, 129, 0.16);
-  border-color: rgba(52, 211, 153, 0.55);
-  box-shadow: 0 0 24px rgba(16, 185, 129, 0.2);
+  background: #e59f3c;
+  border-color: #0b0d0c;
+  color: #111312;
 }
 .vc-dot {
   width: 12px;
   height: 12px;
-  border-radius: 50%;
+  border-radius: 3px;
+  border: 1.5px solid #0b0d0c;
   flex-shrink: 0;
 }
-.vc-player-name { font-weight: 800; font-size: 1.05rem; flex: 1; }
+.vc-player-name { font-weight: 800; font-size: 1.02rem; flex: 1; }
 .vc-status-tag {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #94a3b8;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #c8bfa8;
 }
-.vc-player-status.locked .vc-status-tag { color: #34d399; }
+.vc-player-status.locked .vc-status-tag { color: #111312; }
 
 .vc-host-footer-actions { margin-top: 0.5rem; }
 
@@ -2590,17 +3201,18 @@ const STYLES = `
   align-items: center;
   gap: 0.75rem;
   padding: 0.7rem 1.15rem;
-  border-radius: 16px;
-  background: rgba(251, 191, 36, 0.1);
-  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 4px;
+  background: #111312;
+  border: 2px solid #0b0d0c;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.32);
 }
-.vc-mb-title { font-weight: 800; font-size: 0.9rem; color: #fde68a; }
-.vc-mb-sub { font-size: 0.82rem; color: #e2e8f0; }
+.vc-mb-title { font-weight: 900; font-size: 0.9rem; color: #e59f3c; }
+.vc-mb-sub { font-size: 0.82rem; color: #f4ebd9; font-weight: 600; }
 
 .vc-reveal-layout {
   width: 100%;
   display: grid;
-  grid-template-columns: 340px 1fr;
+  grid-template-columns: 350px 1fr;
   gap: 1.25rem;
   align-items: start;
 }
@@ -2608,68 +3220,83 @@ const STYLES = `
   .vc-reveal-layout { grid-template-columns: 1fr; }
 }
 
+/* Structural True Ranking Panel (Pitch Ink, Straight) */
 .vc-true-col {
-  background: rgba(15, 23, 42, 0.75);
-  border: 1px solid rgba(167, 139, 250, 0.35);
-  border-radius: 22px;
+  background: #111312;
+  border: 2px solid #0b0d0c;
+  border-radius: 4px;
   padding: 1.1rem;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.3);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.32);
 }
 .vc-true-header {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   font-weight: 900;
-  font-size: 1rem;
-  margin-bottom: 0.85rem;
-  color: #fde68a;
+  font-size: 0.98rem;
+  margin-bottom: 0.9rem;
+  color: #e59f3c;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
-.vc-true-list { display: flex; flex-direction: column; gap: 0.6rem; }
+.vc-true-list { display: flex; flex-direction: column; gap: 0.65rem; }
+
+/* Variable True Ranking Cards (Crisp Cream + Ochre #1, ±0.6deg Tilt) */
 .vc-true-card {
+  --card-tilt: -0.6deg;
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.75rem 0.9rem;
-  border-radius: 14px;
-  background: linear-gradient(135deg, rgba(255,255,255,0.09), rgba(255,255,255,0.03));
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-color: color-mix(in srgb, var(--rank-color) 55%, transparent);
-  box-shadow: 0 0 18px color-mix(in srgb, var(--rank-color) 18%, transparent);
-  animation: vc-pop-in 0.4s ease both;
+  padding: 0.72rem 0.85rem;
+  border-radius: 4px;
+  background: #f4ebd9;
+  color: #111312;
+  border: 2px solid #111312;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.3);
+  transform: rotate(var(--card-tilt));
+  animation: vc-pop-in 0.35s ease both;
+}
+.vc-true-card:nth-child(even) { --card-tilt: 0.6deg; }
+.vc-true-card.rank-1 {
+  background: #e59f3c;
+  color: #111312;
+  border-color: #111312;
 }
 .vc-true-rank {
   width: 34px;
   height: 34px;
-  border-radius: 10px;
-  color: #090b18;
+  border-radius: 3px;
+  background: #111312;
+  color: #e59f3c;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-weight: 900;
-  font-size: 0.95rem;
+  font-size: 1rem;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
-.vc-true-emoji { font-size: 1.45rem; }
-.vc-true-name { font-weight: 800; font-size: 1rem; }
+.vc-true-emoji { font-size: 1.4rem; }
+.vc-true-name { font-weight: 900; font-size: 0.98rem; color: #111312; }
 
+/* Structural Guesser Cards (Pitch Ink, Straight) */
 .vc-guesses-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
   gap: 1rem;
 }
 .vc-guess-card {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 20px;
+  background: #111312;
+  border: 2px solid #0b0d0c;
+  border-radius: 4px;
   padding: 0.95rem;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.32);
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
 }
 .vc-guess-card.perfect {
-  border-color: rgba(52, 211, 153, 0.75);
-  background: rgba(16, 185, 129, 0.1);
-  box-shadow: 0 0 30px rgba(16, 185, 129, 0.25);
+  border-color: #e59f3c;
 }
 .vc-guess-card-top {
   display: flex;
@@ -2683,64 +3310,87 @@ const STYLES = `
   gap: 0.5rem;
   font-weight: 800;
   font-size: 1rem;
+  color: #f4ebd9;
 }
 .vc-guess-score-pill {
-  padding: 0.25rem 0.65rem;
-  border-radius: 999px;
-  background: rgba(139, 92, 246, 0.25);
-  color: #ddd6fe;
-  font-weight: 800;
-  font-size: 0.85rem;
+  padding: 0.22rem 0.6rem;
+  border-radius: 3px;
+  background: #e59f3c;
+  color: #111312;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 900;
+  font-size: 0.84rem;
 }
 .vc-perfect-banner {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  padding: 0.35rem 0.65rem;
-  border-radius: 10px;
-  background: linear-gradient(90deg, #10b981, #22d3ee);
-  color: #06211c;
+  padding: 0.38rem 0.65rem;
+  border-radius: 3px;
+  background: #e59f3c;
+  border: 2px solid #0b0d0c;
+  color: #111312;
   font-weight: 900;
   font-size: 0.76rem;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
-.vc-guess-rows { display: flex; flex-direction: column; gap: 0.38rem; }
+.vc-guess-rows { display: flex; flex-direction: column; gap: 0.4rem; }
 .vc-guess-row {
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.42rem 0.55rem;
-  border-radius: 10px;
+  padding: 0.4rem 0.5rem;
+  border-radius: 3px;
   font-size: 0.86rem;
-  background: rgba(255, 255, 255, 0.04);
+  background: #1a1f1d;
+  border: 1px solid #262d2a;
+  color: #f4ebd9;
 }
 .vc-guess-row.hit {
-  background: rgba(16, 185, 129, 0.22);
-  border: 1px solid rgba(52, 211, 153, 0.55);
-  color: #ecfdf5;
+  background: #1d5c4c;
+  border: 1.5px solid #e59f3c;
+  color: #f4ebd9;
 }
 .vc-guess-row.miss {
-  opacity: 0.55;
+  background: #181b1a;
+  color: #9e9686;
 }
-.vc-gr-num { font-weight: 800; font-size: 0.78rem; color: #94a3b8; width: 22px; }
-.vc-guess-row.hit .vc-gr-num { color: #6ee7b7; }
+.vc-gr-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  background: #111312;
+  color: #e59f3c;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 900;
+  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
 .vc-gr-emoji { font-size: 1rem; }
-.vc-gr-name { flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.vc-gr-mark { display: inline-flex; color: #34d399; }
-.vc-guess-row.miss .vc-gr-mark { color: #f87171; }
-.vc-not-locked { color: #94a3b8; font-size: 0.9rem; padding: 1rem 0; text-align: center; }
+.vc-gr-name { flex: 1; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vc-gr-mark { display: inline-flex; color: #e59f3c; }
+.vc-guess-row.miss .vc-gr-mark { color: #d96b4b; }
+.vc-not-locked { color: #c8bfa8; font-size: 0.9rem; padding: 1rem 0; text-align: center; font-weight: 700; }
 
 .vc-guess-card-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   font-size: 0.82rem;
-  color: #cbd5e1;
-  padding-top: 0.35rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: #f4ebd9;
+  padding-top: 0.45rem;
+  border-top: 2px solid #242927;
 }
-.vc-total-mini { color: #94a3b8; font-weight: 700; }
+.vc-total-mini {
+  color: #e59f3c;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 900;
+}
 
 .vc-reveal-footer {
   width: 100%;
@@ -2750,8 +3400,8 @@ const STYLES = `
   flex-wrap: wrap;
   gap: 1rem;
   margin-top: auto;
-  padding-top: 0.75rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 0.85rem;
+  border-top: 2px solid #0b0d0c;
 }
 .vc-mini-standings { display: flex; flex-wrap: wrap; gap: 0.55rem; }
 .vc-mini-chip {
@@ -2759,14 +3409,23 @@ const STYLES = `
   align-items: center;
   gap: 0.45rem;
   padding: 0.4rem 0.75rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  background: #111312;
+  border: 2px solid #0b0d0c;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.28);
   font-size: 0.85rem;
+  color: #f4ebd9;
 }
-.vc-mini-pos { color: #94a3b8; font-weight: 800; }
+.vc-mini-pos {
+  color: #e59f3c;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 900;
+}
 .vc-mini-name { font-weight: 700; }
-.vc-mini-pts { color: #fde68a; }
+.vc-mini-pts {
+  color: #e59f3c;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
 
 /* Phase 4: Game Over (Host) */
 .vc-gameover-main { gap: 1.5rem; text-align: center; }
@@ -2775,6 +3434,8 @@ const STYLES = `
   font-size: clamp(2rem, 4vw, 3.2rem);
   font-weight: 900;
   letter-spacing: 0.04em;
+  color: #f4ebd9;
+  text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
 }
 .vc-podium {
   display: flex;
@@ -2793,39 +3454,49 @@ const STYLES = `
   gap: 0.35rem;
 }
 .vc-podium-crown { font-size: 2.3rem; }
-.vc-podium-name { font-weight: 900; font-size: 1.25rem; }
-.vc-podium-score { font-weight: 800; font-size: 1.05rem; color: #e2e8f0; }
+.vc-podium-name { font-weight: 900; font-size: 1.25rem; text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35); }
+.vc-podium-score {
+  font-weight: 900;
+  font-size: 1.05rem;
+  color: #f4ebd9;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
 .vc-podium-trophy {
   font-size: 0.78rem;
-  font-weight: 800;
-  color: #fde68a;
-  background: rgba(251, 191, 36, 0.14);
-  padding: 0.2rem 0.6rem;
-  border-radius: 999px;
+  font-weight: 900;
+  color: #111312;
+  background: #e59f3c;
+  border: 2px solid #0b0d0c;
+  padding: 0.18rem 0.6rem;
+  border-radius: 3px;
   margin-bottom: 0.35rem;
 }
 .vc-podium-bar {
   width: 100%;
-  border-radius: 18px 18px 6px 6px;
+  border-radius: 4px 4px 2px 2px;
+  border: 2px solid #0b0d0c;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.32);
   display: flex;
   align-items: center;
   justify-content: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-weight: 900;
-  font-size: 1.5rem;
-  color: rgba(255, 255, 255, 0.9);
+  font-size: 1.65rem;
 }
 .place-1 .vc-podium-bar {
   height: 150px;
-  background: linear-gradient(180deg, #fbbf24, #d97706);
-  box-shadow: 0 0 36px rgba(251, 191, 36, 0.35);
+  background: #e59f3c;
+  color: #111312;
 }
 .place-2 .vc-podium-bar {
   height: 112px;
-  background: linear-gradient(180deg, #38bdf8, #0284c7);
+  background: #f4ebd9;
+  color: #111312;
 }
 .place-3 .vc-podium-bar {
   height: 86px;
-  background: linear-gradient(180deg, #a78bfa, #6d28d9);
+  background: #111312;
+  color: #e59f3c;
 }
 
 .vc-rest-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
@@ -2835,18 +3506,20 @@ const STYLES = `
   align-items: center;
   gap: 0.9rem;
   padding: 0.9rem 1.5rem;
-  border-radius: 18px;
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 4px;
+  background: #111312;
+  border: 2px solid #0b0d0c;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.32);
   text-align: left;
 }
 .vc-award-kicker {
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 900;
   letter-spacing: 0.12em;
-  color: #7dd3fc;
+  color: #e59f3c;
+  text-transform: uppercase;
 }
-.vc-award-body { font-size: 1.05rem; color: #f1f5f9; }
+.vc-award-body { font-size: 1.05rem; color: #f4ebd9; font-weight: 700; }
 
 .vc-gameover-actions {
   display: flex;
@@ -2860,16 +3533,16 @@ const STYLES = `
  *  PHONE VIEW STYLES
  * ========================================================================== */
 .vc-phone {
-  padding-bottom: 5.5rem; /* room for ReactionOverlay bar */
+  padding-bottom: 5.5rem;
 }
 .vc-phone-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(9, 11, 24, 0.75);
-  backdrop-filter: blur(10px);
+  padding: 0.72rem 1rem;
+  border-bottom: 2px solid #0b0d0c;
+  background: #111312;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.28);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -2880,21 +3553,25 @@ const STYLES = `
   gap: 0.4rem;
   font-weight: 900;
   font-size: 0.95rem;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
+  color: #f4ebd9;
 }
 .vc-phone-meta { display: flex; align-items: center; gap: 0.55rem; }
 .vc-phone-round {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.78rem;
-  font-weight: 800;
-  padding: 0.24rem 0.55rem;
-  border-radius: 999px;
-  background: rgba(139, 92, 246, 0.22);
-  color: #ddd6fe;
+  font-weight: 900;
+  padding: 0.22rem 0.52rem;
+  border-radius: 3px;
+  background: #e59f3c;
+  color: #111312;
+  border: 1.5px solid #0b0d0c;
 }
 .vc-phone-score {
-  font-size: 0.82rem;
-  font-weight: 800;
-  color: #fde68a;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.84rem;
+  font-weight: 900;
+  color: #e59f3c;
 }
 
 .vc-phone-main {
@@ -2907,165 +3584,200 @@ const STYLES = `
   gap: 0.9rem;
 }
 
+/* Structural Phone Topic & Role Banners (Pitch Ink, Straight) */
 .vc-phone-topic-card {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   padding: 0.85rem 1rem;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  background: #111312;
+  border: 2px solid #0b0d0c;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.32);
+  color: #f4ebd9;
 }
 .vc-pt-emoji { font-size: 2rem; }
-.vc-pt-title { margin: 0; font-size: 1.15rem; font-weight: 900; line-height: 1.25; }
+.vc-pt-title { margin: 0; font-size: 1.12rem; font-weight: 900; line-height: 1.25; color: #f4ebd9; }
 
 .vc-role-banner {
   display: flex;
   align-items: flex-start;
   gap: 0.65rem;
   padding: 0.8rem 0.95rem;
-  border-radius: 14px;
+  border-radius: 4px;
+  border: 2px solid #0b0d0c;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.32);
 }
 .vc-role-banner.master {
-  background: rgba(251, 191, 36, 0.14);
-  border: 1px solid rgba(251, 191, 36, 0.42);
-  color: #fef3c7;
+  background: #e59f3c;
+  color: #111312;
 }
 .vc-role-banner.guesser {
-  background: rgba(56, 189, 248, 0.14);
-  border: 1px solid rgba(56, 189, 248, 0.4);
-  color: #e0f2fe;
+  background: #111312;
+  color: #f4ebd9;
+  border-left: 5px solid #e59f3c;
 }
 .vc-rb-title { font-weight: 900; font-size: 0.92rem; }
-.vc-rb-sub { font-size: 0.8rem; opacity: 0.88; margin-top: 0.15rem; line-height: 1.35; }
+.vc-rb-sub { font-size: 0.8rem; margin-top: 0.15rem; line-height: 1.35; opacity: 0.92; font-weight: 600; }
 
-/* Ranking Picker */
-.vc-picker { display: flex; flex-direction: column; gap: 0.85rem; }
-.vc-slots { display: flex; flex-direction: column; gap: 0.5rem; }
+/* Ranking Picker (Variable Cards: Cream + Ink + ±0.6deg Tilt) */
+.vc-picker { display: flex; flex-direction: column; gap: 0.9rem; }
+.vc-slots { display: flex; flex-direction: column; gap: 0.58rem; }
 .vc-slot {
   display: flex;
   align-items: center;
   gap: 0.65rem;
   min-height: 54px;
   padding: 0.45rem 0.55rem 0.45rem 0.5rem;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1.5px dashed rgba(255, 255, 255, 0.16);
-  transition: all 0.15s ease;
+  border-radius: 4px;
+  background: #0e332b;
+  border: 2px dashed #2e6658;
+  color: #f4ebd9;
+  transition: transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
 }
 .vc-slot.next-target {
-  border-color: var(--rank-color);
-  background: rgba(255, 255, 255, 0.08);
-  background: color-mix(in srgb, var(--rank-color) 10%, transparent);
+  border-style: solid;
+  border-color: #e59f3c;
+  background: #111312;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.3);
+}
+.vc-slot.next-target .vc-slot-placeholder {
+  color: #e59f3c;
 }
 .vc-slot.filled {
   border-style: solid;
-  border-color: var(--rank-color);
-  border-color: color-mix(in srgb, var(--rank-color) 60%, transparent);
-  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid #111312;
+  background: #f4ebd9;
+  color: #111312;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.3);
+  transform: rotate(-0.6deg);
   cursor: pointer;
 }
+.vc-slot.filled:nth-child(even) {
+  transform: rotate(0.6deg);
+}
+.vc-slot.filled.rank-1 {
+  background: #e59f3c;
+  color: #111312;
+  border-color: #111312;
+}
 .vc-slot-rank {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  color: #090b18;
+  width: 34px;
+  height: 34px;
+  border-radius: 3px;
+  background: #111312;
+  color: #e59f3c;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-weight: 900;
-  font-size: 0.9rem;
+  font-size: 0.96rem;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 .vc-slot-emoji { font-size: 1.35rem; }
-.vc-slot-label { flex: 1; font-weight: 800; font-size: 0.95rem; }
-.vc-slot-placeholder { color: #64748b; font-weight: 700; font-size: 0.84rem; letter-spacing: 0.04em; }
+.vc-slot-label { flex: 1; font-weight: 900; font-size: 0.95rem; color: #111312; }
+.vc-slot-placeholder {
+  color: #a9c4bc;
+  font-weight: 800;
+  font-size: 0.84rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
 
-.vc-slot-controls { display: flex; gap: 8px; }
+.vc-slot-controls { display: flex; gap: 6px; }
 .vc-arrow-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: 9px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(15, 23, 42, 0.7);
-  color: #f8fafc;
+  width: 38px;
+  height: 38px;
+  border-radius: 3px;
+  border: 2px solid #111312;
+  background: #111312;
+  color: #f4ebd9;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
 }
-.vc-arrow-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+.vc-arrow-btn:hover:not(:disabled) { color: #e59f3c; }
+.vc-arrow-btn:disabled { opacity: 0.3; cursor: not-allowed; }
 
 .vc-pool-section { display: flex; flex-direction: column; gap: 0.55rem; }
 .vc-pool-hint {
   text-align: center;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #94a3b8;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #f4ebd9;
 }
-.vc-pool-hint.ready-hint { color: #6ee7b7; }
+.vc-pool-hint.ready-hint { color: #e59f3c; }
 .vc-pool {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.55rem;
+  gap: 0.6rem;
   justify-content: center;
 }
 .vc-pool-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.7rem 0.95rem;
-  border-radius: 14px;
-  border: 1px solid rgba(167, 139, 250, 0.42);
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(236, 72, 153, 0.14));
-  color: #fff;
-  font-weight: 800;
+  padding: 0.68rem 0.95rem;
+  border-radius: 4px;
+  border: 2px solid #111312;
+  background: #f4ebd9;
+  color: #111312;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.3);
+  font-weight: 900;
   font-size: 0.94rem;
+  transform: rotate(-0.6deg);
   cursor: pointer;
-  transition: transform 0.12s ease;
+  transition: transform 0.12s ease, background-color 0.12s ease;
 }
-.vc-pool-pill:active { transform: scale(0.95); }
+.vc-pool-pill:nth-child(even) { transform: rotate(0.6deg); }
+.vc-pool-pill:hover { background: #e59f3c; }
+.vc-pool-pill:active { transform: scale(0.96) rotate(0deg); }
 .vc-pool-emoji { font-size: 1.2rem; }
 
 .vc-picker-actions {
   display: flex;
   gap: 0.65rem;
-  margin-top: 0.25rem;
+  margin-top: 0.3rem;
 }
 .vc-lock-btn { flex: 1; }
 
-/* Phone Wait / Locked / Reveal */
+/* Phone Wait / Locked / Reveal (Structural Panels: Pitch Ink, Straight) */
 .vc-wait-card {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 20px;
+  background: #111312;
+  border: 2px solid #0b0d0c;
+  border-radius: 4px;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.32);
   padding: 1.35rem 1.1rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   gap: 0.65rem;
+  color: #f4ebd9;
 }
-.vc-wait-card h3, .vc-wait-card h2 { margin: 0; font-weight: 900; }
-.vc-wait-card p { margin: 0; color: #cbd5e1; font-size: 0.92rem; line-height: 1.4; }
+.vc-wait-card h3, .vc-wait-card h2 { margin: 0; font-weight: 900; color: #f4ebd9; }
+.vc-wait-card p { margin: 0; color: #d8d0be; font-size: 0.92rem; line-height: 1.4; }
 .vc-wait-icon {
-  width: 62px;
-  height: 62px;
-  border-radius: 50%;
-  background: rgba(139, 92, 246, 0.2);
-  color: #c4b5fd;
+  width: 58px;
+  height: 58px;
+  border-radius: 4px;
+  border: 2px solid #0b0d0c;
+  background: #1b2220;
+  color: #e59f3c;
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.vc-wait-icon.master { background: rgba(251, 191, 36, 0.18); color: #fbbf24; }
-.vc-wait-icon.success { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+.vc-wait-icon.master { background: #e59f3c; color: #111312; }
+.vc-wait-icon.success { background: #e59f3c; color: #111312; }
 
 .vc-preview-list {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.45rem;
+  gap: 0.5rem;
   margin-top: 0.5rem;
 }
 .vc-preview-pill {
@@ -3073,21 +3785,28 @@ const STYLES = `
   align-items: center;
   gap: 0.35rem;
   padding: 0.45rem 0.75rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.07);
+  border-radius: 4px;
+  background: #f4ebd9;
+  color: #111312;
+  border: 2px solid #111312;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
   font-size: 0.85rem;
-  font-weight: 700;
+  font-weight: 800;
+  transform: rotate(-0.6deg);
 }
+.vc-preview-pill:nth-child(even) { transform: rotate(0.6deg); }
 
 .vc-live-counter {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.4rem 0.85rem;
-  border-radius: 999px;
-  background: rgba(56, 189, 248, 0.16);
-  color: #7dd3fc;
-  font-weight: 800;
+  padding: 0.38rem 0.85rem;
+  border-radius: 3px;
+  background: #e59f3c;
+  border: 2px solid #0b0d0c;
+  color: #111312;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 900;
   font-size: 0.86rem;
 }
 
@@ -3095,7 +3814,7 @@ const STYLES = `
   width: 100%;
   margin-top: 0.4rem;
   padding-top: 0.75rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 2px solid #242927;
 }
 .vc-secret-head {
   display: flex;
@@ -3103,45 +3822,59 @@ const STYLES = `
   justify-content: space-between;
   font-size: 0.82rem;
   font-weight: 800;
-  color: #94a3b8;
-  margin-bottom: 0.55rem;
+  color: #e59f3c;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.6rem;
 }
 
 .vc-locked-preview {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.48rem;
   text-align: left;
 }
 .vc-lp-row {
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  padding: 0.45rem 0.6rem;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.05);
-  font-weight: 700;
+  padding: 0.48rem 0.6rem;
+  border-radius: 4px;
+  background: #f4ebd9;
+  color: #111312;
+  border: 2px solid #111312;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.28);
+  font-weight: 800;
   font-size: 0.88rem;
+  transform: rotate(-0.6deg);
+}
+.vc-lp-row:nth-child(even) { transform: rotate(0.6deg); }
+.vc-lp-row.rank-1 {
+  background: #e59f3c;
+  color: #111312;
 }
 .vc-lp-num {
   width: 26px;
   height: 26px;
-  border-radius: 7px;
-  color: #090b18;
+  border-radius: 3px;
+  background: #111312;
+  color: #e59f3c;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-weight: 900;
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
 }
 
-.vc-phone-reveal { display: flex; flex-direction: column; gap: 0.85rem; }
+.vc-phone-reveal { display: flex; flex-direction: column; gap: 0.9rem; }
 .vc-score-burst {
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(236, 72, 153, 0.16));
-  border: 1px solid rgba(167, 139, 250, 0.42);
-  border-radius: 18px;
+  background: #111312;
+  border: 2px solid #0b0d0c;
+  border-radius: 4px;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.32);
   padding: 1rem;
   text-align: center;
   display: flex;
@@ -3149,8 +3882,7 @@ const STYLES = `
   gap: 0.35rem;
 }
 .vc-score-burst.perfect {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(34, 211, 238, 0.2));
-  border-color: rgba(52, 211, 153, 0.7);
+  border-color: #e59f3c;
 }
 .vc-sb-kicker {
   display: inline-flex;
@@ -3159,50 +3891,96 @@ const STYLES = `
   gap: 0.35rem;
   font-size: 0.82rem;
   font-weight: 800;
-  color: #e2e8f0;
+  color: #f4ebd9;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
-.vc-sb-pts { font-size: 2rem; font-weight: 900; color: #fde68a; }
-.vc-sb-sub { font-size: 0.85rem; color: #cbd5e1; }
+.vc-sb-pts {
+  font-size: 2.1rem;
+  font-weight: 900;
+  color: #e59f3c;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+.vc-sb-sub { font-size: 0.85rem; color: #d8d0be; font-weight: 600; }
 
 .vc-compare-card {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 18px;
-  padding: 0.9rem;
+  background: #111312;
+  border: 2px solid #0b0d0c;
+  border-radius: 4px;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.32);
+  padding: 0.95rem;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.5rem;
 }
 .vc-compare-title {
   font-weight: 900;
   font-size: 0.88rem;
-  color: #fde68a;
-  margin-bottom: 0.2rem;
+  color: #e59f3c;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.25rem;
 }
 .vc-compare-row {
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  padding: 0.5rem 0.6rem;
-  border-radius: 11px;
-  background: rgba(255, 255, 255, 0.04);
+  padding: 0.52rem 0.62rem;
+  border-radius: 4px;
+  background: #f4ebd9;
+  color: #111312;
+  border: 2px solid #111312;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.28);
   font-size: 0.9rem;
-  font-weight: 700;
+  font-weight: 800;
+  transform: rotate(-0.6deg);
+}
+.vc-compare-row:nth-child(even) { transform: rotate(0.6deg); }
+.vc-compare-row.rank-1 {
+  background: #e59f3c;
+  color: #111312;
 }
 .vc-compare-row.hit {
-  background: rgba(16, 185, 129, 0.2);
-  border: 1px solid rgba(52, 211, 153, 0.5);
+  box-shadow: 3px 3px 0 #14453a, 5px 5px 0 rgba(0, 0, 0, 0.3);
 }
 .vc-cr-emoji { font-size: 1.15rem; }
-.vc-cr-name { flex: 1; }
-.vc-cr-badge { display: inline-flex; }
-.vc-cr-badge.hit { color: #34d399; }
-.vc-cr-badge.miss { color: #f87171; opacity: 0.6; }
+.vc-cr-name { flex: 1; color: #111312; }
+.vc-cr-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.vc-cr-badge.hit { background: #14453a; color: #f4ebd9; border: 1.5px solid #111312; }
+.vc-cr-badge.miss { background: #111312; color: #d96b4b; }
 
 .vc-phone-gameover { padding: 2rem 1.25rem; }
-.vc-final-rank { font-size: 3rem; font-weight: 900; color: #fbbf24; line-height: 1; }
-.vc-final-pts { font-size: 1.35rem; font-weight: 800; color: #f8fafc; }
-.vc-final-stat { color: #7dd3fc; font-weight: 700; }
-.vc-muted-note { color: #94a3b8; font-size: 0.85rem; margin-top: 0.5rem; }
-.vc-empty-card { color: #94a3b8; text-align: center; padding: 2rem; }
+.vc-final-rank {
+  font-size: 3rem;
+  font-weight: 900;
+  color: #e59f3c;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  line-height: 1;
+}
+.vc-final-pts {
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: #f4ebd9;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+.vc-final-stat { color: #e59f3c; font-weight: 800; }
+.vc-muted-note { color: #c8bfa8; font-size: 0.85rem; margin-top: 0.5rem; }
+.vc-empty-card {
+  color: #f4ebd9;
+  background: #111312;
+  border: 2px solid #0b0d0c;
+  border-radius: 4px;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.32);
+  text-align: center;
+  padding: 2rem;
+  font-weight: 700;
+}
 `;
