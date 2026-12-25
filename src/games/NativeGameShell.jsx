@@ -11,11 +11,17 @@ import { HostReactionOverlay, PlayerReactionBar } from '../components/ReactionOv
 const BombSquad = lazy(() => import('./BombSquad'));
 const WikiRedact = lazy(() => import('./WikiRedact'));
 const VibeCheck = lazy(() => import('./VibeCheck'));
+const MajorityRules = lazy(() => import('./MajorityRules'));
+const TwoFacedJudge = lazy(() => import('./TwoFacedJudge'));
+const Codenames = lazy(() => import('./Codenames'));
 
 const GAME_COMPONENTS = {
   bombsquad: BombSquad,
   wikiredact: WikiRedact,
   vibecheck: VibeCheck,
+  majorityrules: MajorityRules,
+  twofacedjudge: TwoFacedJudge,
+  codenames: Codenames,
 };
 
 export default function NativeGameShell({

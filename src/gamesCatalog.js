@@ -387,4 +387,99 @@ export const GAMES = [
       },
     ],
   },
+  {
+    id: 'majorityrules',
+    native: true,
+    accent: '#2EC4B6',
+    players: '3–12',
+    name: { en: 'Majority Rules', fr: 'La Majorité' },
+    tagline: {
+      en: 'Answer a simple prompt and score only if you match the most popular answer in the room',
+      fr: 'Répondez à une question simple et marquez uniquement si vous suivez la majorité',
+    },
+    defaultSettings: {
+      rounds: 8,
+      timerSeconds: 30,
+    },
+    settingsSchema: [
+      {
+        key: 'rounds',
+        label: { en: 'Rounds', fr: 'Manches' },
+        options: [
+          { value: 6, label: { en: '6', fr: '6' } },
+          { value: 8, label: { en: '8', fr: '8' } },
+          { value: 12, label: { en: '12', fr: '12' } },
+        ],
+      },
+      {
+        key: 'timerSeconds',
+        label: { en: 'Timer', fr: 'Chrono' },
+        options: [
+          { value: 20, label: { en: '20s', fr: '20s' } },
+          { value: 30, label: { en: '30s', fr: '30s' } },
+          { value: 0, label: { en: 'Off', fr: 'Aucun' } },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'twofacedjudge',
+    native: true,
+    accent: '#E59F3C',
+    players: '3–10',
+    name: { en: 'Two-Faced Judge', fr: 'Juge Double-Face' },
+    tagline: {
+      en: 'The Judge has a secret scoring bias. Answer the prompt, then guess what rule they were using.',
+      fr: 'Le Juge suit un critère secret. Répondez, puis devinez quelle règle cachée il utilisait.',
+    },
+    defaultSettings: {
+      rounds: 5,
+      timerSeconds: 45,
+    },
+    settingsSchema: [
+      {
+        key: 'rounds',
+        label: { en: 'Rounds', fr: 'Manches' },
+        options: [
+          { value: 4, label: { en: '4', fr: '4' } },
+          { value: 5, label: { en: '5', fr: '5' } },
+          { value: 8, label: { en: '8', fr: '8' } },
+        ],
+      },
+      {
+        key: 'timerSeconds',
+        label: { en: 'Timer', fr: 'Chrono' },
+        options: [
+          { value: 30, label: { en: '30s', fr: '30s' } },
+          { value: 45, label: { en: '45s', fr: '45s' } },
+          { value: 0, label: { en: 'Off', fr: 'Aucun' } },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'codenames',
+    native: true,
+    accent: '#D64545',
+    players: '4–12',
+    name: { en: 'Codenames', fr: 'Codenames' },
+    tagline: {
+      en: 'Two teams, one 5x5 word grid. Spymasters see the secret keycard on their phones and give 1-word clues.',
+      fr: 'Deux équipes, une grille de 25 mots. Les Maîtres-Espions voient la carte secrète sur leur téléphone.',
+    },
+    defaultSettings: {
+      clueTimer: 0,
+    },
+    settingsSchema: [
+      {
+        key: 'clueTimer',
+        label: { en: 'Turn Timer', fr: 'Chrono' },
+        options: [
+          { value: 0, label: { en: 'Off', fr: 'Aucun' } },
+          { value: 60, label: { en: '60s', fr: '60s' } },
+          { value: 90, label: { en: '90s', fr: '90s' } },
+        ],
+      },
+    ],
+  },
 ];

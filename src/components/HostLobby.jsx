@@ -20,6 +20,9 @@ import {
   ListOrdered,
   Film,
   Crown,
+  UsersRound,
+  Scale,
+  Grid3X3,
 } from 'lucide-react';
 import { GAMES } from '../gamesCatalog';
 import { LobbyHostNet, generateRoomCode } from '../net/lobbyNet';
@@ -43,6 +46,9 @@ const GAME_ICONS = {
   bombsquad: Bomb,
   wikiredact: FileSearch,
   vibecheck: ListOrdered,
+  majorityrules: UsersRound,
+  twofacedjudge: Scale,
+  codenames: Grid3X3,
 };
 
 export default function HostLobby({ initialRoomCode, lang, onLangChange, onGameActiveChange, onBack }) {
