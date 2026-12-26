@@ -2164,25 +2164,18 @@ const WORD_BANK = [
   ['Yoghurt', 'Yaourt'],
   ['Yoke', 'Joug'],
   ['Yolk', 'Jaune'],
-  ['Yore', 'Jadis'],
   ['Youth', 'Jeunesse'],
-  ['Yucca', 'Yucca'],
-  ['Yule', 'Noël'],
   ['Yurt', 'Yourte'],
   ['Zeal', 'Zèle'],
   ['Zebra', 'Zèbre'],
-  ['Zebu', 'Zébu'],
   ['Zen', 'Zen'],
   ['Zenith', 'Zénith'],
-  ['Zephyr', 'Zéphyr'],
   ['Zero', 'Zéro'],
   ['Zest', 'Zeste'],
   ['Zigzag', 'Zigzag'],
   ['Zinc', 'Zinc'],
-  ['Zinnia', 'Zinnia'],
   ['Zip', 'Fermeture'],
   ['Zipper', 'Glissière'],
-  ['Zither', 'Cithare'],
   ['Zodiac', 'Zodiaque'],
   ['Zombie', 'Zombie'],
   ['Zone', 'Zone'],
@@ -2197,17 +2190,17 @@ const DECK_STORAGE_KEY = 'codenames_deck_queue_v1';
  * ========================================================================== */
 const UI = {
   en: {
-    crimson: 'Crimson Team',
-    ochre: 'Ochre Team',
-    crimsonShort: 'Crimson',
-    ochreShort: 'Ochre',
+    crimson: 'Red Team',
+    ochre: 'Blue Team',
+    crimsonShort: 'Red',
+    ochreShort: 'Blue',
     spymaster: 'Spymaster',
     operative: 'Operative',
     unassigned: 'Unassigned Players',
     autoBalance: 'Auto-Balance Teams',
     startMatch: 'Start Match',
-    joinCrimson: 'Join Crimson',
-    joinOchre: 'Join Ochre',
+    joinCrimson: 'Join Red',
+    joinOchre: 'Join Blue',
     beSpymaster: 'Be Spymaster',
     stepDownSpymaster: 'Step Down as Spymaster',
     youAreSpymaster: 'You are Spymaster',
@@ -2234,12 +2227,12 @@ const UI = {
     spymasterKeycardSub: 'Keep your screen hidden from operatives!',
     hideKeycard: 'Hide Keycard',
     showKeycard: 'Show Keycard',
-    keyLegendCrimson: 'Crimson',
-    keyLegendOchre: 'Ochre',
+    keyLegendCrimson: 'Red',
+    keyLegendOchre: 'Blue',
     keyLegendNeutral: 'Bystander',
     keyLegendAssassin: 'Assassin',
-    foundCrimson: '{word}: Crimson Agent!',
-    foundOchre: '{word}: Ochre Agent!',
+    foundCrimson: '{word}: Red Agent!',
+    foundOchre: '{word}: Blue Agent!',
     foundNeutral: '{word}: Innocent Bystander. Turn over.',
     foundAssassin: '{word}: THE ASSASSIN! Instant defeat!',
     turnEnded: '{team} ended their turn.',
@@ -2269,17 +2262,17 @@ const UI = {
     turnSuffix: 'Turn',
   },
   fr: {
-    crimson: 'Équipe Carmin',
-    ochre: 'Équipe Ocre',
-    crimsonShort: 'Carmin',
-    ochreShort: 'Ocre',
+    crimson: 'Équipe Rouge',
+    ochre: 'Équipe Bleue',
+    crimsonShort: 'Rouge',
+    ochreShort: 'Bleu',
     spymaster: 'Maître-Espion',
     operative: 'Agent',
     unassigned: 'Joueurs sans équipe',
     autoBalance: 'Équilibrer les équipes',
     startMatch: 'Lancer la partie',
-    joinCrimson: 'Rejoindre Carmin',
-    joinOchre: 'Rejoindre Ocre',
+    joinCrimson: 'Rejoindre Rouge',
+    joinOchre: 'Rejoindre Bleu',
     beSpymaster: 'Devenir Maître-Espion',
     stepDownSpymaster: 'Quitter le rôle Maître-Espion',
     youAreSpymaster: 'Tu es Maître-Espion',
@@ -2306,12 +2299,12 @@ const UI = {
     spymasterKeycardSub: 'Cache ton écran aux autres joueurs !',
     hideKeycard: 'Masquer la grille',
     showKeycard: 'Afficher la grille',
-    keyLegendCrimson: 'Carmin',
-    keyLegendOchre: 'Ocre',
+    keyLegendCrimson: 'Rouge',
+    keyLegendOchre: 'Bleu',
     keyLegendNeutral: 'Témoin',
     keyLegendAssassin: 'Assassin',
-    foundCrimson: '{word} : Agent Carmin !',
-    foundOchre: '{word} : Agent Ocre !',
+    foundCrimson: '{word} : Agent Rouge !',
+    foundOchre: '{word} : Agent Bleu !',
     foundNeutral: '{word} : Témoin innocent. Tour terminé.',
     foundAssassin: '{word} : L’ASSASSIN ! Défaite immédiate !',
     turnEnded: '{team} a terminé son tour.',
@@ -2352,6 +2345,35 @@ function shuffleArray(arr) {
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
   return copy;
+}
+
+async function translateClueWord(word, fromLang = 'en') {
+  const clean = String(word || '').trim();
+  if (!clean) return { wordEn: '', wordFr: '' };
+  const src = fromLang === 'fr' ? 'fr' : 'en';
+  const dst = src === 'fr' ? 'en' : 'fr';
+  let translated = clean;
+  try {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 2500) : null;
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${src}&tl=${dst}&dt=t&q=${encodeURIComponent(clean)}`;
+    const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+    if (timer) clearTimeout(timer);
+    if (res.ok) {
+      const data = await res.json();
+      const first = data?.[0]?.[0]?.[0];
+      if (typeof first === 'string' && first.trim()) {
+        translated = first.trim();
+      }
+    }
+  } catch {
+    // Graceful fallback to original word when offline or blocked
+  }
+  const origUpper = clean.toUpperCase();
+  const transUpper = translated.toUpperCase();
+  return src === 'fr'
+    ? { wordEn: transUpper, wordFr: origUpper }
+    : { wordEn: origUpper, wordFr: transUpper };
 }
 
 function draw25WordsFromPersistentDeck() {
@@ -2555,8 +2577,8 @@ const STYLES = `
 }
 
 .cn-score-pill.is-ochre {
-  background: #e59f3c;
-  color: #111312;
+  background: #2563eb;
+  color: #f4ebd9;
 }
 
 .cn-score-pill.is-active {
@@ -2595,7 +2617,7 @@ const STYLES = `
 }
 
 .cn-turn-dot.is-crimson { background: #d64545; }
-.cn-turn-dot.is-ochre { background: #e59f3c; }
+.cn-turn-dot.is-ochre { background: #2563eb; }
 
 .cn-mute-btn {
   background: #111312;
@@ -2660,8 +2682,8 @@ const STYLES = `
 }
 
 .cn-btn-ochre {
-  background: #e59f3c;
-  color: #111312;
+  background: #2563eb;
+  color: #f4ebd9;
 }
 
 .cn-btn-cream {
@@ -2747,8 +2769,8 @@ const STYLES = `
 }
 
 .cn-team-box-head.is-ochre {
-  background: #e59f3c;
-  color: #111312;
+  background: #2563eb;
+  color: #f4ebd9;
 }
 
 .cn-team-list {
@@ -2846,7 +2868,7 @@ const STYLES = `
 }
 
 .cn-clue-banner.is-ochre {
-  border-left: 8px solid #e59f3c;
+  border-left: 8px solid #2563eb;
 }
 
 .cn-clue-giant {
@@ -2878,7 +2900,7 @@ const STYLES = `
 }
 
 .cn-clue-num.is-crimson { background: #d64545; color: #f4ebd9; }
-.cn-clue-num.is-ochre { background: #e59f3c; color: #111312; border-color: #111312; }
+.cn-clue-num.is-ochre { background: #2563eb; color: #f4ebd9; border-color: #111312; }
 
 .cn-clue-meta {
   font-size: 13px;
@@ -2904,7 +2926,7 @@ const STYLES = `
 }
 
 .cn-toast.is-crimson { background: #d64545; color: #f4ebd9; }
-.cn-toast.is-ochre { background: #e59f3c; color: #111312; }
+.cn-toast.is-ochre { background: #2563eb; color: #f4ebd9; }
 .cn-toast.is-neutral { background: #5c6b63; color: #f4ebd9; }
 .cn-toast.is-assassin { background: #111312; color: #ff6b6b; border-color: #ff6b6b; }
 .cn-toast.is-info { background: #1d2824; color: #f4ebd9; }
@@ -2974,8 +2996,8 @@ const STYLES = `
 }
 
 .cn-card.is-ochre {
-  background: #e59f3c;
-  color: #111312;
+  background: #2563eb;
+  color: #f4ebd9;
 }
 
 .cn-card.is-neutral {
@@ -3049,8 +3071,8 @@ const STYLES = `
 }
 
 .cn-key-tile.is-ochre {
-  background: #e59f3c;
-  color: #111312;
+  background: #2563eb;
+  color: #f4ebd9;
 }
 
 .cn-key-tile.is-neutral {
@@ -3158,8 +3180,8 @@ const STYLES = `
 }
 
 .cn-gameover-banner.is-ochre {
-  background: #e59f3c;
-  color: #111312;
+  background: #2563eb;
+  color: #f4ebd9;
 }
 
 .cn-gameover-title {
@@ -3232,7 +3254,7 @@ const STYLES = `
 }
 
 .cn-history-chip.is-crimson { background: #d64545; color: #f4ebd9; }
-.cn-history-chip.is-ochre { background: #e59f3c; color: #111312; }
+.cn-history-chip.is-ochre { background: #2563eb; color: #f4ebd9; }
 
 /* MOBILE PHONE LAYOUT */
 .cn-phone-stack {
@@ -3484,7 +3506,7 @@ export default function Codenames({
       const winPlayers = players.filter((p) => winIds.includes(p.id));
       const entries = winPlayers.map((p) => ({
         name: p.name,
-        color: p.color || (gameState.winner === 'crimson' ? '#d64545' : '#e59f3c'),
+        color: p.color || (gameState.winner === 'crimson' ? '#d64545' : '#2563eb'),
         points: 3,
         win: true,
       }));
@@ -3628,12 +3650,19 @@ export default function Codenames({
   }, [writeSecretKey, writeState]);
 
   const applyClue = useCallback(
-    async ({ word, count, verbal = false, byName = '' }) => {
+    async ({ word, count, verbal = false, byName = '', byLang = 'en' }) => {
       const st = gameStateRef.current;
       if (!st || st.phase !== 'PLAYING' || st.subPhase !== 'CLUE') return;
 
+      const cleanUpper = verbal ? '' : String(word || '').trim().toUpperCase();
+      const translated = verbal
+        ? { wordEn: '', wordFr: '' }
+        : await translateClueWord(cleanUpper, byLang);
+
       const clueObj = {
-        word: verbal ? '' : String(word || '').trim().toUpperCase(),
+        word: cleanUpper,
+        wordEn: translated.wordEn || cleanUpper,
+        wordFr: translated.wordFr || cleanUpper,
         count: verbal ? 'inf' : count === 'inf' ? 'inf' : Number(count) || 1,
         verbal: Boolean(verbal),
         team: st.activeTeam,
@@ -3847,6 +3876,7 @@ export default function Codenames({
           count: action.count,
           verbal: Boolean(action.verbal),
           byName: pname,
+          byLang: action.lang || 'en',
         });
       } else if (action.type === 'GUESS_CARD' && st.phase === 'PLAYING' && st.subPhase === 'GUESS') {
         const activeIds = st.teams?.[st.activeTeam] || [];
@@ -3901,6 +3931,7 @@ export default function Codenames({
       word: cleaned.toUpperCase(),
       count: clueCount,
       verbal: false,
+      lang: safeLang,
     });
     setClueWord('');
     setClueCount(2);
@@ -3911,6 +3942,12 @@ export default function Codenames({
    * ======================================================================== */
   const teamLabel = (team) => (team === 'crimson' ? L.crimson : L.ochre);
   const teamShort = (team) => (team === 'crimson' ? L.crimsonShort : L.ochreShort);
+  const clueDisplayWord = (c) => {
+    if (!c || c.verbal) return L.verbalClueLabel;
+    return safeLang === 'fr'
+      ? c.wordFr || c.word || L.verbalClueLabel
+      : c.wordEn || c.word || L.verbalClueLabel;
+  };
 
   const renderToast = () => {
     const ev = gameState?.lastEvent;
@@ -4270,7 +4307,7 @@ export default function Codenames({
             <>
               <div className="cn-clue-giant">
                 <span className="cn-clue-word">
-                  {clue?.verbal ? L.verbalClueLabel : clue?.word || L.verbalClueLabel}
+                  {clueDisplayWord(clue)}
                 </span>
                 <span className={`cn-clue-num is-${active}`}>
                   {isUnlimited ? '∞' : clue?.count}
@@ -4312,7 +4349,7 @@ export default function Codenames({
               </span>
               {(gameState.clueHistory || []).slice(-5).map((h, i) => (
                 <span key={`${h.word}-${i}`} className={`cn-history-chip is-${h.team}`}>
-                  {h.verbal ? L.verbalClueLabel : h.word} · {h.count === 'inf' ? '∞' : h.count}
+                  {clueDisplayWord(h)} · {h.count === 'inf' ? '∞' : h.count}
                 </span>
               ))}
             </div>
@@ -4435,8 +4472,8 @@ export default function Codenames({
               alignItems: 'center',
               justifyContent: 'space-between',
               padding: '8px 12px',
-              background: myTeam === 'crimson' ? '#d64545' : '#e59f3c',
-              color: myTeam === 'crimson' ? '#f4ebd9' : '#111312',
+              background: myTeam === 'crimson' ? '#d64545' : '#2563eb',
+              color: '#f4ebd9',
               border: '2px solid #111312',
               boxShadow: '3px 3px 0 #111312',
               fontWeight: 900,
@@ -4458,7 +4495,7 @@ export default function Codenames({
           <div className={`cn-clue-banner is-${active}`} style={{ marginBottom: 0 }}>
             <div className="cn-clue-giant">
               <span className="cn-clue-word">
-                {clue?.verbal ? L.verbalClueLabel : clue?.word || L.verbalClueLabel}
+                {clueDisplayWord(clue)}
               </span>
               <span className={`cn-clue-num is-${active}`}>
                 {isUnlimited ? '∞' : clue?.count}
