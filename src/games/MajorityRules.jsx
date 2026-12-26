@@ -640,6 +640,7 @@ export default function MajorityRules({
   const safeLang = lang === 'fr' ? 'fr' : 'en';
   const L = UI[safeLang];
   const cleanRoom = (roomCode || '').toUpperCase().trim();
+  const myId = me?.id || me?.name || '';
 
   const totalRounds = useMemo(() => {
     const r = Number(settings?.rounds);
@@ -1209,7 +1210,6 @@ export default function MajorityRules({
   /* --------------------------------------------------------------------------
    *  PLAYER: SUBMIT ANSWER (WITH OPTIMISTIC PENDING LOCK)
    * ------------------------------------------------------------------------ */
-  const myId = me?.id || me?.name || '';
   const myServerAnswer = myId ? gameState?.answers?.[myId] : null;
   const myLockedAnswer =
     myServerAnswer ||

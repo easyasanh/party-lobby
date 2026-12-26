@@ -1948,8 +1948,9 @@ export default function TwoFacedJudge({
               <span className="tfj-muted small">{L.yourScore}: </span>
               <strong className="tfj-mono">{myTotal} pts</strong>
             </div>
-            {renderReactions?.()}
           </div>
+
+          <div style={{ textAlign: 'center' }}>{renderReactions?.()}</div>
         </div>
       );
     }

@@ -2674,7 +2674,8 @@ const STYLES = `
 }
 
 .wr-phone-submit:disabled {
-  opacity: 0.45;
+  opacity: 0.72;
+  color: #f8fafc;
   cursor: not-allowed;
 }
 

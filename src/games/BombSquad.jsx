@@ -1810,7 +1810,12 @@ export default function BombSquad({
               {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
             </button>
             <button className="bsq-btn-ghost" onClick={startNewRound}>
-              <RotateCcw size={16} /> {L.playAgain}
+              <RotateCcw size={16} />{' '}
+              {gameState.phase === 'PLAYING'
+                ? lang === 'fr'
+                  ? 'Nouvelle bombe'
+                  : 'New Bomb'
+                : L.playAgain}
             </button>
           </div>
         </header>
