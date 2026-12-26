@@ -1178,9 +1178,6 @@ export default function MajorityRules({
         {gameState.phase === 'ANSWERING' && (
           <div className="mr-host-stage">
             <div className="mr-prompt-card">
-              <div className="mr-prompt-kicker">
-                {L.round} {gameState.roundIndex + 1}
-              </div>
               <h1 className="mr-prompt-text">{currentPrompt}</h1>
               <p className="mr-prompt-sub">{L.hostTip}</p>
             </div>
@@ -1251,9 +1248,6 @@ export default function MajorityRules({
         {gameState.phase === 'REVEAL' && liveEval && (
           <div className="mr-host-stage">
             <div className="mr-prompt-card mr-prompt-compact">
-              <div className="mr-prompt-kicker">
-                {L.round} {gameState.roundIndex + 1} / {gameState.totalRounds}
-              </div>
               <h2 className="mr-prompt-text-sm">{currentPrompt}</h2>
             </div>
 

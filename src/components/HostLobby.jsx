@@ -83,6 +83,16 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onGameA
   const selectedGame = GAMES.find((g) => g.id === selectedGameId) || GAMES[0];
   const currentSettings = settingsByGame[selectedGame.id] || selectedGame.defaultSettings;
 
+  // Persist ?host=1&room=CODE in the browser URL so auto-update or page reloads never drop the room
+  useEffect(() => {
+    if (typeof window !== 'undefined' && roomCode) {
+      const target = `/?host=1&room=${encodeURIComponent(roomCode)}`;
+      if (window.location.search !== `?host=1&room=${encodeURIComponent(roomCode)}`) {
+        window.history.replaceState({}, '', target);
+      }
+    }
+  }, [roomCode]);
+
   // Generate QR code for current roomCode
   useEffect(() => {
     const joinUrl = `${window.location.origin}/?room=${roomCode}`;

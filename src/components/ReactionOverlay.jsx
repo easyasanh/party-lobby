@@ -8,6 +8,7 @@ export const REACTION_EMOJIS = [
   { id: 'fire', emoji: '🔥', label: 'Fire' },
   { id: 'horn', emoji: '🎺', label: 'Horn' },
   { id: 'skull', emoji: '💀', label: 'Dead' },
+  { id: 'poop', emoji: '💩', label: 'Poop' },
 ];
 
 let sharedCtx = null;
@@ -31,6 +32,14 @@ function playReactionTone(id) {
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
       osc.start(now);
       osc.stop(now + 0.36);
+    } else if (id === 'poop') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.exponentialRampToValueAtTime(75, now + 0.28);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      osc.start(now);
+      osc.stop(now + 0.32);
     } else if (id === 'skull') {
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(280, now);

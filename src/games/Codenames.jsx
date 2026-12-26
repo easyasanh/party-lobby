@@ -4429,7 +4429,7 @@ export default function Codenames({
                 {L.keyLegendCrimson}
               </span>
               <span className="cn-legend-item">
-                <span className="cn-legend-swatch" style={{ background: '#e59f3c' }} />
+                <span className="cn-legend-swatch" style={{ background: '#2563eb' }} />
                 {L.keyLegendOchre}
               </span>
               <span className="cn-legend-item">

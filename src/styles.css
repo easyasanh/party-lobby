@@ -433,13 +433,13 @@ button {
 
 .games-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 11px;
 }
 
 .game-card {
   text-align: left;
-  padding: 18px;
+  padding: 13px 14px;
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.04);
   border: 2px solid transparent;
@@ -1235,6 +1235,9 @@ body {
 }
 
 .launch-btn {
+  position: sticky;
+  bottom: 12px;
+  z-index: 20;
   background: #e59f3c !important;
   color: #111312 !important;
   border-radius: 4px !important;
