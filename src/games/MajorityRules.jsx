@@ -1724,7 +1724,10 @@ export default function MajorityRules({
               </div>
               <p className="mr-locked-sub">{L.answerLockedSub}</p>
               {(() => {
-                const slowPlayers = activePlayers.filter((p) => !answersMap[p.id || p.name]);
+                const slowPlayers = activePlayers.filter((p) => {
+                  const pid = p.id || p.name;
+                  return pid !== myId && !answersMap[pid];
+                });
                 if (slowPlayers.length === 0) return null;
                 const targetNames = slowPlayers.map((p) => p.name).join(', ');
                 const label = mooCooldown
