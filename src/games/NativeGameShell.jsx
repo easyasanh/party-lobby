@@ -118,9 +118,6 @@ export default function NativeGameShell({
             className="unified-iframe"
           />
         </div>
-        {role === 'player' && me?.name && (
-          <PlayerReactionBar roomCode={roomCode} playerName={me.name} />
-        )}
       </div>
     );
   }
@@ -157,12 +154,14 @@ export default function NativeGameShell({
             lang={lang}
             onAwardPoints={handleAwardPoints}
             onReturnToLobby={onReturnToLobby}
+            renderReactions={() =>
+              role === 'player' && me?.name ? (
+                <PlayerReactionBar roomCode={roomCode} playerName={me.name} inline />
+              ) : null
+            }
           />
         </Suspense>
       </div>
-      {role === 'player' && me?.name && (
-        <PlayerReactionBar roomCode={roomCode} playerName={me.name} />
-      )}
     </div>
   );
 }

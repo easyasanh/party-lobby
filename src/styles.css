@@ -907,21 +907,20 @@ button {
   z-index: 50;
 }
 
-/* Dock PlayerReactionBar cleanly in-flow below .unified-stage so it NEVER overlaps game buttons */
-.unified-shell > .reaction-bar {
+/* Inline reactions shown ONLY on round-reveal / game-over cards (never during active play) */
+.reaction-bar-inline {
   position: static !important;
   left: auto !important;
   bottom: auto !important;
   transform: none !important;
-  flex-shrink: 0;
-  width: 100%;
+  display: inline-flex !important;
   justify-content: center;
-  border-radius: 0 !important;
-  border: none !important;
-  border-top: 2px solid #111312 !important;
-  background: #0e332b !important;
-  box-shadow: none !important;
-  padding: 0.35rem 0.65rem calc(0.35rem + env(safe-area-inset-bottom, 0px)) !important;
+  margin: 14px auto 0;
+  padding: 6px 10px !important;
+  background: #111312 !important;
+  border: 2px solid rgba(244, 235, 217, 0.28) !important;
+  border-radius: 4px !important;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3) !important;
 }
 
 .player-shell {

@@ -3323,6 +3323,7 @@ export default function Codenames({
   lang = 'en',
   onAwardPoints,
   onReturnToLobby,
+  renderReactions,
 }) {
   const safeLang = lang === 'fr' ? 'fr' : 'en';
   const L = UI[safeLang];
@@ -4688,7 +4689,8 @@ export default function Codenames({
 
         {!isHost && (
           <div style={{ textAlign: 'center', marginTop: '12px', fontSize: '13px', fontWeight: 700, color: '#c8d5ce' }}>
-            {L.waitingHost}
+            <div>{L.waitingHost}</div>
+            {renderReactions?.()}
           </div>
         )}
       </>

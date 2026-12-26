@@ -1713,6 +1713,7 @@ export default function VibeCheck({
   lang = 'en',
   onAwardPoints,
   onReturnToLobby,
+  renderReactions,
 }) {
   const L = UI[lang === 'fr' ? 'fr' : 'en'];
   const safeLang = lang === 'fr' ? 'fr' : 'en';
@@ -2786,6 +2787,7 @@ export default function VibeCheck({
                 );
               })}
             </div>
+            <div style={{ textAlign: 'center' }}>{renderReactions?.()}</div>
           </div>
         )}
 
@@ -2802,6 +2804,7 @@ export default function VibeCheck({
               {gameState.stats?.[me?.id]?.exactMatches || 0} {L.exactTotal}
             </p>
             <p className="vc-muted-note">{L.waitingHost}</p>
+            {renderReactions?.()}
           </div>
         )}
       </main>

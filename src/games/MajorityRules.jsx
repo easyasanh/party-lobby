@@ -578,6 +578,7 @@ export default function MajorityRules({
   lang = 'en',
   onAwardPoints,
   onReturnToLobby,
+  renderReactions,
 }) {
   const safeLang = lang === 'fr' ? 'fr' : 'en';
   const L = UI[safeLang];
@@ -1637,6 +1638,7 @@ export default function MajorityRules({
               <div className="mr-phone-verdict">{L.youDidNotAnswer}</div>
             )}
             <p className="mr-waiting-note">{L.waitingHost}</p>
+            {renderReactions?.()}
           </div>
         </div>
       )}
@@ -1656,6 +1658,7 @@ export default function MajorityRules({
               {myScore} {myScore === 1 ? L.pt : L.pts}
             </div>
             <p className="mr-waiting-note">{L.waitingHost}</p>
+            {renderReactions?.()}
           </div>
         </div>
       )}

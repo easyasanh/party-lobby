@@ -105,7 +105,7 @@ export function HostReactionOverlay({ roomCode, soundEnabled = true }) {
   );
 }
 
-export function PlayerReactionBar({ roomCode, playerName }) {
+export function PlayerReactionBar({ roomCode, playerName, inline = false }) {
   const [cooldown, setCooldown] = useState(false);
 
   const handleTap = (item) => {
@@ -116,7 +116,7 @@ export function PlayerReactionBar({ roomCode, playerName }) {
   };
 
   return (
-    <div className="reaction-bar">
+    <div className={inline ? 'reaction-bar reaction-bar-inline' : 'reaction-bar'}>
       {REACTION_EMOJIS.map((item) => (
         <button
           key={item.id}

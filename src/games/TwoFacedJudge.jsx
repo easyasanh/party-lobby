@@ -484,6 +484,7 @@ export default function TwoFacedJudge({
   lang = 'en',
   onAwardPoints,
   onReturnToLobby,
+  renderReactions,
 }) {
   const safeLang = lang === 'fr' ? 'fr' : 'en';
   const L = UI[safeLang];
@@ -1947,6 +1948,7 @@ export default function TwoFacedJudge({
               <span className="tfj-muted small">{L.yourScore}: </span>
               <strong className="tfj-mono">{myTotal} pts</strong>
             </div>
+            {renderReactions?.()}
           </div>
         </div>
       );
@@ -1977,6 +1979,7 @@ export default function TwoFacedJudge({
             </div>
           )}
           <div className="tfj-muted">{L.waitingForHost}</div>
+          {renderReactions?.()}
         </div>
       </div>
     );
