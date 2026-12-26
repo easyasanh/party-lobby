@@ -1225,9 +1225,13 @@ body {
 }
 
 .settings-box {
+  position: sticky;
+  bottom: 14px;
+  z-index: 25;
   background: #17231f !important;
-  border: 2px solid rgba(244, 235, 217, 0.18) !important;
+  border: 2px solid rgba(244, 235, 217, 0.25) !important;
   border-radius: 4px !important;
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45), 4px 4px 0 rgba(0, 0, 0, 0.35) !important;
 }
 
 .seg-btn {

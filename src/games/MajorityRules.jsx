@@ -1683,6 +1683,8 @@ export default function MajorityRules({
   const myLivePts = liveEval?.pointsByPlayer?.[myId] || 0;
   const myLiveStatus = liveEval?.statusByPlayer?.[myId] || null;
   const hasTimer = gameState.timerSeconds > 0;
+  const answersMap = gameState.answers || {};
+  const activePlayers = (players || []).filter((p) => p && (p.id || p.name));
 
   return (
     <div className="mr-root mr-phone-root">
