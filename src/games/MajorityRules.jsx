@@ -41,6 +41,12 @@ const UI = {
     youWrote: 'You wrote',
     waitingHost: 'Waiting for host...',
     waitingPlayers: 'Waiting for players to join the room...',
+    mooBtnSingle: 'MOO AT',
+    mooBtnGroup: 'MOO AT SLOWPOKES!',
+    mooCooldown: 'MOOOED!',
+    mooBannerHost: '{from} mooed at {target}!',
+    mooBannerPhone: '{from} is mooing at you! Hurry up!',
+    mooAutoBanner: 'MOOO! Hurry up, {target}!',
     timeUp: 'Time is up!',
     noTimer: 'No Timer',
     majorityWinner: 'MAJORITY (+2 PTS)',
@@ -101,6 +107,12 @@ const UI = {
     youWrote: 'Tu as écrit',
     waitingHost: 'En attente de l’hôte...',
     waitingPlayers: 'En attente des joueurs dans le salon...',
+    mooBtnSingle: 'MEUGLER SUR',
+    mooBtnGroup: 'MEUGLER SUR LES LENTS !',
+    mooCooldown: 'MEUUUH !',
+    mooBannerHost: '{from} meugle sur {target} !',
+    mooBannerPhone: '{from} meugle sur toi ! Dépêche-toi !',
+    mooAutoBanner: 'MEUUUH ! Dépêche-toi, {target} !',
     timeUp: 'Temps écoulé !',
     noTimer: 'Sans chrono',
     majorityWinner: 'MAJORITÉ (+2 PTS)',
@@ -563,6 +575,51 @@ function createSfx() {
       tone(783.99, 0.18, 'triangle', 0.15, 0.24);
       tone(1046.5, 0.35, 'triangle', 0.16, 0.38);
     },
+    moo: () => {
+      try {
+        const c = getCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const lfo = c.createOscillator();
+        const lfoGain = c.createGain();
+        const filter = c.createBiquadFilter();
+        const gain = c.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(112, now);
+        osc.frequency.linearRampToValueAtTime(148, now + 0.22);
+        osc.frequency.linearRampToValueAtTime(132, now + 0.5);
+        osc.frequency.exponentialRampToValueAtTime(86, now + 0.85);
+
+        lfo.type = 'sine';
+        lfo.frequency.setValueAtTime(5.5, now);
+        lfoGain.gain.setValueAtTime(4.5, now);
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(420, now);
+        filter.frequency.linearRampToValueAtTime(620, now + 0.25);
+        filter.frequency.linearRampToValueAtTime(340, now + 0.85);
+        filter.Q.setValueAtTime(2.6, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.22, now + 0.08);
+        gain.gain.setValueAtTime(0.2, now + 0.55);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        lfo.start(now);
+        osc.stop(now + 0.92);
+        lfo.stop(now + 0.92);
+      } catch {
+        // Ignore audio errors
+      }
+    },
   };
 }
 
@@ -608,6 +665,10 @@ export default function MajorityRules({
   // Phone local state
   const [inputText, setInputText] = useState('');
   const [pendingSubmit, setPendingSubmit] = useState(null); // { roundIndex, text }
+  const [mooCooldown, setMooCooldown] = useState(false);
+  const [activeMooBanner, setActiveMooBanner] = useState(null);
+  const lastSeenMooIdRef = useRef(null);
+  const autoMooRoundRef = useRef(-1);
 
   const sfxRef = useRef(null);
   const mutedRef = useRef(false);
@@ -768,9 +829,25 @@ export default function MajorityRules({
       const st = gameStateRef.current;
       if (!msg || !st) return;
       if (msg.gameId !== st.gameId) return;
-      if (msg.type !== 'SUBMIT_ANSWER') return;
       if (st.phase !== 'ANSWERING') return;
       if (msg.roundIndex !== st.roundIndex) return;
+
+      if (msg.type === 'MOO') {
+        playSfx('moo');
+        writeState({
+          ...st,
+          lastMoo: {
+            id: `moo-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            fromName: String(msg.fromName || 'The Herd').slice(0, 24),
+            targetNames: String(msg.targetNames || '').slice(0, 60),
+            ts: Date.now(),
+          },
+          updatedAt: Date.now(),
+        });
+        return;
+      }
+
+      if (msg.type !== 'SUBMIT_ANSWER') return;
 
       const pid = msg.playerId;
       const cleanText = typeof msg.text === 'string' ? msg.text.trim().slice(0, 80) : '';
@@ -837,6 +914,74 @@ export default function MajorityRules({
     const id = setInterval(updateTimer, 250);
     return () => clearInterval(id);
   }, [gameState?.phase, gameState?.roundEndsAt, gameState?.timerSeconds, role, playSfx, revealCurrentRound]);
+
+  // Show temporary MOO banner & vibrate slowpoke's phone whenever a new MOO arrives
+  useEffect(() => {
+    const moo = gameState?.lastMoo;
+    if (!moo || !moo.id || gameState?.phase !== 'ANSWERING') {
+      setActiveMooBanner(null);
+      return;
+    }
+    if (lastSeenMooIdRef.current === moo.id) return;
+    lastSeenMooIdRef.current = moo.id;
+    setActiveMooBanner(moo);
+
+    if (role === 'player' && !gameState?.answers?.[myId]) {
+      try {
+        navigator.vibrate?.([140, 60, 200]);
+      } catch {
+        // Ignore
+      }
+    }
+
+    const t = setTimeout(() => {
+      setActiveMooBanner((cur) => (cur?.id === moo.id ? null : cur));
+    }, 3200);
+    return () => clearTimeout(t);
+  }, [gameState?.lastMoo, gameState?.phase, gameState?.answers, role, myId]);
+
+  // Host automatic MOO when 10s left and at least one player is still holding up the herd
+  useEffect(() => {
+    if (role !== 'host' || !gameState || gameState.phase !== 'ANSWERING') return;
+    if (!gameState.timerSeconds || secondsLeft !== 10) return;
+    if (autoMooRoundRef.current === gameState.roundIndex) return;
+    const answersMap = gameState.answers || {};
+    const waiting = (playersRef.current || []).filter((p) => !answersMap[p.id || p.name]);
+    if (waiting.length === 0) return;
+    autoMooRoundRef.current = gameState.roundIndex;
+    playSfx('moo');
+    writeState({
+      ...gameState,
+      lastMoo: {
+        id: `automoo-${Date.now()}`,
+        fromName: '',
+        targetNames: waiting.map((p) => p.name).join(', '),
+        auto: true,
+        ts: Date.now(),
+      },
+      updatedAt: Date.now(),
+    });
+  }, [role, gameState, secondsLeft, playSfx, writeState]);
+
+  const handleSendMoo = useCallback(
+    (targetNames) => {
+      if (mooCooldown || !cleanRoom || !gameState) return;
+      setMooCooldown(true);
+      setTimeout(() => setMooCooldown(false), 2500);
+      push(
+        ref(db, inboxPath),
+        sanitizeForRtdb({
+          type: 'MOO',
+          gameId: gameState.gameId,
+          roundIndex: gameState.roundIndex,
+          fromName: me?.name || 'Herd',
+          targetNames,
+          ts: Date.now(),
+        })
+      ).catch(() => {});
+    },
+    [mooCooldown, cleanRoom, gameState, inboxPath, me]
+  );
 
   /* --------------------------------------------------------------------------
    *  PHONE: RESET INPUT WHEN ROUND OR GAME CHANGES
@@ -1215,6 +1360,19 @@ export default function MajorityRules({
                 </button>
               </div>
 
+              {activeMooBanner && (
+                <div className="mr-moo-banner">
+                  <span className="mr-moo-cow">🐄</span>
+                  <span>
+                    {activeMooBanner.auto
+                      ? L.mooAutoBanner.replace('{target}', activeMooBanner.targetNames || '...')
+                      : L.mooBannerHost
+                          .replace('{from}', activeMooBanner.fromName)
+                          .replace('{target}', activeMooBanner.targetNames || '...')}
+                  </span>
+                </div>
+              )}
+
               {activePlayers.length === 0 ? (
                 <div className="mr-empty-note">{L.waitingPlayers}</div>
               ) : (
@@ -1563,9 +1721,39 @@ export default function MajorityRules({
                 <span className="mr-locked-value">{myLockedAnswer}</span>
               </div>
               <p className="mr-locked-sub">{L.answerLockedSub}</p>
+              {(() => {
+                const slowPlayers = activePlayers.filter((p) => !answersMap[p.id || p.name]);
+                if (slowPlayers.length === 0) return null;
+                const targetNames = slowPlayers.map((p) => p.name).join(', ');
+                const label = mooCooldown
+                  ? `🐄 ${L.mooCooldown}`
+                  : slowPlayers.length === 1
+                  ? `🐄 ${L.mooBtnSingle} ${slowPlayers[0].name.toUpperCase()}!`
+                  : `🐄 ${L.mooBtnGroup}`;
+                return (
+                  <button
+                    type="button"
+                    className="mr-moo-btn"
+                    disabled={mooCooldown}
+                    onClick={() => handleSendMoo(targetNames)}
+                  >
+                    {label}
+                  </button>
+                );
+              })()}
             </div>
           ) : (
             <form className="mr-panel mr-phone-form" onSubmit={handleSubmitAnswer}>
+              {activeMooBanner && (
+                <div className="mr-moo-banner mr-moo-phone-alert">
+                  <span className="mr-moo-cow">🐄</span>
+                  <span>
+                    {activeMooBanner.auto
+                      ? L.mooAutoBanner.replace('{target}', me?.name || 'you')
+                      : L.mooBannerPhone.replace('{from}', activeMooBanner.fromName)}
+                  </span>
+                </div>
+              )}
               <label htmlFor="mr-answer-input" className="mr-input-label">
                 {L.yourAnswer}
               </label>
@@ -2481,6 +2669,62 @@ const STYLES = `
     margin: 0;
     font-size: 0.9rem;
     color: #b8c7be;
+  }
+
+  .mr-moo-banner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: #e59f3c;
+    color: #111312;
+    border: 2px solid #111312;
+    border-radius: 4px;
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    font-weight: 900;
+    font-size: 0.96rem;
+    animation: mrMooShake 0.45s ease-in-out 2;
+  }
+
+  .mr-moo-cow {
+    font-size: 1.35rem;
+    line-height: 1;
+  }
+
+  .mr-moo-btn {
+    margin-top: 10px;
+    width: 100%;
+    padding: 13px 16px;
+    background: #e59f3c;
+    color: #111312;
+    border: 2px solid #111312;
+    border-radius: 4px;
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+    font-weight: 900;
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: transform 0.1s ease;
+  }
+
+  .mr-moo-btn:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+  }
+
+  .mr-moo-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+
+  @keyframes mrMooShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px) rotate(-1deg); }
+    40% { transform: translateX(6px) rotate(1deg); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
   }
 
   .mr-reveal-win {
