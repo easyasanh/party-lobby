@@ -681,7 +681,7 @@ const UI = {
     noPlayersYet: 'Waiting for players to pick a team...',
     soloNote: 'Solo or pass-and-play ready: host can click cards directly on the board.',
     cluePhaseTitle: 'SPYMASTER CLUE',
-    waitingForClue: 'Waiting for {team} Spymaster to send a clue...',
+    waitingForClue: 'Waiting for {who} to send a clue...',
     skipClueVerbal: 'Skip Clue (Verbal)',
     verbalClueLabel: 'VERBAL CLUE',
     yourClueTurn: 'YOUR TURN: GIVE A CLUE',
@@ -694,7 +694,7 @@ const UI = {
     endTurn: 'End Turn',
     tapToReveal: 'Tap any unrevealed word to guess',
     hostCanClick: 'Operatives tap on phones, or host clicks a word here',
-    waitingOtherTeam: '{team} is guessing...',
+    waitingOtherTeam: '{who} guessing...',
     spymasterKeycardTitle: 'SECRET KEYCARD',
     spymasterKeycardSub: 'Keep your screen hidden from operatives!',
     hideKeycard: 'Hide Keycard',
@@ -731,9 +731,9 @@ const UI = {
     spymasterAssigned: 'Spymaster locked in',
     noSpymaster: 'Auto-assigned on start',
     operativeStandby: 'Operative Mode',
-    operativeWaitingClue: 'Watch the big screen for your Spymaster clue...',
+    operativeWaitingClue: 'Watch the big screen for {who}...',
     operativeGuessPrompt: 'Tap a word below to reveal it for {team}!',
-    spymasterWatchGuess: 'Your team is guessing! Stay poker-faced.',
+    spymasterWatchGuess: '{who} guessing! Stay poker-faced.',
     revealedTag: 'Revealed',
     trophiesAwarded: '+3 Trophy Points awarded to every winning agent!',
     turnSuffix: 'Turn',
@@ -758,7 +758,7 @@ const UI = {
     noPlayersYet: 'En attente des joueurs...',
     soloNote: 'Mode solo ou plateau partagé prêt : l’hôte peut cliquer directement sur les cartes.',
     cluePhaseTitle: 'INDICE DU MAÎTRE-ESPION',
-    waitingForClue: 'En attente de l’indice du Maître-Espion ({team})...',
+    waitingForClue: 'En attente de l’indice de {who}...',
     skipClueVerbal: 'Passer (Indice oral)',
     verbalClueLabel: 'INDICE ORAL',
     yourClueTurn: 'À TOI : DONNE UN INDICE',
@@ -771,7 +771,7 @@ const UI = {
     endTurn: 'Fin du tour',
     tapToReveal: 'Touche un mot non révélé pour deviner',
     hostCanClick: 'Les agents votent sur mobile, ou l’hôte clique ici',
-    waitingOtherTeam: '{team} réfléchit...',
+    waitingOtherTeam: '{who} réfléchit...',
     spymasterKeycardTitle: 'GRILLE SECRÈTE',
     spymasterKeycardSub: 'Cache ton écran aux autres joueurs !',
     hideKeycard: 'Masquer la grille',
@@ -808,9 +808,9 @@ const UI = {
     spymasterAssigned: 'Maître-Espion prêt',
     noSpymaster: 'Choisi auto au départ',
     operativeStandby: 'Mode Agent',
-    operativeWaitingClue: 'Regarde le grand écran pour l’indice de ton Maître-Espion...',
+    operativeWaitingClue: 'Regarde le grand écran pour l’indice de {who}...',
     operativeGuessPrompt: 'Touche un mot ci-dessous pour {team} !',
-    spymasterWatchGuess: 'Ton équipe devine ! Garde ton sang-froid.',
+    spymasterWatchGuess: '{who} devine ! Garde ton sang-froid.',
     revealedTag: 'Révélé',
     trophiesAwarded: '+3 Points Trophée attribués à chaque agent vainqueur !',
     turnSuffix: 'Tour',
@@ -2530,6 +2530,27 @@ export default function Codenames({
    * ======================================================================== */
   const teamLabel = (team) => (team === 'crimson' ? L.crimson : L.ochre);
   const teamShort = (team) => (team === 'crimson' ? L.crimsonShort : L.ochreShort);
+  const spymasterName = (team) => {
+    const spyId = gameState?.spymasters?.[team];
+    return spyId && playerMap[spyId]?.name ? playerMap[spyId].name : '';
+  };
+  const guesserNames = (team) => {
+    const ids = gameState?.teams?.[team] || [];
+    const spyId = gameState?.spymasters?.[team];
+    const ops = ids.filter((id) => id !== spyId).map((id) => playerMap[id]?.name).filter(Boolean);
+    const list = ops.length > 0 ? ops : ids.map((id) => playerMap[id]?.name).filter(Boolean);
+    if (list.length === 0) return '';
+    if (list.length === 1) return list[0];
+    return `${list.slice(0, -1).join(', ')} & ${list[list.length - 1]}`;
+  };
+  const spymasterLabel = (team) => {
+    const n = spymasterName(team);
+    return n ? `${n} (${teamShort(team)} ${L.spymaster})` : `${teamLabel(team)} ${L.spymaster}`;
+  };
+  const guessersLabel = (team) => {
+    const names = guesserNames(team);
+    return names ? `${names} (${teamShort(team)})` : teamLabel(team);
+  };
   const clueDisplayWord = (c) => {
     if (!c || c.verbal) return L.verbalClueLabel;
     return safeLang === 'fr'
@@ -2597,7 +2618,9 @@ export default function Codenames({
           <div className="cn-turn-banner">
             <span className={`cn-turn-dot is-${active}`} />
             <span>
-              {teamShort(active)} · {L.turnSuffix}
+              {gameState.subPhase === 'CLUE'
+                ? spymasterLabel(active)
+                : guessersLabel(active)}
             </span>
           </div>
         )}
@@ -2921,7 +2944,7 @@ export default function Codenames({
               <div>
                 <div className="cn-clue-meta">{L.cluePhaseTitle}</div>
                 <div style={{ fontSize: '18px', fontWeight: 900, marginTop: '2px' }}>
-                  {formatStr(L.waitingForClue, { team: teamLabel(active) })}
+                  {formatStr(L.waitingForClue, { who: spymasterLabel(active) })}
                 </div>
               </div>
               <button
@@ -3201,10 +3224,10 @@ export default function Codenames({
             ) : (
               <div className="cn-panel" style={{ padding: '12px', textAlign: 'center', fontWeight: 800, fontSize: '14px' }}>
                 {isMyTurn && sub === 'GUESS'
-                  ? L.spymasterWatchGuess
+                  ? formatStr(L.spymasterWatchGuess, { who: guessersLabel(active) })
                   : sub === 'CLUE'
-                  ? formatStr(L.waitingForClue, { team: teamLabel(active) })
-                  : formatStr(L.waitingOtherTeam, { team: teamLabel(active) })}
+                  ? formatStr(L.waitingForClue, { who: spymasterLabel(active) })
+                  : formatStr(L.waitingOtherTeam, { who: guessersLabel(active) })}
               </div>
             )}
 
@@ -3239,9 +3262,9 @@ export default function Codenames({
                   ? formatStr(L.operativeGuessPrompt, { team: teamLabel(active) })
                   : sub === 'CLUE'
                   ? isMyTurn
-                    ? L.operativeWaitingClue
-                    : formatStr(L.waitingForClue, { team: teamLabel(active) })
-                  : formatStr(L.waitingOtherTeam, { team: teamLabel(active) })}
+                    ? formatStr(L.operativeWaitingClue, { who: spymasterLabel(active) })
+                    : formatStr(L.waitingForClue, { who: spymasterLabel(active) })
+                  : formatStr(L.waitingOtherTeam, { who: guessersLabel(active) })}
               </div>
             </div>
 
