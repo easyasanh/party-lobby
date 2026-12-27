@@ -35,6 +35,7 @@ export default function NativeGameShell({
   settings,
   lang,
   onLangChange,
+  onGameScores,
   onReturnToLobby,
 }) {
   useWakeLock(true);
@@ -56,6 +57,7 @@ export default function NativeGameShell({
 
   const handleAwardPoints = (entries = []) => {
     awardTrophyPoints(roomCode, entries);
+    onGameScores?.(entries);
     const winner = entries.find((e) => e.win) || entries[0];
     if (winner && gameMeta) {
       recordHighlight(roomCode, {

@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { GAMES } from '../gamesCatalog';
 import { LobbyHostNet, generateRoomCode } from '../net/lobbyNet';
+import { LobbyTelemetry } from '../net/telemetry';
 import { subscribeScoreboard, resetTonightScoreboard } from '../net/scoreboard';
 import { subscribeHighlights, clearHighlights } from '../net/highlights';
 import { useWakeLock } from '../hooks/useWakeLock';
@@ -81,6 +82,7 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onGameA
   useWakeLock(true);
 
   const netRef = useRef(null);
+  const telemetryRef = useRef(null);
 
   const selectedGame = GAMES.find((g) => g.id === selectedGameId) || GAMES[0];
   const currentSettings = settingsByGame[selectedGame.id] || selectedGame.defaultSettings;
@@ -109,7 +111,10 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onGameA
 
   // Subscribe to Per-Room Trophy Leaderboard
   useEffect(() => {
-    const unsub = subscribeScoreboard(roomCode, setScores);
+    const unsub = subscribeScoreboard(roomCode, (list) => {
+      setScores(list);
+      telemetryRef.current?.syncScoreboard(list);
+    });
     return () => unsub();
   }, [roomCode]);
 
@@ -118,18 +123,26 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onGameA
     return () => unsub();
   }, [roomCode]);
 
-  // Connect LobbyHostNet
+  // Connect LobbyHostNet & silent backend telemetry
   useEffect(() => {
+    const telemetry = new LobbyTelemetry({ roomCode, lang });
+    telemetryRef.current = telemetry;
+
     const net = new LobbyHostNet({
       roomCode,
       selectedGameId,
-      onPlayersChange: (list) => setPlayers(list),
+      onPlayersChange: (list) => {
+        setPlayers(list);
+        telemetry.syncPlayers(list);
+      },
       onError: (err) => setError(err?.message || 'Connection error'),
     });
     netRef.current = net;
     return () => {
       net.destroy();
       netRef.current = null;
+      telemetry.closeLobby();
+      telemetryRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomCode]);
@@ -170,6 +183,14 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onGameA
         });
       }
 
+      const playId = telemetryRef.current?.startGame({
+        gameId: targetGame.id,
+        gameName: targetGame.name.en,
+        isEmbedded: Boolean(targetGame.embeddedPath),
+        settings: targetSettings,
+        players,
+      });
+
       await netRef.current?.startNativeGame({
         gameId: targetGame.id,
         settings: targetSettings,
@@ -177,6 +198,7 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onGameA
       setActiveNativeGame({
         gameId: targetGame.id,
         settings: targetSettings,
+        playId,
       });
       setLaunching(false);
     } catch (err) {
@@ -195,7 +217,11 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onGameA
         settings={activeNativeGame.settings}
         lang={lang}
         onLangChange={onLangChange}
+        onGameScores={(entries) => {
+          telemetryRef.current?.recordGameScores(activeNativeGame.playId, entries);
+        }}
         onReturnToLobby={async () => {
+          await telemetryRef.current?.endGame(activeNativeGame.playId);
           await netRef.current?.stopNativeGame();
           setActiveNativeGame(null);
         }}
@@ -313,7 +339,10 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onGameA
                       </span>
                       <button
                         className="kick-btn"
-                        onClick={() => netRef.current?.kickPlayer(p.id)}
+                        onClick={() => {
+                          telemetryRef.current?.recordKick(p);
+                          netRef.current?.kickPlayer(p.id);
+                        }}
                         title="Remove"
                       >
                         <X size={14} />
