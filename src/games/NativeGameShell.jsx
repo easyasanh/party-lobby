@@ -14,6 +14,7 @@ const VibeCheck = lazy(() => import('./VibeCheck'));
 const MajorityRules = lazy(() => import('./MajorityRules'));
 const TwoFacedJudge = lazy(() => import('./TwoFacedJudge'));
 const Codenames = lazy(() => import('./Codenames'));
+const DentistsChair = lazy(() => import('./DentistsChair'));
 
 const GAME_COMPONENTS = {
   bombsquad: BombSquad,
@@ -22,6 +23,7 @@ const GAME_COMPONENTS = {
   majorityrules: MajorityRules,
   twofacedjudge: TwoFacedJudge,
   codenames: Codenames,
+  dentistschair: DentistsChair,
 };
 
 export default function NativeGameShell({

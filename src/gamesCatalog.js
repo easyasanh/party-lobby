@@ -482,4 +482,39 @@ export const GAMES = [
       },
     ],
   },
+  {
+    id: 'dentistschair',
+    native: true,
+    accent: '#2EC4B6',
+    players: '3–10',
+    name: { en: "Dentist's Chair", fr: 'Chez le Dentiste' },
+    tagline: {
+      en: 'One player is the Dentist, one is hiding a Cavity with a secret slip-up word. Interrogate the room and put the culprit in the chair.',
+      fr: 'Un joueur est le Dentiste, un autre cache une Carie avec un mot secret à glisser. Interrogez la salle et trouvez le coupable.',
+    },
+    defaultSettings: {
+      rounds: 5,
+      timerSeconds: 45,
+    },
+    settingsSchema: [
+      {
+        key: 'rounds',
+        label: { en: 'Rounds', fr: 'Manches' },
+        options: [
+          { value: 4, label: { en: '4', fr: '4' } },
+          { value: 5, label: { en: '5', fr: '5' } },
+          { value: 8, label: { en: '8', fr: '8' } },
+        ],
+      },
+      {
+        key: 'timerSeconds',
+        label: { en: 'Timer', fr: 'Chrono' },
+        options: [
+          { value: 30, label: { en: '30s', fr: '30s' } },
+          { value: 45, label: { en: '45s', fr: '45s' } },
+          { value: 0, label: { en: 'Off', fr: 'Aucun' } },
+        ],
+      },
+    ],
+  },
 ];

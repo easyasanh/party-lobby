@@ -23,6 +23,7 @@ import {
   UsersRound,
   Scale,
   Grid3X3,
+  Stethoscope,
 } from 'lucide-react';
 import { GAMES } from '../gamesCatalog';
 import { LobbyHostNet, generateRoomCode } from '../net/lobbyNet';
@@ -49,6 +50,7 @@ const GAME_ICONS = {
   majorityrules: UsersRound,
   twofacedjudge: Scale,
   codenames: Grid3X3,
+  dentistschair: Stethoscope,
 };
 
 export default function HostLobby({ initialRoomCode, lang, onLangChange, onGameActiveChange, onBack }) {
