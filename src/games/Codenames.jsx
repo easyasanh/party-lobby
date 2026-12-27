@@ -2242,7 +2242,12 @@ const UI = {
     winReasonOpponentCleared: 'Their final agent was uncovered by the opposition!',
     winReasonAssassin: 'The opposition triggered the Assassin!',
     newBoardSameTeams: 'New Board (Same Teams)',
-    switchTeams: 'Switch Teams',
+    switchTeams: 'Switch Teams & Roles',
+    exitMidGame: 'Change Teams / Roles',
+    resetTeamsRoles: 'Reset Teams & Roles',
+    makeSpymaster: 'Make Spymaster',
+    makeGuesser: 'Make Guesser',
+    swapTeamShort: 'Swap',
     backToLobby: 'Back to Lobby',
     waitingHost: 'Waiting for host...',
     clueHistory: 'Recent Clues',
@@ -2314,7 +2319,12 @@ const UI = {
     winReasonOpponentCleared: 'Le dernier agent a été révélé par l’adversaire !',
     winReasonAssassin: 'L’adversaire a déclenché l’Assassin !',
     newBoardSameTeams: 'Nouveau plateau (Mêmes équipes)',
-    switchTeams: 'Changer les équipes',
+    switchTeams: 'Changer équipes & rôles',
+    exitMidGame: 'Changer équipes / rôles',
+    resetTeamsRoles: 'Réinitialiser équipes',
+    makeSpymaster: 'Maître-Espion',
+    makeGuesser: 'Devineur',
+    swapTeamShort: 'Changer',
     backToLobby: 'Retour au salon',
     waitingHost: 'En attente de l’hôte...',
     clueHistory: 'Indices récents',
@@ -2815,9 +2825,29 @@ const STYLES = `
   font-weight: 900;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  background: #f4ebd9;
+  background: #e59f3c;
   color: #111312;
   border: 1.5px solid #111312;
+}
+
+.cn-mini-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(244, 235, 217, 0.12);
+  color: #f4ebd9;
+  border: 1.5px solid rgba(244, 235, 217, 0.28);
+  padding: 3px 7px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.cn-mini-action:hover {
+  border-color: #e59f3c;
+  color: #e59f3c;
 }
 
 .cn-unassigned-strip {
@@ -3634,7 +3664,8 @@ export default function Codenames({
       gameId: newId,
       phase: 'TEAM_SETUP',
       teams: st?.teams || { crimson: [], ochre: [] },
-      spymasters: st?.spymasters || { crimson: null, ochre: null },
+      // Clear spymasters on exit/restart so roles can be cleanly reassigned
+      spymasters: { crimson: null, ochre: null },
       startingTeam: 'crimson',
       activeTeam: 'crimson',
       subPhase: 'CLUE',
@@ -3649,6 +3680,61 @@ export default function Codenames({
       updatedAt: Date.now(),
     });
   }, [writeSecretKey, writeState]);
+
+  const handleResetTeamsAndRoles = useCallback(async () => {
+    const st = gameStateRef.current;
+    if (!st || st.phase !== 'TEAM_SETUP') return;
+    await writeState({
+      ...st,
+      teams: { crimson: [], ochre: [] },
+      spymasters: { crimson: null, ochre: null },
+      updatedAt: Date.now(),
+    });
+  }, [writeState]);
+
+  const handleHostMovePlayer = useCallback(
+    async (pid, targetTeam) => {
+      const st = gameStateRef.current;
+      if (!st || st.phase !== 'TEAM_SETUP' || !pid) return;
+      const target = targetTeam === 'ochre' ? 'ochre' : 'crimson';
+      const other = target === 'crimson' ? 'ochre' : 'crimson';
+      const nextTeams = {
+        crimson: [...(st.teams?.crimson || [])].filter((id) => id !== pid),
+        ochre: [...(st.teams?.ochre || [])].filter((id) => id !== pid),
+      };
+      nextTeams[target].push(pid);
+      const nextSpy = {
+        crimson: st.spymasters?.crimson || null,
+        ochre: st.spymasters?.ochre || null,
+      };
+      if (nextSpy[other] === pid) nextSpy[other] = null;
+      await writeState({
+        ...st,
+        teams: nextTeams,
+        spymasters: nextSpy,
+        updatedAt: Date.now(),
+      });
+    },
+    [writeState]
+  );
+
+  const handleHostToggleSpymaster = useCallback(
+    async (team, pid) => {
+      const st = gameStateRef.current;
+      if (!st || st.phase !== 'TEAM_SETUP' || !pid) return;
+      const nextSpy = {
+        crimson: st.spymasters?.crimson || null,
+        ochre: st.spymasters?.ochre || null,
+      };
+      nextSpy[team] = nextSpy[team] === pid ? null : pid;
+      await writeState({
+        ...st,
+        spymasters: nextSpy,
+        updatedAt: Date.now(),
+      });
+    },
+    [writeState]
+  );
 
   const applyClue = useCallback(
     async ({ word, count, verbal = false, byName = '', byLang = 'en' }) => {
@@ -4015,15 +4101,27 @@ export default function Codenames({
           </div>
         )}
 
-        <button
-          type="button"
-          className="cn-mute-btn"
-          onClick={() => setMuted((m) => !m)}
-          aria-label={muted ? L.unmute : L.mute}
-        >
-          {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
-          <span>{muted ? L.unmute : L.mute}</span>
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          {isHost && gameState?.phase === 'PLAYING' && (
+            <button
+              type="button"
+              className="cn-mute-btn"
+              onClick={handleReturnToTeamSetup}
+            >
+              <Users size={15} />
+              <span>{L.exitMidGame}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className="cn-mute-btn"
+            onClick={() => setMuted((m) => !m)}
+            aria-label={muted ? L.unmute : L.mute}
+          >
+            {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
+            <span>{muted ? L.unmute : L.mute}</span>
+          </button>
+        </div>
       </div>
     );
   };
@@ -4207,6 +4305,7 @@ export default function Codenames({
                     ids.map((id) => {
                       const p = playerMap[id];
                       const isSpy = spyId === id;
+                      const otherTeam = team === 'crimson' ? 'ochre' : 'crimson';
                       return (
                         <div key={id} className="cn-member-row">
                           <span className="cn-member-name">
@@ -4216,11 +4315,24 @@ export default function Codenames({
                             />
                             <span>{p?.name || id}</span>
                           </span>
-                          {isSpy && (
-                            <span className="cn-crown-badge">
-                              <Crown size={13} /> {L.spymaster}
-                            </span>
-                          )}
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                            <button
+                              type="button"
+                              className={isSpy ? 'cn-crown-badge' : 'cn-mini-action'}
+                              onClick={() => handleHostToggleSpymaster(team, id)}
+                              title={isSpy ? L.makeGuesser : L.makeSpymaster}
+                              style={{ cursor: 'pointer' }}
+                            >
+                              <Crown size={12} /> {isSpy ? L.spymaster : L.operative}
+                            </button>
+                            <button
+                              type="button"
+                              className="cn-mini-action"
+                              onClick={() => handleHostMovePlayer(id, otherTeam)}
+                            >
+                              ⇄ {teamShort(otherTeam)}
+                            </button>
+                          </span>
                         </div>
                       );
                     })
@@ -4238,8 +4350,14 @@ export default function Codenames({
               {L.unassigned}:
             </span>
             {unassignedPlayers.map((p) => (
-              <span key={p.id} className="cn-unassigned-chip">
-                {p.name}
+              <span key={p.id} className="cn-unassigned-chip" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                <span>{p.name}</span>
+                <button type="button" className="cn-mini-action" onClick={() => handleHostMovePlayer(p.id, 'crimson')}>
+                  + {L.crimsonShort}
+                </button>
+                <button type="button" className="cn-mini-action" onClick={() => handleHostMovePlayer(p.id, 'ochre')}>
+                  + {L.ochreShort}
+                </button>
               </span>
             ))}
           </div>
@@ -4254,6 +4372,16 @@ export default function Codenames({
           >
             <Shuffle size={17} />
             <span>{L.autoBalance}</span>
+          </button>
+
+          <button
+            type="button"
+            className="cn-btn cn-btn-ink"
+            onClick={handleResetTeamsAndRoles}
+            disabled={crimsonIds.length === 0 && ochreIds.length === 0}
+          >
+            <RotateCcw size={16} />
+            <span>{L.resetTeamsRoles}</span>
           </button>
 
           <button
