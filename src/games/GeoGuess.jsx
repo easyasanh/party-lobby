@@ -1,34 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ref, onValue, set, remove } from 'firebase/database';
 import { db } from '../net/firebaseConfig';
-
-/* Places are fetched live from Wikipedia (image + coordinates) so the bank is huge and
-   needs no API key. Titles that fail to load are simply skipped. */
-const PLACES = [
-  'Machu Picchu', 'Petra', 'Angkor Wat', 'Taj Mahal', 'Great Wall of China', 'Colosseum', 'Eiffel Tower',
-  'Big Ben', 'Sagrada Família', 'Acropolis of Athens', 'Stonehenge', 'Pyramids of Giza', 'Sydney Opera House',
-  'Golden Gate Bridge', 'Statue of Liberty', 'Christ the Redeemer (statue)', 'Mount Fuji', 'Burj Khalifa',
-  'Neuschwanstein Castle', 'Mont-Saint-Michel', 'Santorini', 'Venice', 'Amalfi', 'Cinque Terre', 'Dubrovnik',
-  'Prague Castle', 'Charles Bridge', 'Brandenburg Gate', 'Cologne Cathedral', 'Matterhorn', 'Mount Everest',
-  'Uluru', 'Great Barrier Reef', 'Milford Sound', 'Hobbiton Movie Set', 'Table Mountain', 'Victoria Falls',
-  'Niagara Falls', 'Grand Canyon', 'Yosemite Valley', 'Monument Valley', 'Mount Rushmore', 'Times Square',
-  'Hollywood Sign', 'Chichen Itza', 'Iguazu Falls', 'Salar de Uyuni', 'Easter Island', 'Galápagos Islands',
-  'Banff National Park', 'CN Tower', 'Lake Louise (Alberta)', 'Reykjavik', 'Blue Lagoon (Iceland)', 'Geirangerfjord',
-  'Edinburgh Castle', 'Giant\'s Causeway', 'Cliffs of Moher', 'Tower Bridge', 'Blackpool Tower', 'Snowdon',
-  'Ben Nevis', 'Loch Ness', 'Isle of Skye', 'Moscow Kremlin', 'Saint Basil\'s Cathedral', 'Hagia Sophia',
-  'Cappadocia', 'Pamukkale', 'Jerusalem', 'Dead Sea', 'Wadi Rum', 'Marrakesh', 'Chefchaouen', 'Sahara',
-  'Mount Kilimanjaro', 'Serengeti', 'Zanzibar', 'Cape Town', 'Rio de Janeiro', 'Buenos Aires', 'Havana',
-  'Tokyo Skytree', 'Fushimi Inari-taisha', 'Kinkaku-ji', 'Shanghai', 'Hong Kong', 'Forbidden City', 'Terracotta Army',
-  'Gardens by the Bay', 'Petronas Towers', 'Ha Long Bay', 'Bagan', 'Borobudur', 'Bali', 'Maldives', 'Varanasi',
-  'Golden Temple', 'Lake Baikal', 'Matterhorn', 'Lake Bled', 'Plitvice Lakes National Park', 'Meteora',
-  'Alhambra', 'Seville Cathedral', 'Plaza Mayor, Madrid', 'Lisbon', 'Porto', 'Bruges', 'Amsterdam', 'Copenhagen',
-  'Stockholm', 'Helsinki', 'Tallinn', 'Kraków', 'Budapest', 'Vienna', 'Hallstatt', 'Zermatt', 'Monaco',
-  'Palace of Versailles', 'Louvre', 'Notre-Dame de Paris', 'Arc de Triomphe', 'Pont du Gard', 'Lascaux',
-  'Antelope Canyon', 'Death Valley', 'Yellowstone National Park', 'Alcatraz Island', 'Space Needle',
-  'French Quarter', 'Miami Beach', 'Mexico City', 'Tulum', 'Panama Canal', 'Lima', 'Cusco', 'Patagonia',
-  'Torres del Paine National Park', 'Perito Moreno Glacier', 'Antarctica', 'Svalbard', 'Faroe Islands',
-  'Fiordland', 'Queenstown, New Zealand', 'Fraser Island', 'Bondi Beach', 'Melbourne', 'Perth, Western Australia',
-];
+import { GEO_PLACES, GEO_GROUP_LABELS } from '../data/geoPlaces';
 
 const copy = {
   en: {
@@ -81,7 +54,6 @@ const copy = {
   },
 };
 
-const cleanName = (t) => t.replace(/ \(.*\)$/, '').replace(/, .*$/, '');
 const shuffle = (arr) => {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i -= 1) {
@@ -95,21 +67,53 @@ const pointsFor = (ms, totalMs) => {
   return 500 + Math.round(500 * Math.max(0, 1 - ms / totalMs));
 };
 
+const QUEUE_KEY = 'geoguess_deck_v2';
+
+function popNextCandidate(usedInMatch) {
+  let queue = [];
+  try {
+    const raw = localStorage.getItem(QUEUE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) queue = parsed;
+    }
+  } catch {
+    queue = [];
+  }
+  queue = queue.filter((idx) => Number.isInteger(idx) && idx >= 0 && idx < GEO_PLACES.length);
+  if (queue.length === 0) {
+    queue = shuffle(GEO_PLACES.map((_, i) => i));
+  }
+  const usedSet = new Set(usedInMatch || []);
+  let pickPos = queue.findIndex((idx) => !usedSet.has(GEO_PLACES[idx][1]));
+  if (pickPos === -1) pickPos = 0;
+  const [chosenIdx] = queue.splice(pickPos, 1);
+  try {
+    localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
+  } catch {
+    // ignore storage errors
+  }
+  return GEO_PLACES[chosenIdx];
+}
+
 async function fetchPlace(used) {
-  const pool = PLACES.filter((p) => !used.includes(p));
-  const list = pool.length ? pool : PLACES;
-  for (let i = 0; i < 12; i += 1) {
-    const title = list[Math.floor(Math.random() * list.length)];
+  for (let i = 0; i < 15; i += 1) {
+    const entry = popNextCandidate(used);
+    if (!entry) continue;
+    const [group, wikiTitle, displayLabel] = entry;
     try {
       const res = await fetch(
-        `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`
+        `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(wikiTitle.replace(/ /g, '_'))}`
       );
       if (!res.ok) continue;
       const d = await res.json();
       if (!d.thumbnail) continue;
       // Wikimedia only serves fixed thumbnail widths (330, 500, 960, 1280...), so 960 is used
       const ow = d.originalimage?.width || 0;
-      const img = ow >= 960 ? d.thumbnail.source.replace(/\/\d+px-/, '/960px-') : d.originalimage?.source || d.thumbnail.source;
+      const img =
+        ow >= 960
+          ? d.thumbnail.source.replace(/\/\d+px-/, '/960px-')
+          : d.originalimage?.source || d.thumbnail.source;
       const ok = await new Promise((resolve) => {
         const im = new Image();
         const timer = setTimeout(() => resolve(false), 9000);
@@ -124,12 +128,17 @@ async function fetchPlace(used) {
         im.src = img;
       });
       if (!ok) continue;
-      const name = cleanName(title);
-      const others = shuffle(
-        [...new Set(PLACES.filter((x) => x !== title).map(cleanName))].filter((n) => n !== name)
-      ).slice(0, 3);
-      const options = shuffle([name, ...others]);
-      return { key: title, name, img, options, correct: options.indexOf(name) };
+      const sameGroup = GEO_PLACES.filter(([g, , lbl]) => g === group && lbl !== displayLabel).map(([, , lbl]) => lbl);
+      const others = shuffle([...new Set(sameGroup)]).slice(0, 3);
+      const options = shuffle([displayLabel, ...others]);
+      return {
+        key: wikiTitle,
+        group,
+        name: displayLabel,
+        img,
+        options,
+        correct: options.indexOf(displayLabel),
+      };
     } catch {
       // try another
     }
@@ -419,17 +428,28 @@ export default function GeoGuess({
                 </div>
               </div>
               <div className="geo-cream">
+                {gs.place.group && GEO_GROUP_LABELS[gs.place.group] && (
+                  <div
+                    style={{
+                      alignSelf: 'flex-start',
+                      background: '#e59f3c',
+                      color: '#111312',
+                      border: '2px solid #111312',
+                      borderRadius: 4,
+                      padding: '3px 9px',
+                      fontWeight: 900,
+                      fontSize: '0.78rem',
+                      textTransform: 'uppercase',
+                      boxShadow: '2px 2px 0 #111312',
+                    }}
+                  >
+                    {GEO_GROUP_LABELS[gs.place.group][lang] || GEO_GROUP_LABELS[gs.place.group].en}
+                  </div>
+                )}
                 {isRevealish && (
-                  <>
-                    <img
-                      src={gs.place.img}
-                      alt=""
-                      style={{ height: '28%', objectFit: 'cover', border: '2.5px solid #111312', borderRadius: 4 }}
-                    />
-                    <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 900, fontSize: '1.3rem' }}>
-                      {T.it} {gs.place.name}
-                    </div>
-                  </>
+                  <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 900, fontSize: '1.35rem' }}>
+                    {T.it} {gs.place.name}
+                  </div>
                 )}
                 <div className="geo-list" style={{ flex: 1 }}>
                   {ranking.map(({ p, total, r }, i) => (
