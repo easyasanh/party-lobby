@@ -9,17 +9,22 @@ import {
   signInWithRedirect,
   signOut,
 } from 'firebase/auth';
-import { onValue, ref, set } from 'firebase/database';
+import { onValue, ref, remove, set } from 'firebase/database';
 import {
   Activity,
   BarChart3,
   Clock,
   Download,
+  ExternalLink,
+  Eye,
+  EyeOff,
   Lock,
   LogOut,
   Mail,
+  MapPin,
   Send,
   ShieldCheck,
+  Trash2,
   Users,
   ChevronDown,
   ChevronRight,
@@ -29,10 +34,182 @@ import {
 import { app, db, sanitizeForRtdb } from '../net/firebaseConfig';
 
 const GH_PAT_KEY = 'ba_ops_gh_pat_v1';
+const GEO_CACHE_KEY = 'ba_ops_geo_cache_v1';
+const NOTRACK_KEY = 'ba_ops_notrack';
 const GH_REPO = 'easyasanh/party-lobby';
 const GH_WORKFLOW = 'email-digest.yml';
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/* Clean equirectangular continent silhouettes (viewBox 0 0 1000 500: x=(lon+180)/360*1000, y=(90-lat)/180*500) */
+const WORLD_LAND_PATHS = [
+  // North America
+  'M 40,92 L 95,62 L 170,58 L 245,65 L 295,88 L 325,112 L 302,145 L 278,162 L 265,195 L 240,218 L 222,235 L 200,222 L 185,192 L 155,172 L 130,140 L 105,118 L 58,115 Z',
+  // Greenland
+  'M 340,36 L 415,28 L 435,58 L 395,95 L 352,85 Z',
+  // South America
+  'M 275,248 L 322,248 L 368,282 L 392,315 L 368,365 L 335,418 L 305,442 L 292,410 L 298,358 L 278,312 L 268,278 Z',
+  // UK & Ireland
+  'M 472,102 L 492,98 L 496,120 L 474,124 Z',
+  // Europe
+  'M 485,126 L 515,92 L 555,70 L 605,72 L 620,112 L 595,142 L 568,158 L 542,155 L 522,165 L 492,162 L 478,145 Z',
+  // Africa
+  'M 465,178 L 535,172 L 588,188 L 622,232 L 638,262 L 615,315 L 588,368 L 555,392 L 530,365 L 522,302 L 485,275 L 452,245 L 450,205 Z',
+  // Madagascar
+  'M 622,332 L 636,332 L 632,368 L 618,365 Z',
+  // Asia
+  'M 615,72 L 735,62 L 865,68 L 935,92 L 905,135 L 862,168 L 835,205 L 795,228 L 762,218 L 745,252 L 718,242 L 692,202 L 655,212 L 618,195 L 605,155 L 618,118 Z',
+  // Japan
+  'M 878,136 L 896,134 L 892,165 L 875,168 Z',
+  // Indonesia / SE Asia Islands
+  'M 782,258 L 845,264 L 868,278 L 818,282 L 775,274 Z',
+  // Australia
+  'M 812,322 L 882,315 L 922,345 L 912,395 L 858,402 L 812,382 L 802,352 Z',
+  // New Zealand
+  'M 952,398 L 972,388 L 966,422 L 946,426 Z',
+];
+
+function projectLonLat(lon, lat) {
+  const x = ((Number(lon) + 180) / 360) * 1000;
+  const y = ((90 - Number(lat)) / 180) * 500;
+  return { x: Math.max(8, Math.min(992, x)), y: Math.max(8, Math.min(492, y)) };
+}
+
+function ConnectionsMap({ points, onFilterLocation }) {
+  const [selectedKey, setSelectedKey] = useState(null);
+  const activePin = points.find((p) => p.key === selectedKey) || points[0] || null;
+
+  return (
+    <div className="ops-card">
+      <h3>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <MapPin size={16} /> Global Connections Map ({points.length} {points.length === 1 ? 'location' : 'locations'})
+        </span>
+        <span style={{ fontSize: '0.72rem', opacity: 0.75 }}>
+          Mint = Live · Ochre = Historical · Click pin to inspect
+        </span>
+      </h3>
+
+      <div
+        style={{
+          background: '#0d3129',
+          border: '2.5px solid #111312',
+          borderRadius: 4,
+          overflow: 'hidden',
+          position: 'relative',
+        }}
+      >
+        <svg viewBox="0 0 1000 500" style={{ width: '100%', height: 'auto', maxHeight: 340, display: 'block' }}>
+          {/* Subtle graticule lines */}
+          {[125, 250, 375].map((y) => (
+            <line key={`lat-${y}`} x1="0" y1={y} x2="1000" y2={y} stroke="rgba(244,235,217,0.09)" strokeWidth="1" />
+          ))}
+          {[200, 400, 500, 600, 800].map((x) => (
+            <line key={`lon-${x}`} x1={x} y1="0" x2={x} y2="500" stroke="rgba(244,235,217,0.09)" strokeWidth="1" />
+          ))}
+
+          {/* Continents */}
+          {WORLD_LAND_PATHS.map((d, idx) => (
+            <path
+              key={idx}
+              d={d}
+              fill="#246354"
+              stroke="#111312"
+              strokeWidth="1.5"
+              strokeLinejoin="round"
+            />
+          ))}
+
+          {/* Connection Pins */}
+          {points.map((pt) => {
+            const { x, y } = projectLonLat(pt.lon, pt.lat);
+            const r = Math.min(14, 6 + Math.sqrt(pt.count) * 2.2);
+            const isSel = activePin?.key === pt.key;
+            return (
+              <g
+                key={pt.key}
+                style={{ cursor: 'pointer' }}
+                onClick={() => setSelectedKey(pt.key)}
+              >
+                {pt.live && (
+                  <circle cx={x} cy={y} r={r + 7} fill="rgba(46,196,182,0.28)" />
+                )}
+                {isSel && (
+                  <circle cx={x} cy={y} r={r + 4} fill="none" stroke="#f4ebd9" strokeWidth="2.5" />
+                )}
+                <circle
+                  cx={x}
+                  cy={y}
+                  r={r}
+                  fill={pt.live ? '#2ec4b6' : '#e59f3c'}
+                  stroke="#111312"
+                  strokeWidth="2"
+                />
+                <title>
+                  {`${pt.location} (${pt.count} connections)`}
+                </title>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+
+      {activePin ? (
+        <div
+          style={{
+            marginTop: 10,
+            padding: '10px 12px',
+            background: '#ffffff',
+            border: '2px solid #111312',
+            borderRadius: 4,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 10,
+            fontSize: '0.86rem',
+          }}
+        >
+          <div>
+            <strong>{activePin.location}</strong>{' '}
+            <span style={{ opacity: 0.75 }}>
+              ({activePin.count} connections · IPs: {activePin.ips.slice(0, 3).join(', ')}
+              {activePin.ips.length > 3 ? ` +${activePin.ips.length - 3}` : ''})
+            </span>
+            {activePin.names.length > 0 && (
+              <div style={{ fontSize: '0.8rem', opacity: 0.85, marginTop: 2 }}>
+                Names: {activePin.names.slice(0, 8).join(', ')}
+                {activePin.names.length > 8 ? ` +${activePin.names.length - 8}` : ''}
+              </div>
+            )}
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="ops-btn"
+              onClick={() => onFilterLocation(activePin.ips[0] || activePin.location)}
+            >
+              Filter Sessions
+            </button>
+            <a
+              className="ops-btn primary"
+              style={{ textDecoration: 'none' }}
+              href={`https://www.google.com/maps?q=${activePin.lat},${activePin.lon}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <ExternalLink size={14} /> Open in Maps
+            </a>
+          </div>
+        </div>
+      ) : (
+        <div style={{ marginTop: 8, fontSize: '0.84rem', fontWeight: 600, opacity: 0.72 }}>
+          Locations appear here automatically as hosts and players connect.
+        </div>
+      )}
+    </div>
+  );
+}
 
 function fmtDur(sec) {
   const s = Math.max(0, Math.round(Number(sec) || 0));
@@ -390,6 +567,20 @@ export default function OpsDashboard() {
   const [sendStatus, setSendStatus] = useState('');
   const [sending, setSending] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [ignoreThisBrowser, setIgnoreThisBrowser] = useState(() => {
+    try {
+      return localStorage.getItem(NOTRACK_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [geoCache, setGeoCache] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(GEO_CACHE_KEY) || '{}') || {};
+    } catch {
+      return {};
+    }
+  });
 
   useEffect(() => {
     getRedirectResult(auth).catch((err) => {
@@ -441,6 +632,116 @@ export default function OpsDashboard() {
   }, [user]);
 
   const allSessions = useMemo(() => normalizeSessions(rawSessions), [rawSessions]);
+
+  // Retroactively enrich any stored IPs that don't yet have lat/lon/location
+  useEffect(() => {
+    if (!user || allSessions.length === 0) return;
+    const missingIps = new Set();
+    allSessions.forEach((s) => {
+      if (s.hostIp && (!s.hostLocation || s.hostLat == null) && !geoCache[s.hostIp]) {
+        missingIps.add(s.hostIp);
+      }
+      s.players.forEach((p) => {
+        if (p.ip && (!p.location || p.lat == null) && !geoCache[p.ip]) {
+          missingIps.add(p.ip);
+        }
+      });
+    });
+    if (missingIps.size === 0) return;
+
+    let cancelled = false;
+    (async () => {
+      const updates = {};
+      for (const ip of [...missingIps].slice(0, 15)) {
+        try {
+          const res = await fetch(`https://get.geojs.io/v1/ip/geo/${encodeURIComponent(ip)}.json`);
+          if (!res.ok) continue;
+          const d = await res.json();
+          const parts = [d.city, d.region !== d.city ? d.region : '', d.country_code || d.country].filter(Boolean);
+          const lat = Number(d.latitude);
+          const lon = Number(d.longitude);
+          updates[ip] = {
+            location: parts.join(', ') || ip,
+            lat: Number.isFinite(lat) ? lat : null,
+            lon: Number.isFinite(lon) ? lon : null,
+          };
+        } catch {
+          // ignore
+        }
+      }
+      if (!cancelled && Object.keys(updates).length > 0) {
+        setGeoCache((prev) => {
+          const next = { ...prev, ...updates };
+          try {
+            localStorage.setItem(GEO_CACHE_KEY, JSON.stringify(next));
+          } catch {
+            // ignore
+          }
+          return next;
+        });
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user, allSessions, geoCache]);
+
+  const toggleIgnoreThisBrowser = () => {
+    setIgnoreThisBrowser((prev) => {
+      const next = !prev;
+      try {
+        if (next) localStorage.setItem(NOTRACK_KEY, '1');
+        else localStorage.removeItem(NOTRACK_KEY);
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const handleDeleteSession = async (e, sessionId, roomCode) => {
+    e.stopPropagation();
+    if (!window.confirm(`Delete session ${roomCode} from analytics permanently?`)) return;
+    try {
+      await remove(ref(db, `admin_telemetry/sessions/${sessionId}`));
+    } catch (err) {
+      setDbError(err?.message || 'Delete failed');
+    }
+  };
+
+  const resolveGeo = (ip, loc, lat, lon) => {
+    const cached = ip ? geoCache[ip] : null;
+    return {
+      ip: ip || '',
+      location: loc || cached?.location || '',
+      lat: lat != null ? Number(lat) : cached?.lat ?? null,
+      lon: lon != null ? Number(lon) : cached?.lon ?? null,
+    };
+  };
+
+  const renderIpCell = (ip, loc, lat, lon) => {
+    const g = resolveGeo(ip, loc, lat, lon);
+    if (!g.ip && !g.location) return '-';
+    const href =
+      g.lat != null && g.lon != null
+        ? `https://www.google.com/maps?q=${g.lat},${g.lon}`
+        : `https://ipinfo.io/${encodeURIComponent(g.ip)}`;
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noreferrer"
+        style={{ color: '#14453a', fontWeight: 800, textDecoration: 'underline' }}
+        title={g.ip || g.location}
+      >
+        {g.location || g.ip}
+        {g.location && g.ip ? (
+          <span style={{ display: 'block', fontSize: '0.74rem', opacity: 0.72, fontWeight: 600 }}>{g.ip}</span>
+        ) : null}
+      </a>
+    );
+  };
 
   const filteredSessions = useMemo(() => {
     const cutoff = rangeDays > 0 ? Date.now() - rangeDays * 86400000 : 0;
@@ -496,6 +797,9 @@ export default function OpsDashboard() {
           wins: 0,
           lastSeen: 0,
           lastIp: '',
+          lastLocation: '',
+          lastLat: null,
+          lastLon: null,
           lastDevice: '',
         };
         cur.sessions += 1;
@@ -503,6 +807,9 @@ export default function OpsDashboard() {
         if ((p.lastSeenAt || p.firstJoinedAt || 0) >= cur.lastSeen) {
           cur.lastSeen = p.lastSeenAt || p.firstJoinedAt || 0;
           if (p.ip) cur.lastIp = p.ip;
+          if (p.location) cur.lastLocation = p.location;
+          if (p.lat != null) cur.lastLat = p.lat;
+          if (p.lon != null) cur.lastLon = p.lon;
           if (p.device) cur.lastDevice = p.device;
         }
         playerStats.set(key, cur);
@@ -542,6 +849,44 @@ export default function OpsDashboard() {
     const playersRanked = [...playerStats.values()].sort((a, b) => b.sessions - a.sessions || b.totalSec - a.totalSec);
     const osRanked = [...osCounts.entries()].sort((a, b) => b[1] - a[1]);
 
+    // Build clustered map pins from hosts and players
+    const pinMap = new Map();
+    const addPin = (ip, loc, lat, lon, live, name) => {
+      const g = resolveGeo(ip, loc, lat, lon);
+      if (g.lat == null || g.lon == null) return;
+      const key = `${Math.round(g.lat * 2) / 2},${Math.round(g.lon * 2) / 2}`;
+      const cur = pinMap.get(key) || {
+        key,
+        lat: g.lat,
+        lon: g.lon,
+        location: g.location || `${g.lat.toFixed(1)}, ${g.lon.toFixed(1)}`,
+        count: 0,
+        live: false,
+        ips: new Set(),
+        names: new Set(),
+      };
+      cur.count += 1;
+      if (live) cur.live = true;
+      if (g.ip) cur.ips.add(g.ip);
+      if (name) cur.names.add(name);
+      pinMap.set(key, cur);
+    };
+
+    filteredSessions.forEach((s) => {
+      if (s.hostIp || s.hostLat != null) {
+        addPin(s.hostIp, s.hostLocation, s.hostLat, s.hostLon, s.hostOnline, `Host (${s.roomCode})`);
+      }
+      s.players.forEach((p) => {
+        if (p.ip || p.lat != null) {
+          addPin(p.ip, p.location, p.lat, p.lon, p.connected, p.name);
+        }
+      });
+    });
+
+    const mapPoints = [...pinMap.values()]
+      .map((p) => ({ ...p, ips: [...p.ips], names: [...p.names] }))
+      .sort((a, b) => b.count - a.count);
+
     return {
       uniquePlayersCount: uniquePlayers.size,
       totalGames,
@@ -555,8 +900,9 @@ export default function OpsDashboard() {
       playersRanked,
       osRanked,
       langCounts,
+      mapPoints,
     };
-  }, [filteredSessions]);
+  }, [filteredSessions, geoCache]);
 
   const handleGoogleLogin = async () => {
     setAuthError('');
@@ -846,6 +1192,15 @@ export default function OpsDashboard() {
             >
               <Mail size={15} /> Email Reports
             </button>
+            <button
+              type="button"
+              className={`ops-btn ${ignoreThisBrowser ? 'mint' : ''}`}
+              onClick={toggleIgnoreThisBrowser}
+              title="Exclude this browser from being counted in analytics when you test"
+            >
+              {ignoreThisBrowser ? <EyeOff size={15} /> : <Eye size={15} />}
+              {ignoreThisBrowser ? 'Browser Ignored' : 'Tracking On'}
+            </button>
             <button type="button" className="ops-btn" onClick={() => signOut(auth)}>
               <LogOut size={15} /> Sign Out
             </button>
@@ -964,6 +1319,14 @@ export default function OpsDashboard() {
                 <div className="ops-kpi-lbl">Game Completion Rate</div>
               </div>
             </div>
+
+            <ConnectionsMap
+              points={metrics.mapPoints}
+              onFilterLocation={(q) => {
+                setSearch(q);
+                setTab('sessions');
+              }}
+            />
 
             <div className="ops-grid-2">
               {/* Chart 1: Activity Over Time */}
@@ -1124,7 +1487,7 @@ export default function OpsDashboard() {
                         <th>Sessions</th>
                         <th>Time</th>
                         <th>Wins</th>
-                        <th>Latest IP</th>
+                        <th>Location / IP</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1136,7 +1499,7 @@ export default function OpsDashboard() {
                           <td>{p.sessions}</td>
                           <td>{fmtDur(p.totalSec)}</td>
                           <td>{p.wins}</td>
-                          <td>{p.lastIp || '-'}</td>
+                          <td>{renderIpCell(p.lastIp, p.lastLocation, p.lastLat, p.lastLon)}</td>
                         </tr>
                       ))}
                       {metrics.playersRanked.length === 0 && (
@@ -1179,9 +1542,22 @@ export default function OpsDashboard() {
                         {s.players.length} players · {s.games.length} games
                       </span>
                     </div>
-                    <div style={{ fontSize: '0.82rem', fontWeight: 700, opacity: 0.9 }}>
-                      {fmtDate(s.createdAt)} · {fmtDur(s.lobbyDurationSec)} · {s.device || '-'}
-                      {s.hostIp ? ` · IP: ${s.hostIp}` : ''}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: '0.82rem', fontWeight: 700, opacity: 0.95 }}>
+                      <span>
+                        {fmtDate(s.createdAt)} · {fmtDur(s.lobbyDurationSec)} · {s.device || '-'}
+                        {s.hostIp
+                          ? ` · ${resolveGeo(s.hostIp, s.hostLocation, s.hostLat, s.hostLon).location || s.hostIp}`
+                          : ''}
+                      </span>
+                      <button
+                        type="button"
+                        className="ops-btn"
+                        style={{ padding: '4px 8px', background: '#d64545', color: '#f4ebd9' }}
+                        title="Delete session"
+                        onClick={(e) => handleDeleteSession(e, s.sessionId, s.roomCode)}
+                      >
+                        <Trash2 size={14} />
+                      </button>
                     </div>
                   </div>
 
@@ -1194,7 +1570,7 @@ export default function OpsDashboard() {
                             <thead>
                               <tr>
                                 <th>Name</th>
-                                <th>IP</th>
+                                <th>Location / IP</th>
                                 <th>Device</th>
                                 <th>Joined</th>
                                 <th>Connected Time</th>
@@ -1208,7 +1584,7 @@ export default function OpsDashboard() {
                                   <td>
                                     <strong>{p.name}</strong>
                                   </td>
-                                  <td>{p.ip || '-'}</td>
+                                  <td>{renderIpCell(p.ip, p.location, p.lat, p.lon)}</td>
                                   <td>{p.device || '-'}</td>
                                   <td>{fmtDate(p.firstJoinedAt)}</td>
                                   <td>{fmtDur(p.totalConnectedSec)}</td>

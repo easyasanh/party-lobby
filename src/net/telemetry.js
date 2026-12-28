@@ -55,50 +55,115 @@ function detectDeviceSummary() {
   return `${os} / ${browser}`;
 }
 
-let cachedIpPromise = null;
-function fetchClientIp() {
+let cachedGeoPromise = null;
+
+/**
+ * Excludes automated browser testing (Playwright/Puppeteer/Selenium via navigator.webdriver),
+ * explicit `?notrack=1` / `?test=1` URLs, or browsers marked via the `/ops` "Ignore This Browser" toggle.
+ */
+export function isTelemetrySuppressed() {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return true;
+  if (navigator.webdriver === true) return true;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('notrack') === '1' || params.get('test') === '1') return true;
+    if (localStorage.getItem('ba_ops_notrack') === '1') return true;
+  } catch {
+    // ignore storage errors
+  }
+  return false;
+}
+
+function formatLocation(city, region, countryCode, country) {
+  const parts = [];
+  if (city) parts.push(String(city).trim());
+  if (region && region !== city) parts.push(String(region).trim());
+  const c = countryCode || country;
+  if (c) parts.push(String(c).trim());
+  return parts.join(', ') || null;
+}
+
+function fetchClientGeo() {
   if (typeof fetch === 'undefined') return Promise.resolve(null);
-  if (!cachedIpPromise) {
-    cachedIpPromise = (async () => {
-      const endpoints = [
-        'https://api.ipify.org?format=json',
-        'https://api64.ipify.org?format=json',
-      ];
-      for (const url of endpoints) {
-        try {
-          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-          const timer = ctrl ? setTimeout(() => ctrl.abort(), 4000) : null;
-          const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
-          if (timer) clearTimeout(timer);
-          if (!res.ok) continue;
-          const data = await res.json();
-          if (data && typeof data.ip === 'string' && data.ip.trim()) {
-            return data.ip.trim();
-          }
-        } catch {
-          // Ignore network/adblock errors
+  if (!cachedGeoPromise) {
+    cachedGeoPromise = (async () => {
+      const tryJson = async (url) => {
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 4000) : null;
+        const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+        if (timer) clearTimeout(timer);
+        if (!res.ok) return null;
+        return res.json();
+      };
+
+      // 1) GeoJS (free HTTPS + CORS, returns ip, city, region, country_code, latitude, longitude)
+      try {
+        const d = await tryJson('https://get.geojs.io/v1/ip/geo.json');
+        if (d && typeof d.ip === 'string' && d.ip.trim()) {
+          const lat = Number(d.latitude);
+          const lon = Number(d.longitude);
+          return {
+            ip: d.ip.trim(),
+            location: formatLocation(d.city, d.region, d.country_code, d.country),
+            lat: Number.isFinite(lat) ? lat : null,
+            lon: Number.isFinite(lon) ? lon : null,
+          };
         }
+      } catch {
+        // try next
+      }
+
+      // 2) ipwho.is fallback
+      try {
+        const d = await tryJson('https://ipwho.is/');
+        if (d && d.success !== false && typeof d.ip === 'string' && d.ip.trim()) {
+          const lat = Number(d.latitude);
+          const lon = Number(d.longitude);
+          return {
+            ip: d.ip.trim(),
+            location: formatLocation(d.city, d.region, d.country_code, d.country),
+            lat: Number.isFinite(lat) ? lat : null,
+            lon: Number.isFinite(lon) ? lon : null,
+          };
+        }
+      } catch {
+        // try next
+      }
+
+      // 3) ipify IP-only fallback
+      try {
+        const d = await tryJson('https://api.ipify.org?format=json');
+        if (d && typeof d.ip === 'string' && d.ip.trim()) {
+          return { ip: d.ip.trim(), location: null, lat: null, lon: null };
+        }
+      } catch {
+        // ignore
       }
       return null;
     })();
   }
-  return cachedIpPromise;
+  return cachedGeoPromise;
 }
 
 /**
- * Called silently by a player's client to write their own IP & device summary
+ * Called silently by a player's client to write their own IP, geo location & device summary
  * directly into the write-only `admin_telemetry` node (never exposed in `lobbies/`).
  */
 export function reportPlayerClientInfo(sessionId, playerId) {
-  if (!sessionId || !playerId) return;
+  if (!sessionId || !playerId || isTelemetrySuppressed()) return;
   const pid = safeKey(playerId);
   const targetRef = ref(db, `${TELEMETRY_ROOT}/${sessionId}/players/${pid}`);
   const device = detectDeviceSummary();
   update(targetRef, sanitizeForRtdb({ device })).catch(() => {});
-  fetchClientIp().then((ip) => {
-    if (ip) {
-      update(targetRef, sanitizeForRtdb({ ip })).catch(() => {});
+  fetchClientGeo().then((geo) => {
+    if (!geo) return;
+    const patch = { ip: geo.ip };
+    if (geo.location) patch.location = geo.location;
+    if (geo.lat != null && geo.lon != null) {
+      patch.lat = geo.lat;
+      patch.lon = geo.lon;
     }
+    update(targetRef, sanitizeForRtdb(patch)).catch(() => {});
   });
 }
 
@@ -221,14 +286,16 @@ export class LobbyTelemetry {
     this.sessionId = makeSessionId(this.roomCode);
     this.basePath = `${TELEMETRY_ROOT}/${this.sessionId}`;
     this.createdAt = Date.now();
-    this.closed = false;
+    this.closed = isTelemetrySuppressed();
 
     // Track per-player connection windows for accurate connected duration
     this.playerState = new Map(); // id -> { name, color, lang, firstJoinedAt, connected, connectedSince, accumulatedSec, joinCount }
     this.activeGames = new Map(); // playId -> { gameId, gameName, isEmbedded, startedAt, scored }
     this.activeGameOnDisconnect = null;
 
-    this._init(lang);
+    if (!this.closed) {
+      this._init(lang);
+    }
   }
 
   _init(lang) {
@@ -271,9 +338,15 @@ export class LobbyTelemetry {
       telemetrySessionId: this.sessionId,
     }).catch(() => {});
 
-    fetchClientIp().then((ip) => {
-      if (ip && !this.closed) {
-        update(sessionRef, sanitizeForRtdb({ hostIp: ip })).catch(() => {});
+    fetchClientGeo().then((geo) => {
+      if (geo && !this.closed) {
+        const patch = { hostIp: geo.ip };
+        if (geo.location) patch.hostLocation = geo.location;
+        if (geo.lat != null && geo.lon != null) {
+          patch.hostLat = geo.lat;
+          patch.hostLon = geo.lon;
+        }
+        update(sessionRef, sanitizeForRtdb(patch)).catch(() => {});
       }
     });
 

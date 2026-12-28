@@ -146,12 +146,12 @@ function buildEmail(sessions, days, includeIps) {
         .slice(0, 20)
         .map((s) => {
           const pStr = s.players
-            .map((p) => `${esc(p.name)}${includeIps && p.ip ? ` <span style="color:#666">(${esc(p.ip)})</span>` : ''}`)
+            .map((p) => `${esc(p.name)}${includeIps && p.ip ? ` <span style="color:#666">(${esc(p.location ? `${p.location}, ${p.ip}` : p.ip)})</span>` : ''}`)
             .join(', ');
           const gStr = s.games.map((g) => esc(g.gameName || g.gameId)).join(', ');
           return `<tr>
             <td style="padding:7px 10px;border-bottom:1px solid #ddd;"><strong>${esc(s.roomCode)}</strong><br><span style="font-size:12px;color:#555">${fmtDate(s.createdAt)}</span></td>
-            <td style="padding:7px 10px;border-bottom:1px solid #ddd;">${fmtDur(s.lobbyDurationSec)}${includeIps && s.hostIp ? `<br><span style="font-size:12px;color:#555">${esc(s.hostIp)}</span>` : ''}</td>
+            <td style="padding:7px 10px;border-bottom:1px solid #ddd;">${fmtDur(s.lobbyDurationSec)}${includeIps && s.hostIp ? `<br><span style="font-size:12px;color:#555">${esc(s.hostLocation ? `${s.hostLocation} (${s.hostIp})` : s.hostIp)}</span>` : ''}</td>
             <td style="padding:7px 10px;border-bottom:1px solid #ddd;">${pStr || 'None'}</td>
             <td style="padding:7px 10px;border-bottom:1px solid #ddd;">${gStr || 'None'}</td>
           </tr>`;

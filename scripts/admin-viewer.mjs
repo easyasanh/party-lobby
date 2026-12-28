@@ -228,13 +228,13 @@ function printTerminalSummary(sessions) {
   for (const s of sessions) {
     const status = s.hostOnline ? 'LIVE' : 'ENDED';
     console.log(
-      `\n[${status}] Room ${s.roomCode}  |  ${fmtDate(s.createdAt)}  |  Duration: ${fmtDuration(s.lobbyDurationSec)}  |  ${s.device || '-'}${s.hostIp ? `  |  IP: ${s.hostIp}` : ''}`
+      `\n[${status}] Room ${s.roomCode}  |  ${fmtDate(s.createdAt)}  |  Duration: ${fmtDuration(s.lobbyDurationSec)}  |  ${s.device || '-'}${s.hostIp ? `  |  ${s.hostIp}${s.hostLocation ? ` (${s.hostLocation})` : ''}` : ''}`
     );
     if (s.players.length > 0) {
       const pLine = s.players
         .map(
           (p) =>
-            `${p.name} (${fmtDuration(p.totalConnectedSec)}${p.ip ? `, ${p.ip}` : ''}${p.device ? `, ${p.device}` : ''}${p.connected ? ', online' : ''}${p.kicked ? ', kicked' : ''})`
+            `${p.name} (${fmtDuration(p.totalConnectedSec)}${p.ip ? `, ${p.ip}${p.location ? ` - ${p.location}` : ''}` : ''}${p.device ? `, ${p.device}` : ''}${p.connected ? ', online' : ''}${p.kicked ? ', kicked' : ''})`
         )
         .join(', ');
       console.log(`  Players (${s.players.length}): ${pLine}`);
@@ -357,13 +357,13 @@ function render(q='') {
   document.getElementById('list').innerHTML = rows.length === 0
     ? '<div class="session"><div class="session-body">No sessions recorded yet.</div></div>'
     : rows.map(s => {
-        const pRows = (s.players||[]).map(p => '<tr><td><strong>'+esc(p.name)+'</strong></td><td>'+esc(p.ip||'-')+'</td><td>'+esc(p.device||'-')+'</td><td>'+fmtDate(p.firstJoinedAt)+'</td><td>'+fmtDur(p.totalConnectedSec)+'</td><td>'+(p.connected ? 'Online' : (p.kicked ? 'Kicked' : 'Left'))+'</td><td>'+(p.joinCount||1)+'</td></tr>').join('');
+        const pRows = (s.players||[]).map(p => '<tr><td><strong>'+esc(p.name)+'</strong></td><td>'+esc(p.ip||'-')+(p.location ? '<br><small>'+esc(p.location)+'</small>' : '')+'</td><td>'+esc(p.device||'-')+'</td><td>'+fmtDate(p.firstJoinedAt)+'</td><td>'+fmtDur(p.totalConnectedSec)+'</td><td>'+(p.connected ? 'Online' : (p.kicked ? 'Kicked' : 'Left'))+'</td><td>'+(p.joinCount||1)+'</td></tr>').join('');
         const gRows = (s.games||[]).map(g => {
           const sc = (g.scores||[]).map(x => esc(x.name)+': <strong>'+esc(x.points)+'</strong>'+(x.win?' (WIN)':'')).join(' · ') || '<span style="opacity:0.6">No scores</span>';
           const cls = g.status === 'completed' ? 'done' : g.status === 'abandoned' ? 'abandoned' : 'exit';
           return '<tr><td><strong>'+esc(g.gameName||g.gameId)+'</strong></td><td><span class="pill '+cls+'">'+esc(g.status)+'</span></td><td>'+fmtDate(g.startedAt)+'</td><td>'+fmtDur(g.durationSec)+'</td><td>'+sc+'</td></tr>';
         }).join('');
-        return '<div class="session"><div class="session-head"><div><span class="pill '+(s.hostOnline?'live':'')+'">'+(s.hostOnline?'LIVE':'ENDED')+'</span> <strong style="margin-left:8px;font-size:1.1rem;">Room '+esc(s.roomCode)+'</strong></div><div>'+fmtDate(s.createdAt)+' · Duration: '+fmtDur(s.lobbyDurationSec)+' · '+esc(s.device||'-')+(s.hostIp ? ' · IP: '+esc(s.hostIp) : '')+'</div></div><div class="session-body"><div><strong>Players ('+(s.players||[]).length+')</strong><table><thead><tr><th>Name</th><th>IP</th><th>Device</th><th>Joined</th><th>Connected Time</th><th>Status</th><th>Joins</th></tr></thead><tbody>'+(pRows||'<tr><td colspan="7">No players joined</td></tr>')+'</tbody></table></div><div><strong>Games Played ('+(s.games||[]).length+')</strong><table><thead><tr><th>Game</th><th>Status</th><th>Started</th><th>Duration</th><th>Scores</th></tr></thead><tbody>'+(gRows||'<tr><td colspan="5">No games launched</td></tr>')+'</tbody></table></div></div></div>';
+        return '<div class="session"><div class="session-head"><div><span class="pill '+(s.hostOnline?'live':'')+'">'+(s.hostOnline?'LIVE':'ENDED')+'</span> <strong style="margin-left:8px;font-size:1.1rem;">Room '+esc(s.roomCode)+'</strong></div><div>'+fmtDate(s.createdAt)+' · Duration: '+fmtDur(s.lobbyDurationSec)+' · '+esc(s.device||'-')+(s.hostIp ? ' · '+esc(s.hostIp)+(s.hostLocation ? ' ('+esc(s.hostLocation)+')' : '') : '')+'</div></div><div class="session-body"><div><strong>Players ('+(s.players||[]).length+')</strong><table><thead><tr><th>Name</th><th>IP &amp; Location</th><th>Device</th><th>Joined</th><th>Connected Time</th><th>Status</th><th>Joins</th></tr></thead><tbody>'+(pRows||'<tr><td colspan="7">No players joined</td></tr>')+'</tbody></table></div><div><strong>Games Played ('+(s.games||[]).length+')</strong><table><thead><tr><th>Game</th><th>Status</th><th>Started</th><th>Duration</th><th>Scores</th></tr></thead><tbody>'+(gRows||'<tr><td colspan="5">No games launched</td></tr>')+'</tbody></table></div></div></div>';
       }).join('');
 }
 document.getElementById('q').addEventListener('input', (e) => render(e.target.value));
