@@ -55,6 +55,7 @@ const copy = {
     attribution: 'Photos from Wikipedia and Wikimedia Commons',
     back: 'Back to lobby',
     waitHost: 'Waiting for the host',
+    failed: 'Could not load a photo. Check the internet connection and press Start to try again.',
   },
   fr: {
     title: 'Où dans le monde ?',
@@ -78,6 +79,7 @@ const copy = {
     attribution: 'Photos de Wikipédia et Wikimedia Commons',
     back: 'Retour au salon',
     waitHost: 'En attente de l’hôte',
+    failed: 'Impossible de charger une photo. Vérifiez la connexion et réessayez.',
   },
 };
 
@@ -114,7 +116,9 @@ async function fetchPlace(used) {
       if (!res.ok) continue;
       const d = await res.json();
       if (!d.coordinates || !d.thumbnail) continue;
-      const img = d.thumbnail.source.replace(/\/\d+px-/, '/1000px-');
+      // Wikimedia only serves fixed thumbnail widths (330, 500, 960, 1280...), so 960 is used
+      const ow = d.originalimage?.width || 0;
+      const img = ow >= 960 ? d.thumbnail.source.replace(/\/\d+px-/, '/960px-') : d.originalimage?.source || d.thumbnail.source;
       const ok = await new Promise((resolve) => {
         const im = new Image();
         const timer = setTimeout(() => resolve(false), 9000);
@@ -338,11 +342,11 @@ export default function GeoGuess({
       if (busyRef.current) return;
       busyRef.current = true;
       const cur = fresh || gsRef.current;
-      writeState({ ...cur, phase: 'LOADING' });
+      writeState({ ...cur, phase: 'LOADING', failed: false });
       const place = await fetchPlace(cur.used || []);
       busyRef.current = false;
       if (!place) {
-        writeState({ ...cur, phase: 'INTRO' });
+        writeState({ ...cur, phase: 'INTRO', failed: true });
         return;
       }
       const round = (cur.round || 0) + 1;
@@ -471,7 +475,7 @@ export default function GeoGuess({
             <div className="geo-panel" style={{ flex: 1 }}>
               <div className="geo-center">
                 <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 900, fontSize: '2.2rem' }}>{T.title}</div>
-                <div style={{ maxWidth: 560, fontWeight: 600 }}>{gs.phase === 'LOADING' ? T.loading : T.intro}</div>
+                <div style={{ maxWidth: 560, fontWeight: 600 }}>{gs.phase === 'LOADING' ? T.loading : gs.failed ? T.failed : T.intro}</div>
                 {gs.phase === 'INTRO' && (
                   <button type="button" className="geo-btn" disabled={activePlayers.length < 1} onClick={() => startRound()}>
                     {T.start}
