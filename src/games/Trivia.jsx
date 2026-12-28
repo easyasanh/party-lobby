@@ -827,11 +827,6 @@ export default function Trivia({
     });
   }, [isHost, cleanRoom, settings, inboxPath, writeState]);
 
-  useEffect(() => {
-    if (!isHost || !cleanRoom || initDoneRef.current) return;
-    initDoneRef.current = true;
-    openSetup();
-  }, [isHost, cleanRoom, openSetup]);
 
   const dealQuestion = useCallback(
     async (st, rIdx, deck) => {
@@ -880,6 +875,16 @@ export default function Trivia({
 
     await dealQuestion({ ...st, gameId: gid, scores, streaks, bestStreaks }, 0, deck);
   }, [isHost, dealQuestion]);
+
+  // Settings are chosen once in the lobby, so the quiz starts straight away.
+  useEffect(() => {
+    if (!isHost || !cleanRoom || initDoneRef.current) return;
+    initDoneRef.current = true;
+    (async () => {
+      await openSetup();
+      await handleStartQuiz();
+    })();
+  }, [isHost, cleanRoom, openSetup, handleStartQuiz]);
 
   const revealRound = useCallback(async () => {
     const st = gameStateRef.current;
@@ -1284,9 +1289,6 @@ export default function Trivia({
                 <Clock size={14} /> {secondsLeft}s
               </span>
             )}
-            <button type="button" className="trv-btn trv-btn-sm trv-btn-cream" onClick={openSetup}>
-              <SlidersHorizontal size={14} /> {L.changeMix}
-            </button>
             <button type="button" className="trv-btn trv-btn-sm trv-btn-cream" onClick={() => setMuted((m) => !m)}>
               {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
             </button>
@@ -1459,9 +1461,6 @@ export default function Trivia({
               <div style={{ display: 'flex', justifyContent: 'center', gap: 10, flexWrap: 'wrap' }}>
                 <button type="button" className="trv-btn" onClick={handleStartQuiz}>
                   <RotateCcw size={16} /> {L.playAgain}
-                </button>
-                <button type="button" className="trv-btn trv-btn-cream" onClick={openSetup}>
-                  <SlidersHorizontal size={16} /> {L.changeMix}
                 </button>
               </div>
             </div>

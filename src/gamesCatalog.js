@@ -607,4 +607,40 @@ export const GAMES = [
       },
     ],
   },
+  {
+    id: 'geoguess',
+    native: true,
+    accent: '#2EC4B6',
+    players: '1–12',
+    name: { en: 'Where in the World?', fr: 'Où dans le monde ?' },
+    tagline: {
+      en: 'See a photo of a real place and drop a pin on the map. Closest wins.',
+      fr: 'Découvrez la photo d’un vrai lieu et placez un repère sur la carte. Le plus proche gagne.',
+    },
+    defaultSettings: {
+      rounds: 5,
+      timerSeconds: 60,
+    },
+    settingsSchema: [
+      {
+        key: 'rounds',
+        label: { en: 'Rounds', fr: 'Manches' },
+        options: [
+          { value: 3, label: { en: '3', fr: '3' } },
+          { value: 5, label: { en: '5', fr: '5' } },
+          { value: 8, label: { en: '8', fr: '8' } },
+        ],
+      },
+      {
+        key: 'timerSeconds',
+        label: { en: 'Timer', fr: 'Chrono' },
+        options: [
+          { value: 30, label: { en: '30s', fr: '30s' } },
+          { value: 60, label: { en: '60s', fr: '60s' } },
+          { value: 90, label: { en: '90s', fr: '90s' } },
+          { value: 0, label: { en: 'Off', fr: 'Aucun' } },
+        ],
+      },
+    ],
+  },
 ];

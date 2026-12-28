@@ -18,6 +18,7 @@ const Codenames = lazy(() => import('./Codenames'));
 const HandAndBrain = lazy(() => import('./HandAndBrain'));
 const Trivia = lazy(() => import('./Trivia'));
 const Articulate = lazy(() => import('./Articulate'));
+const GeoGuess = lazy(() => import('./GeoGuess'));
 
 const GAME_COMPONENTS = {
   bombsquad: BombSquad,
@@ -29,6 +30,7 @@ const GAME_COMPONENTS = {
   handandbrain: HandAndBrain,
   trivia: Trivia,
   articulate: Articulate,
+  geoguess: GeoGuess,
 };
 
 export default function NativeGameShell({
