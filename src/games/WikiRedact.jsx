@@ -695,27 +695,299 @@ function normalizeTitle(str) {
     .trim();
 }
 
+const UK_US_EXACT = {
+  grey: 'gray',
+  tyre: 'tire',
+  tyres: 'tires',
+  aluminium: 'aluminum',
+  aeroplane: 'airplane',
+  aeroplanes: 'airplanes',
+  pyjama: 'pajama',
+  pyjamas: 'pajamas',
+  jewellery: 'jewelry',
+  plough: 'plow',
+  ploughs: 'plows',
+  ploughed: 'plowed',
+  ploughing: 'plowing',
+  sulphur: 'sulfur',
+  manoeuvre: 'maneuver',
+  manoeuvres: 'maneuvers',
+  manoeuvred: 'maneuvered',
+  manoeuvring: 'maneuvering',
+  draught: 'draft',
+  draughts: 'drafts',
+  cheque: 'check',
+  cheques: 'checks',
+  gaol: 'jail',
+  kerb: 'curb',
+  kerbs: 'curbs',
+  mould: 'mold',
+  moulds: 'molds',
+  moulded: 'molded',
+  artefact: 'artifact',
+  artefacts: 'artifacts',
+  encyclopaedia: 'encyclopedia',
+  mediaeval: 'medieval',
+  paediatric: 'pediatric',
+  archaeology: 'archeology',
+  archaeological: 'archeological',
+  archaeologist: 'archeologist',
+  archaeologists: 'archeologists',
+  oestrogen: 'estrogen',
+  oesophagus: 'esophagus',
+  foetus: 'fetus',
+  anaemia: 'anemia',
+  anaesthesia: 'anesthesia',
+  catalogue: 'catalog',
+  catalogues: 'catalogs',
+  dialogue: 'dialog',
+  dialogues: 'dialogs',
+  analogue: 'analog',
+  epilogue: 'epilog',
+  prologue: 'prolog',
+  monologue: 'monolog',
+  programme: 'program',
+  programmes: 'programs',
+  tonne: 'ton',
+  tonnes: 'tons',
+  whisky: 'whiskey',
+  yoghurt: 'yogurt',
+  doughnut: 'donut',
+  doughnuts: 'donuts',
+  woollen: 'woolen',
+  axe: 'ax',
+  ageing: 'aging',
+  judgement: 'judgment',
+  judgements: 'judgments',
+  acknowledgement: 'acknowledgment',
+  skilful: 'skillful',
+  fulfil: 'fulfill',
+  enrol: 'enroll',
+  practise: 'practice',
+  practised: 'practiced',
+  practising: 'practicing',
+  licence: 'license',
+  licences: 'licenses',
+  defence: 'defense',
+  defences: 'defenses',
+  offence: 'offense',
+  offences: 'offenses',
+  pretence: 'pretense',
+  marvellous: 'marvelous',
+  jeweller: 'jeweler',
+  jewellers: 'jewelers',
+  jr: 'junior',
+};
+
+const IRREGULAR_GROUPS = [
+  ['build', 'builds', 'built', 'building'],
+  ['make', 'makes', 'made', 'making'],
+  ['write', 'writes', 'wrote', 'written', 'writing'],
+  ['run', 'runs', 'ran', 'running'],
+  ['begin', 'begins', 'began', 'begun', 'beginning'],
+  ['become', 'becomes', 'became', 'becoming'],
+  ['come', 'comes', 'came', 'coming'],
+  ['go', 'goes', 'went', 'gone', 'going'],
+  ['give', 'gives', 'gave', 'given', 'giving'],
+  ['take', 'takes', 'took', 'taken', 'taking'],
+  ['see', 'sees', 'saw', 'seen', 'seeing'],
+  ['know', 'knows', 'knew', 'known', 'knowing'],
+  ['think', 'thinks', 'thought', 'thinking'],
+  ['find', 'finds', 'found', 'finding'],
+  ['hold', 'holds', 'held', 'holding'],
+  ['stand', 'stands', 'stood', 'standing'],
+  ['grow', 'grows', 'grew', 'grown', 'growing'],
+  ['draw', 'draws', 'drew', 'drawn', 'drawing'],
+  ['fly', 'flies', 'flew', 'flown', 'flying'],
+  ['swim', 'swims', 'swam', 'swum', 'swimming'],
+  ['sing', 'sings', 'sang', 'sung', 'singing'],
+  ['ring', 'rings', 'rang', 'rung', 'ringing'],
+  ['drink', 'drinks', 'drank', 'drunk', 'drinking'],
+  ['eat', 'eats', 'ate', 'eaten', 'eating'],
+  ['fall', 'falls', 'fell', 'fallen', 'falling'],
+  ['feel', 'feels', 'felt', 'feeling'],
+  ['fight', 'fights', 'fought', 'fighting'],
+  ['get', 'gets', 'got', 'gotten', 'getting'],
+  ['hear', 'hears', 'heard', 'hearing'],
+  ['keep', 'keeps', 'kept', 'keeping'],
+  ['lead', 'leads', 'led', 'leading'],
+  ['leave', 'leaves', 'left', 'leaving'],
+  ['lose', 'loses', 'lost', 'losing'],
+  ['meet', 'meets', 'met', 'meeting'],
+  ['pay', 'pays', 'paid', 'paying'],
+  ['ride', 'rides', 'rode', 'ridden', 'riding'],
+  ['rise', 'rises', 'rose', 'risen', 'rising'],
+  ['say', 'says', 'said', 'saying'],
+  ['sell', 'sells', 'sold', 'selling'],
+  ['send', 'sends', 'sent', 'sending'],
+  ['shoot', 'shoots', 'shot', 'shooting'],
+  ['show', 'shows', 'showed', 'shown', 'showing'],
+  ['sit', 'sits', 'sat', 'sitting'],
+  ['sleep', 'sleeps', 'slept', 'sleeping'],
+  ['speak', 'speaks', 'spoke', 'spoken', 'speaking'],
+  ['spend', 'spends', 'spent', 'spending'],
+  ['steal', 'steals', 'stole', 'stolen', 'stealing'],
+  ['strike', 'strikes', 'struck', 'striking'],
+  ['teach', 'teaches', 'taught', 'teaching'],
+  ['tell', 'tells', 'told', 'telling'],
+  ['throw', 'throws', 'threw', 'thrown', 'throwing'],
+  ['understand', 'understands', 'understood', 'understanding'],
+  ['wear', 'wears', 'wore', 'worn', 'wearing'],
+  ['win', 'wins', 'won', 'winning'],
+  ['break', 'breaks', 'broke', 'broken', 'breaking'],
+  ['bring', 'brings', 'brought', 'bringing'],
+  ['buy', 'buys', 'bought', 'buying'],
+  ['catch', 'catches', 'caught', 'catching'],
+  ['choose', 'chooses', 'chose', 'chosen', 'choosing'],
+  ['drive', 'drives', 'drove', 'driven', 'driving'],
+  ['hide', 'hides', 'hid', 'hidden', 'hiding'],
+  ['sink', 'sinks', 'sank', 'sunk', 'sinking'],
+  ['bear', 'bears', 'bore', 'born', 'borne', 'bearing'],
+  ['burn', 'burns', 'burned', 'burnt', 'burning'],
+  ['learn', 'learns', 'learned', 'learnt', 'learning'],
+  ['dream', 'dreams', 'dreamed', 'dreamt', 'dreaming'],
+  ['spell', 'spells', 'spelled', 'spelt', 'spelling'],
+  ['die', 'dies', 'died', 'dying'],
+  ['lie', 'lies', 'lied', 'lying'],
+  ['tie', 'ties', 'tied', 'tying'],
+  ['child', 'children'],
+  ['man', 'men'],
+  ['woman', 'women'],
+  ['person', 'persons', 'people', 'peoples'],
+  ['foot', 'feet'],
+  ['tooth', 'teeth'],
+  ['goose', 'geese'],
+  ['mouse', 'mice'],
+  ['leaf', 'leaves'],
+  ['life', 'lives'],
+  ['knife', 'knives'],
+  ['wife', 'wives'],
+  ['wolf', 'wolves'],
+  ['half', 'halves'],
+  ['shelf', 'shelves'],
+  ['thief', 'thieves'],
+  ['loaf', 'loaves'],
+  ['phenomenon', 'phenomena'],
+  ['criterion', 'criteria'],
+  ['datum', 'data'],
+  ['medium', 'media'],
+  ['cactus', 'cacti', 'cactuses'],
+  ['fungus', 'fungi', 'funguses'],
+  ['octopus', 'octopi', 'octopuses'],
+  ['nucleus', 'nuclei'],
+  ['radius', 'radii'],
+];
+
+const IRREGULAR_ROOT = new Map();
+IRREGULAR_GROUPS.forEach((group) => {
+  const root = group[0];
+  group.forEach((form) => IRREGULAR_ROOT.set(form, root));
+});
+
+const UK_RE_PREFIXES = [
+  'centr', 'metr', 'theatr', 'fibr', 'litr', 'lustr', 'meagr',
+  'ochr', 'sabr', 'sceptr', 'sombr', 'spectr', 'calibr',
+];
+
+function canonicalizeSpelling(word) {
+  if (!word) return '';
+  let w = UK_US_EXACT[word] || word;
+  // UK -re -> US -er (centre/center, kilometre/kilometer, amphitheatre/amphitheater, etc.)
+  for (const pref of UK_RE_PREFIXES) {
+    if (w.endsWith(`${pref}e`)) {
+      w = `${w.slice(0, -2)}er`;
+      break;
+    }
+    if (w.endsWith(`${pref}es`)) {
+      w = `${w.slice(0, -3)}ers`;
+      break;
+    }
+    if (w.endsWith(`${pref}ed`)) {
+      w = `${w.slice(0, -3)}ered`;
+      break;
+    }
+    if (w.endsWith(`${pref}ing`)) {
+      w = `${w.slice(0, -4)}ering`;
+      break;
+    }
+  }
+  // UK -our -> US -or (colour/color, favourite/favorite, harbour/harbor, etc.)
+  if (w.length >= 5 && !/^(four|hour|pour|sour|tour|your|scour|devour|flour)/.test(w)) {
+    w = w.replace(/our(s|ed|ing|ite|ites|ful|less|able)?$/, 'or$1');
+  }
+  // UK -ise/-isation -> US -ize/-ization
+  if (w.length >= 6) {
+    w = w
+      .replace(/isation(s)?$/, 'ization$1')
+      .replace(/is(e|es|ed|ing|er|ers)$/, 'iz$1');
+  }
+  // UK -yse -> US -yze (analyse/analyze, paralyse/paralyze)
+  if (w.length >= 6) {
+    w = w.replace(/ys(e|es|ed|ing)$/, 'yz$1');
+  }
+  // UK doubled -ll- before -ed/-ing/-er (travelled/traveled, cancelled/canceled, modelled/modeled)
+  if (w.length >= 7) {
+    w = w.replace(/([aeiou])ll(ed|ing|er|ers)$/, '$1l$2');
+  }
+  return UK_US_EXACT[w] || w;
+}
+
+function getWordStems(rawNorm) {
+  const w = canonicalizeSpelling(rawNorm);
+  const stems = new Set([w]);
+  const irr = IRREGULAR_ROOT.get(w);
+  if (irr) stems.add(irr);
+
+  if (w.length >= 4) {
+    // Plurals / 3rd-person singular
+    if (w.endsWith('ies') && w.length >= 5) {
+      stems.add(`${w.slice(0, -3)}y`);
+    } else if (w.endsWith('es') && w.length >= 4) {
+      stems.add(w.slice(0, -2));
+      stems.add(w.slice(0, -1));
+    } else if (w.endsWith('s') && !w.endsWith('ss') && !w.endsWith('us') && !w.endsWith('is')) {
+      stems.add(w.slice(0, -1));
+    }
+
+    // Past tense (-ied, -ed)
+    if (w.endsWith('ied') && w.length >= 5) {
+      stems.add(`${w.slice(0, -3)}y`);
+    } else if (w.endsWith('ed') && w.length >= 5) {
+      const base = w.slice(0, -2);
+      stems.add(base);
+      stems.add(`${base}e`);
+      // Doubled final consonant (stopped -> stop, planned -> plan)
+      if (base.length >= 3 && base[base.length - 1] === base[base.length - 2]) {
+        stems.add(base.slice(0, -1));
+      }
+    }
+
+    // Present participle (-ing)
+    if (w.endsWith('ing') && w.length >= 6) {
+      const base = w.slice(0, -3);
+      stems.add(base);
+      stems.add(`${base}e`);
+      if (base.length >= 3 && base[base.length - 1] === base[base.length - 2]) {
+        stems.add(base.slice(0, -1));
+      }
+    }
+  }
+
+  // Also map any derived stem through irregular roots (e.g. if a pluralized/spelled variant maps)
+  for (const st of [...stems]) {
+    const r = IRREGULAR_ROOT.get(st);
+    if (r) stems.add(r);
+  }
+  return stems;
+}
+
 function wordsMatch(tokenNorm, guessNorm) {
   if (!tokenNorm || !guessNorm) return false;
   if (tokenNorm === guessNorm) return true;
-  if (
-    (tokenNorm === 'jr' && guessNorm === 'junior') ||
-    (tokenNorm === 'junior' && guessNorm === 'jr')
-  ) {
-    return true;
-  }
-  // Allow simple plural / singular matching for words >= 3 chars
-  if (guessNorm.length >= 3 && tokenNorm.length >= 3) {
-    if (tokenNorm === `${guessNorm}s` || guessNorm === `${tokenNorm}s`) return true;
-    if (tokenNorm === `${guessNorm}es` || guessNorm === `${tokenNorm}es`) return true;
-    if (
-      guessNorm.endsWith('y') &&
-      tokenNorm === `${guessNorm.slice(0, -1)}ies`
-    ) return true;
-    if (
-      tokenNorm.endsWith('y') &&
-      guessNorm === `${tokenNorm.slice(0, -1)}ies`
-    ) return true;
+  const a = getWordStems(tokenNorm);
+  const b = getWordStems(guessNorm);
+  for (const s of a) {
+    if (b.has(s)) return true;
   }
   return false;
 }
