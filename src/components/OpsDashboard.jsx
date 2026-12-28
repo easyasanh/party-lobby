@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   getAuth,
+  getRedirectResult,
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
 } from 'firebase/auth';
 import { onValue, ref, set } from 'firebase/database';
@@ -390,6 +392,9 @@ export default function OpsDashboard() {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
+    getRedirectResult(auth).catch((err) => {
+      if (err?.message) setAuthError(err.message);
+    });
     return onAuthStateChanged(auth, (u) => {
       setUser(u || null);
       if (u?.email) {
@@ -556,10 +561,20 @@ export default function OpsDashboard() {
   const handleGoogleLogin = async () => {
     setAuthError('');
     setAuthBusy(true);
+    const provider = new GoogleAuthProvider();
     try {
-      await signInWithPopup(auth, new GoogleAuthProvider());
+      await signInWithPopup(auth, provider);
     } catch (err) {
-      setAuthError(err?.message || 'Google sign-in failed');
+      if (err?.code === 'auth/popup-blocked' || err?.code === 'auth/operation-not-supported-in-this-environment') {
+        try {
+          await signInWithRedirect(auth, provider);
+          return;
+        } catch (redirErr) {
+          setAuthError(redirErr?.message || 'Google sign-in failed');
+        }
+      } else {
+        setAuthError(err?.message || 'Google sign-in failed');
+      }
     } finally {
       setAuthBusy(false);
     }
