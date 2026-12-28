@@ -23,7 +23,9 @@ import {
   UsersRound,
   Scale,
   Grid3X3,
-  Stethoscope,
+  Brain,
+  GraduationCap,
+  Megaphone,
 } from 'lucide-react';
 import { GAMES } from '../gamesCatalog';
 import { LobbyHostNet, generateRoomCode } from '../net/lobbyNet';
@@ -51,7 +53,9 @@ const GAME_ICONS = {
   majorityrules: UsersRound,
   twofacedjudge: Scale,
   codenames: Grid3X3,
-  dentistschair: Stethoscope,
+  handandbrain: Brain,
+  trivia: GraduationCap,
+  articulate: Megaphone,
 };
 
 export default function HostLobby({ initialRoomCode, lang, onLangChange, onGameActiveChange, onBack }) {
@@ -101,9 +105,9 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onGameA
   useEffect(() => {
     const joinUrl = `${window.location.origin}/?room=${roomCode}`;
     QRCode.toDataURL(joinUrl, {
-      width: 260,
+      width: 240,
       margin: 1,
-      color: { dark: '#0b0e1a', light: '#ffffff' },
+      color: { dark: '#111312', light: '#ffffff' },
     })
       .then(setQrDataUrl)
       .catch(() => {});
@@ -135,7 +139,13 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onGameA
         setPlayers(list);
         telemetry.syncPlayers(list);
       },
-      onError: (err) => setError(err?.message || 'Connection error'),
+      onExistingActiveGame: (ag) => {
+        if (ag?.gameId) {
+          setSelectedGameId(ag.gameId);
+          setActiveNativeGame(ag);
+        }
+      },
+      onError: (err) => setError(err?.message || t(lang, 'connectionError')),
     });
     netRef.current = net;
     return () => {
@@ -202,7 +212,7 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onGameA
       });
       setLaunching(false);
     } catch (err) {
-      setError(err?.message || 'Failed to launch');
+      setError(err?.message || t(lang, 'launchFailed'));
       setLaunching(false);
     }
   };
@@ -249,42 +259,42 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onGameA
             <RefreshCw size={15} /> {t(lang, 'newRoom')}
           </button>
           <LangToggle lang={lang} onChange={onLangChange} />
-          <FullscreenBtn />
+          <FullscreenBtn lang={lang} />
         </div>
       </header>
 
       {showHighlights && (
-        <div className="panel" style={{ marginBottom: '1rem', borderColor: '#FFD166' }}>
-          <div className="section-head" style={{ justifyContent: 'space-between', width: '100%' }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Film size={18} color="#FFD166" />
-              <h3 style={{ margin: 0 }}>{lang === 'fr' ? 'Récap de la soirée' : 'Tonight’s Highlight Reel'}</h3>
+        <div className="panel highlights-drawer">
+          <div className="section-head highlights-head">
+            <span className="highlights-title-wrap">
+              <Film size={17} color="#e59f3c" />
+              <h3>{lang === 'fr' ? 'Récap de la soirée' : 'Tonight’s Highlight Reel'}</h3>
             </span>
-            <div style={{ display: 'flex', gap: '0.5rem' }}>
-              <button className="ghost-btn" onClick={() => clearHighlights(roomCode)}>
-                Clear
+            <div className="highlights-actions">
+              <button type="button" className="ghost-btn" onClick={() => clearHighlights(roomCode)}>
+                {t(lang, 'clear')}
               </button>
-              <button className="ghost-btn" onClick={() => setShowHighlights(false)}>
+              <button
+                type="button"
+                className="ghost-btn"
+                onClick={() => setShowHighlights(false)}
+                title={t(lang, 'close')}
+                aria-label={t(lang, 'close')}
+              >
                 <X size={15} />
               </button>
             </div>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '0.65rem', marginTop: '0.75rem' }}>
+          <div className="highlights-grid">
             {highlights.map((h, i) => (
               <div
                 key={`${h.ts}-${i}`}
-                style={{
-                  padding: '0.75rem 0.9rem',
-                  borderRadius: 12,
-                  background: 'rgba(255,255,255,0.04)',
-                  borderLeft: `3px solid ${h.color || '#FFD166'}`,
-                }}
+                className="highlight-card"
+                style={{ '--hl-color': h.color || '#e59f3c' }}
               >
-                <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#94a3b8', textTransform: 'uppercase' }}>
-                  {h.gameName}
-                </div>
-                <div style={{ fontWeight: 800, marginTop: '0.2rem' }}>{h.title}</div>
-                {h.detail && <div style={{ fontSize: '0.82rem', color: '#FFD166', marginTop: '0.15rem' }}>{h.detail}</div>}
+                <div className="highlight-game">{h.gameName}</div>
+                <div className="highlight-title">{h.title}</div>
+                {h.detail && <div className="highlight-detail">{h.detail}</div>}
               </div>
             ))}
           </div>
@@ -302,7 +312,14 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onGameA
             <p className="muted-sm">{t(lang, 'scanToJoin')}</p>
             {qrDataUrl && (
               <div className="qr-frame">
-                <img src={qrDataUrl} alt={`QR for room ${roomCode}`} />
+                <img
+                  src={qrDataUrl}
+                  alt={
+                    lang === 'fr'
+                      ? `Code QR pour le salon ${roomCode}`
+                      : `QR code for room ${roomCode}`
+                  }
+                />
               </div>
             )}
           </div>
@@ -328,22 +345,25 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onGameA
                       <span className="player-dot" style={{ background: p.color || '#3A86FF' }} />
                       <span className="player-name">
                         {isChamp && (
-                          <Crown
-                            size={14}
-                            color="#e59f3c"
-                            style={{ marginRight: 5, verticalAlign: '-2px' }}
-                            title="Defending Champ"
-                          />
+                          <span
+                            className="champ-crown"
+                            title={t(lang, 'defendingChamp')}
+                            aria-label={t(lang, 'defendingChamp')}
+                          >
+                            <Crown size={14} color="#e59f3c" />
+                          </span>
                         )}
                         {p.name}
                       </span>
                       <button
+                        type="button"
                         className="kick-btn"
                         onClick={() => {
                           telemetryRef.current?.recordKick(p);
                           netRef.current?.kickPlayer(p.id);
                         }}
-                        title="Remove"
+                        title={t(lang, 'remove')}
+                        aria-label={t(lang, 'remove')}
                       >
                         <X size={14} />
                       </button>
@@ -416,8 +436,8 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onGameA
                   }}
                 >
                   <div className="game-card-top">
-                    <div className="game-icon" style={{ background: `${g.accent}22`, color: g.accent }}>
-                      <Icon size={24} />
+                    <div className="game-icon">
+                      <Icon size={19} />
                     </div>
                     <span className="players-pill">
                       {g.players} {t(lang, 'playersCount')}
@@ -431,21 +451,71 @@ export default function HostLobby({ initialRoomCode, lang, onLangChange, onGameA
           </div>
 
           <div className="settings-box" style={{ '--accent': selectedGame.accent }}>
-            <div className="launch-bar" style={{ marginTop: 0 }}>
-              {players.length === 0 && (
-                <span className="muted-sm">{t(lang, 'needPlayers')}</span>
-              )}
+            {Array.isArray(selectedGame.settingsSchema) && selectedGame.settingsSchema.length > 0 && (
+              <div className="settings-rows">
+                {selectedGame.settingsSchema.map((field) => {
+                  const activeVal = currentSettings[field.key];
+                  const isMulti = Boolean(field.multiSelect);
+                  const activeArr = isMulti
+                    ? Array.isArray(activeVal)
+                      ? activeVal
+                      : field.options.map((o) => o.value)
+                    : [];
+                  return (
+                    <div key={field.key} className="setting-row">
+                      <span className="setting-label">
+                        {field.label?.[lang] || field.label?.en || field.key}
+                      </span>
+                      <div className="seg-group">
+                        {field.options.map((opt) => {
+                          const isSelectedOpt = isMulti
+                            ? activeArr.includes(opt.value)
+                            : activeVal === opt.value;
+                          return (
+                            <button
+                              key={String(opt.value)}
+                              type="button"
+                              className={`seg-btn ${isSelectedOpt ? 'active' : ''}`}
+                              onClick={() => {
+                                if (!isMulti) {
+                                  handleSettingChange(field.key, opt.value);
+                                  return;
+                                }
+                                const exists = activeArr.includes(opt.value);
+                                if (exists && activeArr.length <= 1) return;
+                                const nextArr = exists
+                                  ? activeArr.filter((v) => v !== opt.value)
+                                  : [...activeArr, opt.value];
+                                handleSettingChange(field.key, nextArr);
+                              }}
+                            >
+                              {opt.label?.[lang] || opt.label?.en || String(opt.value)}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            <div className="launch-bar">
+              <div className="launch-bar-meta">
+                {players.length === 0 && (
+                  <span className="muted-sm">{t(lang, 'needPlayers')}</span>
+                )}
+              </div>
               <button
                 type="button"
                 className="launch-btn"
-                style={{ background: selectedGame.accent }}
                 disabled={launching}
                 onClick={() => handleLaunch()}
               >
-                <Play size={20} fill="currentColor" />
+                <Play size={18} fill="currentColor" />
                 {launching
                   ? t(lang, 'launching')
-                  : `${t(lang, 'launchGame')}: ${selectedGame.name[lang]}`}
+                  : `${t(lang, 'launchGame')}: ${selectedGame.name[lang] || selectedGame.name.en}`}
               </button>
             </div>
           </div>

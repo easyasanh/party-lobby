@@ -53,10 +53,11 @@ export function clearSession() {
 }
 
 export class LobbyHostNet {
-  constructor({ roomCode, selectedGameId, onPlayersChange, onError }) {
+  constructor({ roomCode, selectedGameId, onPlayersChange, onExistingActiveGame, onError }) {
     this.roomCode = roomCode.toUpperCase();
     this.selectedGameId = selectedGameId;
     this.onPlayersChange = onPlayersChange;
+    this.onExistingActiveGame = onExistingActiveGame;
     this.onError = onError;
     this.destroyed = false;
     this.unsubs = [];
@@ -69,21 +70,26 @@ export class LobbyHostNet {
       const metaRef = ref(db, `lobbies/${this.roomCode}/meta`);
       const playersRef = ref(db, `lobbies/${this.roomCode}/players`);
 
-      // Preserve existing players if host is returning from a game!
+      // Preserve existing players and active game if host refreshes mid-game!
       const snap = await get(lobbyRef);
       if (this.destroyed) return;
 
       if (snap.exists()) {
-        await update(lobbyRef, {
-          meta: {
-            roomCode: this.roomCode,
-            hostOnline: true,
-            selectedGameId: this.selectedGameId,
-            updatedAt: Date.now(),
-          },
-          launch: null,
-          activeGame: null,
-        });
+        const existing = snap.val() || {};
+        const existingActive = existing.activeGame || null;
+        const patch = {
+          'meta/roomCode': this.roomCode,
+          'meta/hostOnline': true,
+          'meta/selectedGameId': existing.meta?.selectedGameId || this.selectedGameId,
+          'meta/updatedAt': Date.now(),
+        };
+        if (!existingActive) {
+          patch.launch = null;
+        }
+        await update(lobbyRef, patch);
+        if (existingActive && !this.destroyed) {
+          this.onExistingActiveGame?.(existingActive);
+        }
       } else {
         await set(lobbyRef, {
           meta: {
@@ -159,9 +165,16 @@ export class LobbyHostNet {
     );
   }
 
+  async clearActiveGame() {
+    return this.stopNativeGame();
+  }
+
   async stopNativeGame() {
     if (this.destroyed) return;
-    await set(ref(db, `lobbies/${this.roomCode}/activeGame`), null).catch(() => {});
+    await update(ref(db, `lobbies/${this.roomCode}`), {
+      activeGame: null,
+      launch: null,
+    }).catch(() => {});
   }
 
   destroy() {
@@ -204,6 +217,7 @@ export class LobbyClientNet {
     this.onKicked = onKicked;
 
     this.destroyed = false;
+    this.kicked = false;
     this.unsubs = [];
     this.joinedOnce = false;
     this.connectedAt = Date.now();
@@ -256,7 +270,10 @@ export class LobbyClientNet {
         if (this.destroyed) return;
         if (cSnap.val()) {
           this.onStatusChange?.('connected');
-          update(playerRef, { connected: true }).catch(() => {});
+          if (!this.kicked) {
+            onDisconnect(playerRef).update({ connected: false }).catch(() => {});
+            update(playerRef, { connected: true }).catch(() => {});
+          }
         } else {
           this.onStatusChange?.('reconnecting');
         }
@@ -274,6 +291,8 @@ export class LobbyClientNet {
         if (this.destroyed) return;
         const val = pSnap.val() || {};
         if (this.joinedOnce && !val[this.playerId]) {
+          this.kicked = true;
+          onDisconnect(playerRef).cancel().catch(() => {});
           this.destroy();
           this.onKicked?.();
           return;
@@ -312,7 +331,7 @@ export class LobbyClientNet {
 
   updateLang(newLang) {
     this.lang = newLang;
-    if (this.destroyed) return;
+    if (this.destroyed || this.kicked) return;
     const playerRef = ref(db, `lobbies/${this.roomCode}/players/${this.playerId}`);
     update(playerRef, { lang: newLang }).catch(() => {});
   }
@@ -320,6 +339,7 @@ export class LobbyClientNet {
   leave() {
     if (this.destroyed) return;
     const playerRef = ref(db, `lobbies/${this.roomCode}/players/${this.playerId}`);
+    onDisconnect(playerRef).cancel().catch(() => {});
     remove(playerRef).catch(() => {});
     this.destroy();
   }

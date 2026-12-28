@@ -18,6 +18,7 @@ import {
   EyeOff,
   Sparkles,
   MessageSquare,
+  Clock,
 } from 'lucide-react';
 import { db, sanitizeForRtdb } from '../net/firebaseConfig';
 
@@ -37,7 +38,7 @@ const WORD_BANK = [
   ['Queue', 'File'],
   ['Flat', 'Appartement'],
   ['Boot', 'Botte'],
-  ['Pound', 'Livre'],
+  ['Pound', 'Sterling'],
   ['Cricket', 'Cricket'],
   ['Chip', 'Jeton'],
   ['Shadow', 'Ombre'],
@@ -91,7 +92,7 @@ const WORD_BANK = [
   ['Boat', 'Bateau'],
   ['Bolt', 'Boulon'],
   ['Bomb', 'Bombe'],
-  ['Bond', 'Lien'],
+  ['Bond', 'Pacte'],
   ['Bone', 'Os'],
   ['Book', 'Livre'],
   ['Bottle', 'Bouteille'],
@@ -114,7 +115,7 @@ const WORD_BANK = [
   ['Canal', 'Canal'],
   ['Candle', 'Bougie'],
   ['Cannon', 'Canon'],
-  ['Canvas', 'Toile'],
+  ['Canvas', 'Tableau'],
   ['Cap', 'Casquette'],
   ['Cape', 'Cap'],
   ['Capital', 'Capitale'],
@@ -184,7 +185,7 @@ const WORD_BANK = [
   ['Dance', 'Danse'],
   ['Date', 'Date'],
   ['Day', 'Jour'],
-  ['Deck', 'Pont'],
+  ['Deck', 'Terrasse'],
   ['Deer', 'Cerf'],
   ['Desert', 'Désert'],
   ['Detective', 'Détective'],
@@ -277,7 +278,7 @@ const WORD_BANK = [
   ['Hall', 'Hall'],
   ['Hammer', 'Marteau'],
   ['Hand', 'Main'],
-  ['Harbour', 'Port'],
+  ['Harbour', 'Havre'],
   ['Hat', 'Chapeau'],
   ['Head', 'Tête'],
   ['Heart', 'Cœur'],
@@ -305,7 +306,7 @@ const WORD_BANK = [
   ['Ivory', 'Ivoire'],
   ['Jack', 'Valet'],
   ['Jacket', 'Veste'],
-  ['Jail', 'Prison'],
+  ['Jail', 'Cachot'],
   ['Jam', 'Confiture'],
   ['Japan', 'Japon'],
   ['Jazz', 'Jazz'],
@@ -339,7 +340,7 @@ const WORD_BANK = [
   ['Lift', 'Ascenseur'],
   ['Light', 'Lumière'],
   ['Lightning', 'Foudre'],
-  ['Lime', 'Citron'],
+  ['Lime', 'Citron vert'],
   ['Line', 'Ligne'],
   ['Link', 'Lien'],
   ['Lion', 'Lion'],
@@ -352,7 +353,7 @@ const WORD_BANK = [
   ['Machine', 'Machine'],
   ['Magic', 'Magie'],
   ['Mail', 'Courrier'],
-  ['Map', 'Carte'],
+  ['Map', 'Plan'],
   ['Marble', 'Marbre'],
   ['March', 'Marche'],
   ['Market', 'Marché'],
@@ -370,7 +371,7 @@ const WORD_BANK = [
   ['Missile', 'Missile'],
   ['Model', 'Modèle'],
   ['Mole', 'Taupe'],
-  ['Money', 'Argent'],
+  ['Money', 'Espèces'],
   ['Monster', 'Monstre'],
   ['Moon', 'Lune'],
   ['Moscow', 'Moscou'],
@@ -410,7 +411,7 @@ const WORD_BANK = [
   ['Pass', 'Passe'],
   ['Passport', 'Passeport'],
   ['Pavement', 'Trottoir'],
-  ['Peak', 'Sommet'],
+  ['Peak', 'Pic'],
   ['Pearl', 'Perle'],
   ['Pen', 'Stylo'],
   ['Penguin', 'Pingouin'],
@@ -421,7 +422,7 @@ const WORD_BANK = [
   ['Pilot', 'Pilote'],
   ['Pin', 'Épingle'],
   ['Pine', 'Pin'],
-  ['Pink', 'Rose'],
+  ['Pink', 'Fuchsia'],
   ['Pipe', 'Tuyau'],
   ['Pirate', 'Pirate'],
   ['Pistol', 'Pistolet'],
@@ -429,7 +430,7 @@ const WORD_BANK = [
   ['Planet', 'Planète'],
   ['Plant', 'Plante'],
   ['Plate', 'Assiette'],
-  ['Play', 'Pièce'],
+  ['Play', 'Spectacle'],
   ['Plot', 'Complot'],
   ['Plug', 'Prise'],
   ['Pocket', 'Poche'],
@@ -467,7 +468,7 @@ const WORD_BANK = [
   ['Rock', 'Rocher'],
   ['Rocket', 'Fusée'],
   ['Rome', 'Rome'],
-  ['Room', 'Pièce'],
+  ['Room', 'Chambre'],
   ['Root', 'Racine'],
   ['Rope', 'Corde'],
   ['Rose', 'Rose'],
@@ -479,7 +480,7 @@ const WORD_BANK = [
   ['Rugby', 'Rugby'],
   ['Ruler', 'Règle'],
   ['Saddle', 'Selle'],
-  ['Safe', 'Coffre'],
+  ['Safe', 'Coffre-fort'],
   ['Sail', 'Voile'],
   ['Satellite', 'Satellite'],
   ['Saw', 'Scie'],
@@ -506,7 +507,7 @@ const WORD_BANK = [
   ['Silk', 'Soie'],
   ['Silver', 'Argent'],
   ['Sink', 'Évier'],
-  ['Siren', 'Sirène'],
+  ['Siren', 'Gyrophare'],
   ['Skate', 'Patin'],
   ['Skeleton', 'Squelette'],
   ['Ski', 'Ski'],
@@ -536,7 +537,7 @@ const WORD_BANK = [
   ['Square', 'Carré'],
   ['Squid', 'Calmar'],
   ['Stadium', 'Stade'],
-  ['Staff', 'Bâton'],
+  ['Staff', 'Personnel'],
   ['Stage', 'Scène'],
   ['Stamp', 'Timbre'],
   ['Star', 'Étoile'],
@@ -586,7 +587,7 @@ const WORD_BANK = [
   ['Tie', 'Cravate'],
   ['Tiger', 'Tigre'],
   ['Time', 'Temps'],
-  ['Tin', 'Boîte'],
+  ['Tin', 'Étain'],
   ['Tokyo', 'Tokyo'],
   ['Top', 'Sommet'],
   ['Tornado', 'Tornade'],
@@ -598,7 +599,7 @@ const WORD_BANK = [
   ['Treasure', 'Trésor'],
   ['Tree', 'Arbre'],
   ['Triangle', 'Triangle'],
-  ['Trick', 'Tour'],
+  ['Trick', 'Ruse'],
   ['Trip', 'Voyage'],
   ['Trophy', 'Trophée'],
   ['Trumpet', 'Trompette'],
@@ -614,7 +615,7 @@ const WORD_BANK = [
   ['Valley', 'Vallée'],
   ['Vampire', 'Vampire'],
   ['Vault', 'Voûte'],
-  ['Veil', 'Voile'],
+  ['Veil', 'Voilette'],
   ['Venice', 'Venise'],
   ['Venus', 'Vénus'],
   ['Viking', 'Viking'],
@@ -641,7 +642,7 @@ const WORD_BANK = [
   ['Wine', 'Vin'],
   ['Wing', 'Aile'],
   ['Winter', 'Hiver'],
-  ['Wire', 'Fil'],
+  ['Wire', 'Fil de fer'],
   ['Witch', 'Sorcière'],
   ['Wizard', 'Sorcier'],
   ['Wolf', 'Loup'],
@@ -681,16 +682,17 @@ const UI = {
     noPlayersYet: 'Waiting for players to pick a team...',
     soloNote: 'Solo or pass-and-play ready: host can click cards directly on the board.',
     cluePhaseTitle: 'SPYMASTER CLUE',
-    waitingForClue: 'Waiting for {who} to send a clue...',
-    skipClueVerbal: 'Skip Clue (Verbal)',
+    waitingForClue: 'Waiting for {who}...',
+    skipClueVerbal: 'Skip Clue',
+    skipClueVerbalFull: 'Skip Clue (Verbal)',
     verbalClueLabel: 'VERBAL CLUE',
     yourClueTurn: 'YOUR TURN: GIVE A CLUE',
     clueWordLabel: 'One-Word Clue',
-    clueCountLabel: 'Number of Words',
+    clueCountLabel: 'Number of Words (0 = Unlimited)',
     sendClue: 'Send Clue',
     clueInvalid: 'Enter a single word with no spaces.',
-    guessesRemaining: '{n} guesses left',
-    unlimitedGuesses: 'Unlimited guesses',
+    guessesRemaining: '{n} left',
+    unlimitedGuesses: 'Unlimited',
     endTurn: 'End Turn',
     tapToReveal: 'Tap any unrevealed word to guess',
     hostCanClick: 'Operatives tap on phones, or host clicks a word here',
@@ -715,7 +717,7 @@ const UI = {
     winReasonAssassin: 'The opposition triggered the Assassin!',
     newBoardSameTeams: 'New Board (Same Teams)',
     switchTeams: 'Switch Teams & Roles',
-    exitMidGame: 'Change Teams / Roles',
+    exitMidGame: 'Teams / Roles',
     resetTeamsRoles: 'Reset Teams & Roles',
     makeSpymaster: 'Make Spymaster',
     makeGuesser: 'Make Guesser',
@@ -726,12 +728,13 @@ const UI = {
     noCluesYet: 'No clues yet',
     mute: 'Mute',
     unmute: 'Unmute',
+    timeUp: 'TIME UP',
     yourTeamLabel: 'Your Team',
     pickTeamPhonePrompt: 'Choose your team below to join the match.',
     spymasterAssigned: 'Spymaster locked in',
     noSpymaster: 'Auto-assigned on start',
     operativeStandby: 'Operative Mode',
-    operativeWaitingClue: 'Watch the big screen for {who}...',
+    operativeWaitingClue: 'Watch The Big Screen for {who}...',
     operativeGuessPrompt: 'Tap a word below to reveal it for {team}!',
     spymasterWatchGuess: '{who} guessing! Stay poker-faced.',
     revealedTag: 'Revealed',
@@ -758,16 +761,17 @@ const UI = {
     noPlayersYet: 'En attente des joueurs...',
     soloNote: 'Mode solo ou plateau partagé prêt : l’hôte peut cliquer directement sur les cartes.',
     cluePhaseTitle: 'INDICE DU MAÎTRE-ESPION',
-    waitingForClue: 'En attente de l’indice de {who}...',
-    skipClueVerbal: 'Passer (Indice oral)',
+    waitingForClue: 'Attente de {who}...',
+    skipClueVerbal: 'Indice oral',
+    skipClueVerbalFull: 'Passer (Indice oral)',
     verbalClueLabel: 'INDICE ORAL',
     yourClueTurn: 'À TOI : DONNE UN INDICE',
     clueWordLabel: 'Indice (un seul mot)',
-    clueCountLabel: 'Nombre de mots',
+    clueCountLabel: 'Nombre de mots (0 = Illimité)',
     sendClue: 'Envoyer l’indice',
     clueInvalid: 'Entre un seul mot sans espace.',
-    guessesRemaining: '{n} essais restants',
-    unlimitedGuesses: 'Essais illimités',
+    guessesRemaining: '{n} rest.',
+    unlimitedGuesses: 'Illimité',
     endTurn: 'Fin du tour',
     tapToReveal: 'Touche un mot non révélé pour deviner',
     hostCanClick: 'Les agents votent sur mobile, ou l’hôte clique ici',
@@ -792,7 +796,7 @@ const UI = {
     winReasonAssassin: 'L’adversaire a déclenché l’Assassin !',
     newBoardSameTeams: 'Nouveau plateau (Mêmes équipes)',
     switchTeams: 'Changer équipes & rôles',
-    exitMidGame: 'Changer équipes / rôles',
+    exitMidGame: 'Équipes / Rôles',
     resetTeamsRoles: 'Réinitialiser équipes',
     makeSpymaster: 'Maître-Espion',
     makeGuesser: 'Devineur',
@@ -803,12 +807,13 @@ const UI = {
     noCluesYet: 'Aucun indice',
     mute: 'Muet',
     unmute: 'Son',
+    timeUp: 'TEMPS ÉCOULÉ',
     yourTeamLabel: 'Ton équipe',
     pickTeamPhonePrompt: 'Choisis ton équipe ci-dessous pour rejoindre la partie.',
     spymasterAssigned: 'Maître-Espion prêt',
-    noSpymaster: 'Choisi auto au départ',
+    noSpymaster: 'Auto au départ',
     operativeStandby: 'Mode Agent',
-    operativeWaitingClue: 'Regarde le grand écran pour l’indice de {who}...',
+    operativeWaitingClue: 'Regarde le grand écran pour {who}...',
     operativeGuessPrompt: 'Touche un mot ci-dessous pour {team} !',
     spymasterWatchGuess: '{who} devine ! Garde ton sang-froid.',
     revealedTag: 'Révélé',
@@ -864,17 +869,17 @@ async function translateClueWord(word, fromLang = 'en') {
           const terms = Array.isArray(group?.[1]) ? group[1] : [];
           let addedForPos = 0;
           for (const term of terms) {
-            if (meanings.length >= 4 || addedForPos >= 2) break;
+            if (meanings.length >= 3 || addedForPos >= 2) break;
             const before = meanings.length;
             addMeaning(term);
             if (meanings.length > before) addedForPos += 1;
           }
-          if (meanings.length >= 4) break;
+          if (meanings.length >= 3) break;
         }
       }
 
       if (meanings.length > 0) {
-        translated = meanings.slice(0, 4).join(' / ');
+        translated = meanings.slice(0, 3).join(' / ');
       }
     }
   } catch {
@@ -1018,6 +1023,10 @@ function createSoundPlayer() {
     tap: () => {
       tone(600, 0.05, 'sine', 0.05, 0);
     },
+    buzzer: () => {
+      tone(330, 0.16, 'triangle', 0.09, 0);
+      tone(261.63, 0.28, 'triangle', 0.09, 0.16);
+    },
   };
 }
 
@@ -1037,48 +1046,60 @@ const STYLES = `
   min-height: 100%;
   width: 100%;
   background-color: #14453a;
-  background-image: radial-gradient(rgba(244, 235, 217, 0.11) 1.5px, transparent 1.5px);
-  background-size: 20px 20px;
+  background-image: radial-gradient(rgba(17, 19, 18, 0.22) 1.1px, transparent 1.1px);
+  background-size: 9px 9px;
   color: #f4ebd9;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Outfit', 'Space Grotesk', system-ui, -apple-system, sans-serif;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  padding: 10px 14px 20px;
+  padding: 8px 12px 18px;
   position: relative;
+}
+
+.cn-root.cn-is-host {
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  padding: 6px 14px 8px;
 }
 
 .cn-root *, .cn-root *::before, .cn-root *::after {
   box-sizing: border-box;
 }
 
-/* Slim transparent HUD strip (no double topbar) */
+/* Slim HUD strip (Phones & Setup) */
 .cn-hud {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 6px 2px 10px;
+  gap: 8px;
+  padding: 2px 0 8px;
   flex-wrap: wrap;
+  flex-shrink: 0;
 }
 
 .cn-hud-scores {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .cn-score-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 5px 11px;
+  gap: 6px;
+  padding: 4px 9px;
   border: 2px solid #111312;
+  border-radius: 4px;
   box-shadow: 3px 3px 0 #111312;
+  font-family: 'Space Grotesk', 'Outfit', sans-serif;
   font-weight: 900;
-  font-size: 14px;
+  font-size: 13px;
   letter-spacing: 0.03em;
   text-transform: uppercase;
+  white-space: nowrap;
   transition: transform 0.15s ease, opacity 0.15s ease;
 }
 
@@ -1088,74 +1109,234 @@ const STYLES = `
 }
 
 .cn-score-pill.is-ochre {
-  background: #2563eb;
+  background: #1f5699;
   color: #f4ebd9;
 }
 
 .cn-score-pill.is-active {
-  transform: translateY(-2px);
-  outline: 2px solid #f4ebd9;
+  outline: 2px solid #e59f3c;
   outline-offset: 2px;
 }
 
 .cn-score-num {
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1;
-  font-weight: 950;
+  font-weight: 900;
 }
 
 .cn-turn-banner {
   background: #111312;
   color: #f4ebd9;
   border: 2px solid #111312;
+  border-radius: 4px;
   box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
-  padding: 6px 14px;
+  padding: 4px 10px;
+  font-family: 'Space Grotesk', 'Outfit', sans-serif;
   font-weight: 900;
-  font-size: 13px;
-  letter-spacing: 0.07em;
+  font-size: 12px;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
+  min-width: 0;
+  max-width: 245px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cn-turn-banner > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .cn-turn-dot {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   border: 1.5px solid #f4ebd9;
   display: inline-block;
+  flex-shrink: 0;
 }
 
 .cn-turn-dot.is-crimson { background: #d64545; }
-.cn-turn-dot.is-ochre { background: #2563eb; }
+.cn-turn-dot.is-ochre { background: #1f5699; }
+
+.cn-timer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 4px;
+  border: 2px solid #111312;
+  background: #e59f3c;
+  color: #111312;
+  font-family: 'Space Grotesk', 'Outfit', monospace;
+  font-weight: 900;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 2px 2px 0 #111312;
+}
+
+.cn-timer-pill.is-urgent {
+  background: #d64545;
+  color: #f4ebd9;
+}
+
+.cn-timer-pill.is-expired {
+  background: #d64545;
+  color: #f4ebd9;
+  animation: cnPulse 0.9s infinite alternate;
+}
+
+@keyframes cnPulse {
+  from { opacity: 1; }
+  to { opacity: 0.55; }
+}
 
 .cn-mute-btn {
   background: #111312;
   color: #f4ebd9;
   border: 2px solid #111312;
+  border-radius: 4px;
   box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
-  padding: 6px 10px;
+  padding: 5px 9px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  gap: 5px;
+  font-family: 'Space Grotesk', 'Outfit', sans-serif;
   font-weight: 800;
-  font-size: 12px;
+  font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cn-mute-btn.is-icon-only {
+  width: 32px;
+  height: 32px;
+  padding: 0;
 }
 
 .cn-mute-btn:hover {
   background: #1e2220;
+  border-color: #e59f3c;
+  color: #e59f3c;
 }
+
+/* MERGED SINGLE COMPACT HOST PLAYING BAR (<= 54px) */
+.cn-host-bar {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto 8px;
+  height: 52px;
+  min-height: 48px;
+  max-height: 54px;
+  padding: 4px 10px;
+  background: #0d3129;
+  border: 2px solid #111312;
+  border-left: 6px solid #d64545;
+  border-radius: 4px;
+  box-shadow: 4px 4px 0 #111312;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.cn-host-bar.is-ochre {
+  border-left-color: #1f5699;
+}
+
+.cn-host-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.cn-host-bar-center {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+
+.cn-host-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.cn-host-waiting {
+  font-family: 'Space Grotesk', 'Outfit', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  color: #f4ebd9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cn-host-clue-word {
+  font-family: 'Space Grotesk', 'Outfit', sans-serif;
+  font-size: clamp(18px, 2.2vw, 26px);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #f4ebd9;
+  line-height: 1.05;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 440px;
+}
+
+.cn-clue-alts {
+  font-size: 0.65em;
+  opacity: 0.72;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.cn-clue-num-sm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 7px;
+  font-family: 'Space Grotesk', 'Outfit', sans-serif;
+  font-size: 17px;
+  font-weight: 900;
+  border: 2px solid #111312;
+  border-radius: 4px;
+  box-shadow: 2px 2px 0 #111312;
+  flex-shrink: 0;
+}
+
+.cn-clue-num-sm.is-crimson { background: #d64545; color: #f4ebd9; }
+.cn-clue-num-sm.is-ochre { background: #1f5699; color: #f4ebd9; }
 
 /* Panels & Cut-paper Buttons */
 .cn-panel {
-  background: #111312;
+  background: #0d3129;
   border: 2px solid #111312;
-  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.42);
-  padding: 16px;
+  border-radius: 4px;
+  box-shadow: 4px 4px 0 #111312;
+  padding: 14px;
   color: #f4ebd9;
 }
 
@@ -1163,18 +1344,28 @@ const STYLES = `
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 11px 18px;
+  gap: 7px;
+  padding: 10px 16px;
   border: 2px solid #111312;
-  box-shadow: 3px 3px 0 #111312;
+  border-radius: 4px;
+  box-shadow: 4px 4px 0 #111312;
+  font-family: 'Space Grotesk', 'Outfit', sans-serif;
   font-weight: 900;
-  font-size: 14px;
+  font-size: 13px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   cursor: pointer;
+  white-space: nowrap;
   transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.12s ease;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+.cn-btn-sm {
+  padding: 5px 10px;
+  font-size: 11.5px;
+  box-shadow: 2px 2px 0 #111312;
+  gap: 5px;
 }
 
 .cn-btn:active:not(:disabled) {
@@ -1193,8 +1384,13 @@ const STYLES = `
 }
 
 .cn-btn-ochre {
-  background: #2563eb;
+  background: #1f5699;
   color: #f4ebd9;
+}
+
+.cn-btn-gold {
+  background: #e59f3c;
+  color: #111312;
 }
 
 .cn-btn-cream {
@@ -1203,9 +1399,9 @@ const STYLES = `
 }
 
 .cn-btn-ink {
-  background: #1d2220;
+  background: #111312;
   color: #f4ebd9;
-  border-color: #f4ebd9;
+  border-color: #111312;
 }
 
 .cn-btn-ghost {
@@ -1219,59 +1415,77 @@ const STYLES = `
 .cn-setup-wrap {
   max-width: 1020px;
   width: 100%;
-  margin: 8px auto 0;
+  margin: 4px auto 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .cn-setup-header {
   text-align: center;
-  padding: 14px 16px;
-  background: #111312;
+  padding: 12px 16px;
+  background: #0d3129;
   border: 2px solid #111312;
-  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.4);
+  border-radius: 4px;
+  box-shadow: 4px 4px 0 #111312;
+  position: relative;
 }
 
 .cn-setup-title {
   margin: 0;
-  font-size: clamp(22px, 3.6vw, 34px);
-  font-weight: 950;
-  letter-spacing: 0.08em;
+  font-family: 'Space Grotesk', 'Outfit', sans-serif;
+  font-size: clamp(20px, 3vw, 30px);
+  font-weight: 900;
+  letter-spacing: 0.06em;
   color: #f4ebd9;
 }
 
 .cn-setup-sub {
-  margin: 6px 0 0;
-  font-size: 14px;
+  margin: 4px 0 0;
+  font-size: 13.5px;
   color: #c8d5ce;
 }
 
 .cn-teams-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 12px;
 }
 
 .cn-team-box {
-  background: #111312;
+  background: #0d3129;
   border: 2px solid #111312;
-  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.4);
+  border-radius: 4px;
+  box-shadow: 4px 4px 0 #111312;
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
 
 .cn-team-box-head {
-  padding: 12px 14px;
+  padding: 10px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-weight: 950;
-  font-size: 16px;
-  letter-spacing: 0.06em;
+  gap: 8px;
+  font-family: 'Space Grotesk', 'Outfit', sans-serif;
+  font-weight: 900;
+  font-size: 15px;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   border-bottom: 2px solid #111312;
+  white-space: nowrap;
+}
+
+.cn-team-head-status {
+  font-size: 11px;
+  font-weight: 800;
+  opacity: 0.92;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .cn-team-box-head.is-crimson {
@@ -1280,16 +1494,16 @@ const STYLES = `
 }
 
 .cn-team-box-head.is-ochre {
-  background: #2563eb;
+  background: #1f5699;
   color: #f4ebd9;
 }
 
 .cn-team-list {
-  padding: 12px 14px;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  min-height: 110px;
+  gap: 7px;
+  min-height: 96px;
 }
 
 .cn-member-row {
@@ -1297,9 +1511,10 @@ const STYLES = `
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 10px;
-  background: #1a211e;
-  border: 1.5px solid rgba(244, 235, 217, 0.16);
+  padding: 7px 10px;
+  background: #14453a;
+  border: 2px solid #111312;
+  border-radius: 4px;
 }
 
 .cn-member-name {
@@ -1307,13 +1522,14 @@ const STYLES = `
   align-items: center;
   gap: 8px;
   font-weight: 800;
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .cn-member-dot {
   width: 10px;
   height: 10px;
   border-radius: 50%;
+  border: 1.5px solid #111312;
   flex-shrink: 0;
 }
 
@@ -1324,25 +1540,26 @@ const STYLES = `
   padding: 3px 8px;
   font-size: 11px;
   font-weight: 900;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   background: #e59f3c;
   color: #111312;
-  border: 1.5px solid #111312;
+  border: 2px solid #111312;
+  border-radius: 4px;
 }
 
 .cn-mini-action {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: rgba(244, 235, 217, 0.12);
+  background: #111312;
   color: #f4ebd9;
-  border: 1.5px solid rgba(244, 235, 217, 0.28);
+  border: 1.5px solid rgba(244, 235, 217, 0.35);
   padding: 3px 7px;
   font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
-  border-radius: 3px;
+  border-radius: 4px;
   cursor: pointer;
 }
 
@@ -1352,19 +1569,22 @@ const STYLES = `
 }
 
 .cn-unassigned-strip {
-  background: #111312;
-  padding: 10px 14px;
+  background: #0d3129;
+  padding: 9px 12px;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
   border: 2px solid #111312;
+  border-radius: 4px;
+  box-shadow: 4px 4px 0 #111312;
 }
 
 .cn-unassigned-chip {
-  padding: 4px 10px;
-  background: #202a26;
-  border: 1px solid rgba(244, 235, 217, 0.25);
+  padding: 4px 9px;
+  background: #14453a;
+  border: 1.5px solid #111312;
+  border-radius: 4px;
   font-size: 13px;
   font-weight: 700;
 }
@@ -1373,101 +1593,128 @@ const STYLES = `
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
-  margin-top: 4px;
 }
 
-/* GIANT CLUE BAR */
+/* PHONE CLUE BANNER */
 .cn-clue-banner {
   width: 100%;
-  max-width: 1120px;
-  margin: 0 auto 10px;
-  background: #111312;
+  max-width: 1200px;
+  margin: 0 auto 8px;
+  background: #0d3129;
   border: 2px solid #111312;
-  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.4);
-  padding: 10px 16px;
+  border-radius: 4px;
+  box-shadow: 4px 4px 0 #111312;
+  padding: 9px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
 .cn-clue-banner.is-crimson {
-  border-left: 8px solid #d64545;
+  border-left: 6px solid #d64545;
 }
 
 .cn-clue-banner.is-ochre {
-  border-left: 8px solid #2563eb;
+  border-left: 6px solid #1f5699;
 }
 
 .cn-clue-giant {
   display: flex;
-  align-items: baseline;
-  gap: 12px;
-  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
 }
 
 .cn-clue-word {
-  font-size: clamp(24px, 4.2vw, 42px);
-  font-weight: 950;
-  letter-spacing: 0.08em;
+  font-family: 'Space Grotesk', 'Outfit', sans-serif;
+  font-size: clamp(18px, 4.5vw, 26px);
+  font-weight: 900;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #f4ebd9;
-  line-height: 1.05;
+  line-height: 1.08;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .cn-clue-num {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 44px;
-  height: 44px;
-  padding: 0 10px;
-  font-size: 24px;
-  font-weight: 950;
-  border: 2px solid #f4ebd9;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  font-family: 'Space Grotesk', 'Outfit', sans-serif;
+  font-size: 18px;
+  font-weight: 900;
+  border: 2px solid #111312;
+  border-radius: 4px;
+  flex-shrink: 0;
 }
 
 .cn-clue-num.is-crimson { background: #d64545; color: #f4ebd9; }
-.cn-clue-num.is-ochre { background: #2563eb; color: #f4ebd9; border-color: #111312; }
+.cn-clue-num.is-ochre { background: #1f5699; color: #f4ebd9; }
 
 .cn-clue-meta {
-  font-size: 13px;
+  font-family: 'Space Grotesk', 'Outfit', sans-serif;
+  font-size: 12px;
   font-weight: 800;
-  color: #c8d5ce;
+  color: #d6e2db;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
-/* LAST EVENT TOAST */
+/* FLOATING AUTO-DISMISSING TOAST */
 .cn-toast {
   width: 100%;
-  max-width: 1120px;
-  margin: 0 auto 10px;
-  padding: 8px 14px;
+  max-width: 680px;
+  margin: 0 auto 8px;
+  padding: 7px 14px;
+  font-family: 'Space Grotesk', 'Outfit', sans-serif;
   font-weight: 900;
-  font-size: 14px;
+  font-size: 13px;
   letter-spacing: 0.04em;
   border: 2px solid #111312;
-  box-shadow: 3px 3px 0 #111312;
+  border-radius: 4px;
+  box-shadow: 4px 4px 0 #111312;
   text-align: center;
   text-transform: uppercase;
 }
 
+.cn-is-host .cn-toast {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  pointer-events: none;
+  width: auto;
+  max-width: 680px;
+  margin: 0;
+  white-space: nowrap;
+}
+
 .cn-toast.is-crimson { background: #d64545; color: #f4ebd9; }
-.cn-toast.is-ochre { background: #2563eb; color: #f4ebd9; }
+.cn-toast.is-ochre { background: #1f5699; color: #f4ebd9; }
 .cn-toast.is-neutral { background: #5c6b63; color: #f4ebd9; }
-.cn-toast.is-assassin { background: #111312; color: #ff6b6b; border-color: #ff6b6b; }
-.cn-toast.is-info { background: #1d2824; color: #f4ebd9; }
+.cn-toast.is-assassin { background: #111312; color: #ff6b6b; border-color: #d64545; }
+.cn-toast.is-info { background: #0d3129; color: #f4ebd9; }
 
 /* 5x5 BOARD GRID */
 .cn-board-wrap {
   width: 100%;
-  max-width: 1120px;
+  max-width: 1200px;
   margin: 0 auto;
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1476,33 +1723,58 @@ const STYLES = `
 .cn-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
   width: 100%;
+}
+
+.cn-is-host .cn-grid {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .cn-card {
   position: relative;
-  min-height: 82px;
-  padding: 10px 6px;
+  min-height: 68px;
+  padding: 6px 6px;
   background: #f4ebd9;
   color: #111312;
-  border: 2px solid #111312;
-  box-shadow: 3px 3px 0 #111312;
+  border: 2.5px solid #111312;
+  border-radius: 4px;
+  box-shadow: 4px 4px 0 #111312;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
+  font-family: 'Space Grotesk', 'Outfit', sans-serif;
   font-weight: 900;
-  font-size: clamp(13px, 1.8vw, 20px);
-  letter-spacing: 0.05em;
+  font-size: clamp(13px, 1.65vw, 20px);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   word-break: break-word;
   overflow-wrap: anywhere;
-  line-height: 1.15;
+  line-height: 1.12;
   transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.2s ease;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+.cn-is-host .cn-card {
+  min-height: 0;
+  height: 100%;
+  padding: 6px 6px;
+}
+
+/* Stage 1 Whisper Accent: +/-0.6deg tilt ONLY on variable in-game cards */
+.cn-card:nth-child(odd) {
+  transform: rotate(-0.6deg);
+}
+
+.cn-card:nth-child(even) {
+  transform: rotate(0.6deg);
 }
 
 .cn-card.is-clickable {
@@ -1510,13 +1782,14 @@ const STYLES = `
 }
 
 .cn-card.is-clickable:hover {
-  transform: translate(-1px, -2px);
+  transform: translate(-1px, -2px) rotate(0deg);
   box-shadow: 5px 5px 0 #111312;
   background: #fff8e9;
+  z-index: 2;
 }
 
 .cn-card.is-clickable:active {
-  transform: translate(2px, 2px);
+  transform: translate(2px, 2px) rotate(0deg);
   box-shadow: 1px 1px 0 #111312;
 }
 
@@ -1527,7 +1800,7 @@ const STYLES = `
 }
 
 .cn-card.is-ochre {
-  background: #2563eb;
+  background: #1f5699;
   color: #f4ebd9;
 }
 
@@ -1554,7 +1827,7 @@ const STYLES = `
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 .cn-card-word {
@@ -1563,11 +1836,11 @@ const STYLES = `
 }
 
 .cn-card-inner-rule {
-  width: 28px;
+  width: 26px;
   height: 2px;
   background: currentColor;
   opacity: 0.28;
-  margin-top: 5px;
+  margin-top: 4px;
 }
 
 /* SPYMASTER KEYCARD ON PHONE */
@@ -1580,16 +1853,18 @@ const STYLES = `
 
 .cn-key-tile {
   position: relative;
-  min-height: 46px;
+  min-height: 44px;
   padding: 4px 2px;
   border: 2px solid #111312;
+  border-radius: 4px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
+  font-family: 'Space Grotesk', 'Outfit', sans-serif;
   font-weight: 900;
-  font-size: 10.5px;
+  font-size: 10px;
   line-height: 1.1;
   text-transform: uppercase;
   word-break: break-word;
@@ -1602,19 +1877,19 @@ const STYLES = `
 }
 
 .cn-key-tile.is-ochre {
-  background: #2563eb;
+  background: #1f5699;
   color: #f4ebd9;
 }
 
 .cn-key-tile.is-neutral {
-  background: #d9cfb8;
-  color: #2b332f;
+  background: #f4ebd9;
+  color: #111312;
 }
 
 .cn-key-tile.is-assassin {
   background: #111312;
   color: #ff6b6b;
-  border-color: #ff6b6b;
+  border-color: #d64545;
 }
 
 .cn-key-tile.is-revealed {
@@ -1630,33 +1905,37 @@ const STYLES = `
 
 /* SPYMASTER CLUE FORM */
 .cn-clue-form {
-  background: #111312;
+  background: #0d3129;
   border: 2px solid #111312;
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.4);
-  padding: 14px;
+  border-radius: 4px;
+  box-shadow: 4px 4px 0 #111312;
+  padding: 13px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .cn-field-label {
   display: block;
-  font-size: 12px;
+  font-family: 'Space Grotesk', 'Outfit', sans-serif;
+  font-size: 11.5px;
   font-weight: 900;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: #c8d5ce;
-  margin-bottom: 6px;
+  color: #d6e2db;
+  margin-bottom: 5px;
 }
 
 .cn-input {
   width: 100%;
-  padding: 11px 12px;
+  padding: 10px 12px;
+  font-family: 'Space Grotesk', 'Outfit', sans-serif;
   font-size: 16px;
   font-weight: 800;
   background: #f4ebd9;
   color: #111312;
   border: 2px solid #111312;
+  border-radius: 4px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   outline: none;
@@ -1669,40 +1948,48 @@ const STYLES = `
 
 .cn-num-row {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 6px;
 }
 
 .cn-num-btn {
-  padding: 10px 0;
-  font-size: 16px;
-  font-weight: 950;
-  background: #1e2723;
+  padding: 9px 0;
+  font-family: 'Space Grotesk', 'Outfit', sans-serif;
+  font-size: 15px;
+  font-weight: 900;
+  background: #14453a;
   color: #f4ebd9;
-  border: 2px solid rgba(244, 235, 217, 0.25);
+  border: 2px solid #111312;
+  border-radius: 4px;
+  box-shadow: 2px 2px 0 #111312;
   cursor: pointer;
 }
 
+.cn-num-btn.is-inf {
+  grid-column: span 2;
+}
+
 .cn-num-btn.is-selected {
-  background: #f4ebd9;
+  background: #e59f3c;
   color: #111312;
   border-color: #111312;
-  box-shadow: 2px 2px 0 #000;
 }
 
 /* GAME OVER BANNER */
 .cn-gameover-banner {
   width: 100%;
-  max-width: 1120px;
-  margin: 0 auto 12px;
-  padding: 16px 18px;
-  border: 2px solid #111312;
-  box-shadow: 5px 5px 0 #111312;
+  max-width: 1200px;
+  margin: 0 auto 8px;
+  padding: 10px 14px;
+  border: 2.5px solid #111312;
+  border-radius: 4px;
+  box-shadow: 4px 4px 0 #111312;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
   flex-wrap: wrap;
+  flex-shrink: 0;
 }
 
 .cn-gameover-banner.is-crimson {
@@ -1711,37 +1998,54 @@ const STYLES = `
 }
 
 .cn-gameover-banner.is-ochre {
-  background: #2563eb;
+  background: #1f5699;
   color: #f4ebd9;
 }
 
 .cn-gameover-title {
   margin: 0;
-  font-size: clamp(22px, 3.6vw, 34px);
-  font-weight: 950;
-  letter-spacing: 0.06em;
+  font-family: 'Space Grotesk', 'Outfit', sans-serif;
+  font-size: clamp(18px, 2.5vw, 26px);
+  font-weight: 900;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .cn-gameover-sub {
-  margin: 4px 0 0;
-  font-size: 14px;
+  margin: 2px 0 0;
+  font-size: 12.5px;
   font-weight: 700;
 }
 
-/* FOOTER BAR & LEGEND */
+/* SINGLE NON-WRAPPING 28PX FOOTER BAR */
 .cn-footer-bar {
   width: 100%;
-  max-width: 1120px;
-  margin: 12px auto 0;
+  max-width: 1200px;
+  margin: 6px auto 0;
+  height: 28px;
+  min-height: 28px;
+  max-height: 28px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  flex-wrap: wrap;
+  overflow: hidden;
+  white-space: nowrap;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+.cn-footer-hint {
+  font-size: 12px;
+  font-weight: 700;
+  color: #c8d5ce;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
 }
 
 .cn-legend {
@@ -1765,6 +2069,7 @@ const STYLES = `
   width: 12px;
   height: 12px;
   border: 1.5px solid #111312;
+  border-radius: 2px;
   display: inline-block;
 }
 
@@ -1772,20 +2077,25 @@ const STYLES = `
   display: flex;
   align-items: center;
   gap: 6px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
 .cn-history-chip {
-  padding: 4px 8px;
-  font-size: 12px;
+  padding: 2px 7px;
+  font-family: 'Space Grotesk', 'Outfit', sans-serif;
+  font-size: 11px;
   font-weight: 900;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   border: 1.5px solid #111312;
+  border-radius: 4px;
+  white-space: nowrap;
 }
 
 .cn-history-chip.is-crimson { background: #d64545; color: #f4ebd9; }
-.cn-history-chip.is-ochre { background: #2563eb; color: #f4ebd9; }
+.cn-history-chip.is-ochre { background: #1f5699; color: #f4ebd9; }
 
 /* MOBILE PHONE LAYOUT */
 .cn-phone-stack {
@@ -1794,7 +2104,7 @@ const STYLES = `
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 @media (max-width: 680px) {
@@ -1805,10 +2115,10 @@ const STYLES = `
     grid-template-columns: 1fr;
   }
   .cn-grid {
-    gap: 4px;
+    gap: 5px;
   }
   .cn-card {
-    min-height: 54px;
+    min-height: 52px;
     padding: 5px 2px;
     font-size: 10.5px;
     letter-spacing: 0.02em;
@@ -1818,26 +2128,26 @@ const STYLES = `
     display: none;
   }
   .cn-clue-banner {
-    padding: 10px 12px;
+    padding: 8px 10px;
   }
   .cn-clue-word {
-    font-size: 22px;
+    font-size: 20px;
   }
   .cn-clue-num {
-    min-width: 34px;
-    height: 34px;
-    font-size: 18px;
+    min-width: 30px;
+    height: 30px;
+    font-size: 16px;
   }
   .cn-score-pill {
     padding: 4px 8px;
     font-size: 12px;
   }
   .cn-score-num {
-    font-size: 15px;
+    font-size: 14px;
   }
   .cn-turn-banner {
     font-size: 11px;
-    padding: 5px 9px;
+    padding: 4px 8px;
   }
 }
 `;
@@ -1860,6 +2170,7 @@ export default function Codenames({
   const L = UI[safeLang];
   const cleanRoom = (roomCode || '').toUpperCase().trim();
   const isHost = role === 'host';
+  const clueTimerSec = Number(settings?.clueTimer) || 0;
 
   const [gameState, setGameState] = useState(null);
   const [secretKey, setSecretKey] = useState(null);
@@ -1868,6 +2179,8 @@ export default function Codenames({
   const [clueCount, setClueCount] = useState(2);
   const [clueError, setClueError] = useState('');
   const [hideKeycard, setHideKeycard] = useState(false);
+  const [visibleToastId, setVisibleToastId] = useState(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   const soundRef = useRef(null);
   const processedRef = useRef(new Set());
@@ -1877,6 +2190,7 @@ export default function Codenames({
   const secretKeyRef = useRef(null);
   const playersRef = useRef(players);
   const lastSoundKeyRef = useRef('');
+  const timerBuzzedRef = useRef(0);
 
   useEffect(() => {
     soundRef.current = createSoundPlayer();
@@ -1929,8 +2243,10 @@ export default function Codenames({
     const unsub = onValue(stateRef, (snap) => {
       const val = snap.val();
       if (val) {
+        gameStateRef.current = val;
         setGameState(val);
       } else {
+        gameStateRef.current = null;
         setGameState(null);
       }
     });
@@ -1940,20 +2256,24 @@ export default function Codenames({
   // CRITICAL SPOILER PROTECTION: Subscribe to secretKey ONLY for Host & Spymasters
   useEffect(() => {
     if (!secretPath || !canReadSecretKey) {
+      secretKeyRef.current = null;
       setSecretKey(null);
       return undefined;
     }
     const secRef = ref(db, secretPath);
     const unsub = onValue(secRef, (snap) => {
       const val = snap.val();
+      secretKeyRef.current = val || null;
       setSecretKey(val || null);
     });
     return () => unsub();
   }, [secretPath, canReadSecretKey]);
 
-  // Host: write public state helper
+  // Host: write public state helper (synchronously update ref before RTDB write to prevent concurrent clobbering)
   const writeState = useCallback(
     async (nextState) => {
+      gameStateRef.current = nextState;
+      setGameState(nextState);
       if (!statePath) return;
       await set(ref(db, statePath), sanitizeForRtdb(nextState));
     },
@@ -1962,42 +2282,84 @@ export default function Codenames({
 
   const writeSecretKey = useCallback(
     async (nextSecret) => {
+      secretKeyRef.current = nextSecret;
+      setSecretKey(nextSecret);
       if (!secretPath) return;
       await set(ref(db, secretPath), sanitizeForRtdb(nextSecret));
     },
     [secretPath]
   );
 
-  // Host: initialize TEAM_SETUP if no state exists
+  // Host: ALWAYS initialize fresh TEAM_SETUP cleanly on host mount (no stale game adoption)
   useEffect(() => {
     if (!isHost || !statePath) return;
-    const initTimer = setTimeout(() => {
-      if (!gameStateRef.current) {
-        const initId = `cn-${Date.now()}`;
-        currentGameIdRef.current = initId;
-        const initial = {
-          gameId: initId,
-          phase: 'TEAM_SETUP',
-          teams: { crimson: [], ochre: [] },
-          spymasters: { crimson: null, ochre: null },
-          startingTeam: 'crimson',
-          activeTeam: 'crimson',
-          subPhase: 'CLUE',
-          remaining: { crimson: 9, ochre: 8 },
-          currentClue: null,
-          guessesUsed: 0,
-          board: [],
-          clueHistory: [],
-          lastEvent: null,
-          winner: null,
-          winReason: null,
-          updatedAt: Date.now(),
-        };
-        writeState(initial);
-      }
-    }, 350);
-    return () => clearTimeout(initTimer);
-  }, [isHost, statePath, writeState]);
+    const initId = `cn-setup-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+    currentGameIdRef.current = initId;
+    awardedGameIdRef.current = null;
+    processedRef.current = new Set();
+
+    const initial = {
+      gameId: initId,
+      phase: 'TEAM_SETUP',
+      teams: { crimson: [], ochre: [] },
+      spymasters: { crimson: null, ochre: null },
+      startingTeam: 'crimson',
+      activeTeam: 'crimson',
+      subPhase: 'CLUE',
+      remaining: { crimson: 9, ochre: 8 },
+      currentClue: null,
+      guessesUsed: 0,
+      turnEndsAt: 0,
+      board: [],
+      clueHistory: [],
+      lastEvent: null,
+      winner: null,
+      winReason: null,
+      updatedAt: Date.now(),
+    };
+
+    if (inboxPath) {
+      remove(ref(db, inboxPath)).catch(() => {});
+    }
+    writeSecretKey(null).catch(() => {});
+    writeState(initial).catch(() => {});
+  }, [isHost, statePath, inboxPath, writeSecretKey, writeState]);
+
+  // Auto-dismiss floating event toast after 2.6 seconds
+  useEffect(() => {
+    const ev = gameState?.lastEvent;
+    if (!ev?.id || (ev.kind !== 'reveal' && ev.kind !== 'endTurn') || gameState?.phase === 'TEAM_SETUP') {
+      setVisibleToastId(null);
+      return undefined;
+    }
+    setVisibleToastId(ev.id);
+    const t = setTimeout(() => {
+      setVisibleToastId((cur) => (cur === ev.id ? null : cur));
+    }, 2600);
+    return () => clearTimeout(t);
+  }, [gameState?.lastEvent?.id, gameState?.lastEvent?.kind, gameState?.phase]);
+
+  // Local countdown ticker when clueTimer is active
+  useEffect(() => {
+    if (gameState?.phase !== 'PLAYING' || !gameState?.turnEndsAt) return undefined;
+    setNowMs(Date.now());
+    const id = setInterval(() => setNowMs(Date.now()), 500);
+    return () => clearInterval(id);
+  }, [gameState?.phase, gameState?.turnEndsAt]);
+
+  const turnSecondsLeft =
+    gameState?.phase === 'PLAYING' && gameState?.turnEndsAt > 0
+      ? Math.max(0, Math.ceil((gameState.turnEndsAt - nowMs) / 1000))
+      : null;
+
+  // Soft buzzer once when countdown reaches 0s on Host
+  useEffect(() => {
+    if (!isHost || turnSecondsLeft !== 0 || !gameState?.turnEndsAt) return;
+    if (timerBuzzedRef.current !== gameState.turnEndsAt) {
+      timerBuzzedRef.current = gameState.turnEndsAt;
+      playSfx('buzzer');
+    }
+  }, [isHost, turnSecondsLeft, gameState?.turnEndsAt, playSfx]);
 
   // Sound effects on state transitions (Host big screen)
   useEffect(() => {
@@ -2022,7 +2384,7 @@ export default function Codenames({
     }
   }, [isHost, gameState, playSfx]);
 
-  // Award trophy points once per gameId on GAME_OVER
+  // Award trophy points strictly once per finished gameId on GAME_OVER
   useEffect(() => {
     if (
       isHost &&
@@ -2035,10 +2397,10 @@ export default function Codenames({
     ) {
       awardedGameIdRef.current = gameState.gameId;
       const winIds = gameState.teams?.[gameState.winner] || [];
-      const winPlayers = players.filter((p) => winIds.includes(p.id));
+      const winPlayers = playersRef.current.filter((p) => winIds.includes(p.id));
       const entries = winPlayers.map((p) => ({
         name: p.name,
-        color: p.color || (gameState.winner === 'crimson' ? '#d64545' : '#2563eb'),
+        color: p.color || (gameState.winner === 'crimson' ? '#d64545' : '#1f5699'),
         points: 3,
         win: true,
       }));

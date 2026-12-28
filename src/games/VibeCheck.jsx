@@ -37,7 +37,7 @@ const UI = {
     vibeMaster: 'VIBE MASTER',
     youAreMaster: 'YOU ARE THE VIBE MASTER!',
     masterPhoneHint: 'Secretly rank #1 (Best) to #5 (Worst). Everyone else will try to read your mind!',
-    masterProjectorWaiting: 'is locking in their secret ranking...',
+    masterMainScreenWaiting: 'is locking in their secret ranking...',
     otherPhoneWaitingTitle: 'Read their mind!',
     otherPhoneWaitingSub: 'is secretly ranking these 5 items. Start predicting their #1 and #5!',
     bestLabel: '#1 BEST',
@@ -50,7 +50,7 @@ const UI = {
     guessPrompt: "Guess {name}'s exact #1 → #5!",
     guessSub: 'Match exact slots for +100 pts each (+150 bonus for 5/5!)',
     guessLockedTitle: 'Guess Locked In!',
-    guessLockedSub: 'Eyes on the big screen while everyone else locks in...',
+    guessLockedSub: 'Eyes on the Main Screen while everyone else locks in...',
     masterLockedTitle: 'Your Vibe Is Locked!',
     masterLockedSub: 'Others are trying to read your mind right now...',
     hideMyRanking: 'Hide',
@@ -85,6 +85,13 @@ const UI = {
     noGuessers: 'No guessers locked in this round!',
     notLocked: 'Did not lock in',
     standings: 'Live Standings',
+    swapMaster: 'Swap Vibe Master',
+    vibeMasterFallback: 'Vibe Master',
+    mute: 'Mute',
+    unmute: 'Unmute',
+    moveUp: 'Move up',
+    moveDown: 'Move down',
+    ptsShort: 'pts',
   },
   fr: {
     title: 'VIBE CHECK',
@@ -96,7 +103,7 @@ const UI = {
     vibeMaster: 'MAÎTRE DU VIBE',
     youAreMaster: 'TU ES LE MAÎTRE DU VIBE !',
     masterPhoneHint: 'Classe secrètement du #1 (Meilleur) au #5 (Pire). Les autres vont lire dans tes pensées !',
-    masterProjectorWaiting: 'verrouille son classement secret...',
+    masterMainScreenWaiting: 'verrouille son classement secret...',
     otherPhoneWaitingTitle: 'Lis dans ses pensées !',
     otherPhoneWaitingSub: 'classe secrètement ces 5 choix. Devine son #1 et son #5 !',
     bestLabel: '#1 TOP',
@@ -144,6 +151,13 @@ const UI = {
     noGuessers: "Personne n'a verrouillé de prédiction !",
     notLocked: 'Non envoyé',
     standings: 'Classement',
+    swapMaster: 'Changer de Maître',
+    vibeMasterFallback: 'Maître du Vibe',
+    mute: 'Couper le son',
+    unmute: 'Activer le son',
+    moveUp: 'Monter',
+    moveDown: 'Descendre',
+    ptsShort: 'pts',
   },
 };
 
@@ -561,7 +575,7 @@ const RANKING_SETS = [
     fr: 'Activités en Plein Air',
     items: [
       { id: 'a', emoji: '🥾', en: 'Mountain Summit Hike', fr: 'Randonnée au sommet' },
-      { id: 'b', emoji: '🔥', en: "Campfire & S'mores", fr: 'Feu de camp & chamallows' },
+      { id: 'b', emoji: '🔥', en: 'Campfire & Toasted Marshmallows', fr: 'Feu de camp & chamallows' },
       { id: 'c', emoji: '🛶', en: 'Lake Kayaking', fr: 'Kayak sur un lac' },
       { id: 'd', emoji: '🧺', en: 'Sunny Park Picnic', fr: 'Pique-nique au parc' },
       { id: 'e', emoji: '✨', en: 'Midnight Stargazing', fr: 'Observer les étoiles' },
@@ -1633,23 +1647,23 @@ function RankingPicker({
                       className="vc-arrow-btn"
                       disabled={slotIdx === 0}
                       onClick={(e) => handleMove(slotIdx, -1, e)}
-                      aria-label="Move up"
+                      aria-label={L.moveUp}
                     >
-                      <ChevronUp size={18} />
+                      <ChevronUp size={15} />
                     </button>
                     <button
                       type="button"
                       className="vc-arrow-btn"
                       disabled={slotIdx === order.length - 1}
                       onClick={(e) => handleMove(slotIdx, 1, e)}
-                      aria-label="Move down"
+                      aria-label={L.moveDown}
                     >
-                      <ChevronDown size={18} />
+                      <ChevronDown size={15} />
                     </button>
                   </div>
                 </>
               ) : (
-                <span className="vc-slot-placeholder">
+                <span className="vc-slot-empty-label">
                   {slotIdx === 0 ? L.bestLabel : slotIdx === 4 ? L.worstLabel : `#${slotIdx + 1}`}
                 </span>
               )}
@@ -2167,16 +2181,12 @@ export default function VibeCheck({
       <div className="vc-root vc-host">
         <style>{STYLES}</style>
 
-        {/* Top Bar */}
-        <header className="vc-topbar">
+        {/* Slim Status Strip (no duplicate Lobby button or banner landmark) */}
+        <div className="vc-topbar">
           <div className="vc-topbar-left">
-            <button type="button" className="vc-btn-ghost vc-sm" onClick={onReturnToLobby}>
-              <ArrowLeft size={16} /> {L.lobby}
-            </button>
             <div className="vc-brand">
-              <Sparkles size={18} className="vc-brand-icon" />
+              <Sparkles size={17} className="vc-brand-icon" />
               <span>{L.title}</span>
-              <span className="vc-brand-sub">{L.subtitle}</span>
             </div>
           </div>
 
@@ -2198,7 +2208,7 @@ export default function VibeCheck({
               {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
             </button>
           </div>
-        </header>
+        </div>
 
         {/* PHASE 1: MASTER_RANK */}
         {gameState.phase === 'MASTER_RANK' && (
@@ -2537,29 +2547,17 @@ export default function VibeCheck({
     <div className="vc-root vc-phone">
       <style>{STYLES}</style>
 
-      {/* Compact Phone Header */}
-      <header className="vc-phone-header">
-        <div className="vc-phone-brand">
-          <Sparkles size={16} className="vc-brand-icon" />
-          <span>{L.title}</span>
-        </div>
-        <div className="vc-phone-meta">
-          {gameState.phase !== 'GAME_OVER' && (
+      {/* Ultra-slim inline meta strip (no duplicate phone header bar) */}
+      <div className="vc-phone-header">
+        <div className="vc-phone-meta" style={{ width: '100%', justifyContent: 'space-between' }}>
+          {gameState.phase !== 'GAME_OVER' ? (
             <span className="vc-phone-round">
-              {gameState.roundIndex + 1}/{gameState.totalRounds}
+              {L.round} {gameState.roundIndex + 1}/{gameState.totalRounds}
             </span>
-          )}
+          ) : <span />}
           <span className="vc-phone-score">{myScore} pts</span>
-          <button
-            type="button"
-            className="vc-icon-btn vc-sm-icon"
-            onClick={() => setMuted((m) => !m)}
-            aria-label="Toggle sound"
-          >
-            {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-          </button>
         </div>
-      </header>
+      </div>
 
       <main className="vc-phone-main">
         {/* PHASE 1: MASTER_RANK */}
@@ -2930,10 +2928,10 @@ const STYLES = `
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.9rem 1.75rem;
+  padding: 0.45rem 1.25rem;
   border-bottom: 2px solid #0b0d0c;
   background: #111312;
-  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.28);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28);
 }
 .vc-topbar-left { display: flex; align-items: center; gap: 1rem; }
 .vc-brand {
@@ -3215,8 +3213,8 @@ const STYLES = `
 .vc-reveal-layout {
   width: 100%;
   display: grid;
-  grid-template-columns: 350px 1fr;
-  gap: 1.25rem;
+  grid-template-columns: 295px 1fr;
+  gap: 0.95rem;
   align-items: start;
 }
 @media (max-width: 960px) {
@@ -3285,8 +3283,8 @@ const STYLES = `
 /* Structural Guesser Cards (Pitch Ink, Straight) */
 .vc-guesses-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.75rem;
 }
 .vc-guess-card {
   background: #111312;
@@ -3377,7 +3375,7 @@ const STYLES = `
 .vc-gr-emoji { font-size: 1rem; }
 .vc-gr-name { flex: 1; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vc-gr-mark { display: inline-flex; color: #e59f3c; }
-.vc-guess-row.miss .vc-gr-mark { color: #d96b4b; }
+.vc-guess-row.miss .vc-gr-mark { color: #d64545; }
 .vc-not-locked { color: #c8bfa8; font-size: 0.9rem; padding: 1rem 0; text-align: center; font-weight: 700; }
 
 .vc-guess-card-foot {
@@ -3536,19 +3534,15 @@ const STYLES = `
  *  PHONE VIEW STYLES
  * ========================================================================== */
 .vc-phone {
-  padding-bottom: 5.5rem;
+  padding-bottom: 1.2rem;
 }
 .vc-phone-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.72rem 1rem;
-  border-bottom: 2px solid #0b0d0c;
-  background: #111312;
-  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.28);
-  position: sticky;
-  top: 0;
-  z-index: 10;
+  padding: 0.35rem 0.9rem;
+  background: #0d3129;
+  border-bottom: 2px solid #111312;
 }
 .vc-phone-brand {
   display: flex;
@@ -3581,35 +3575,35 @@ const STYLES = `
   width: 100%;
   max-width: 520px;
   margin: 0 auto;
-  padding: 1rem;
+  padding: 0.65rem 0.85rem;
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: 0.55rem;
 }
 
 /* Structural Phone Topic & Role Banners (Pitch Ink, Straight) */
 .vc-phone-topic-card {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.85rem 1rem;
+  gap: 0.6rem;
+  padding: 0.55rem 0.8rem;
   border-radius: 4px;
   background: #111312;
   border: 2px solid #0b0d0c;
-  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.32);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.32);
   color: #f4ebd9;
 }
-.vc-pt-emoji { font-size: 2rem; }
-.vc-pt-title { margin: 0; font-size: 1.12rem; font-weight: 900; line-height: 1.25; color: #f4ebd9; }
+.vc-pt-emoji { font-size: 1.55rem; }
+.vc-pt-title { margin: 0; font-size: 1rem; font-weight: 900; line-height: 1.2; color: #f4ebd9; }
 
 .vc-role-banner {
   display: flex;
   align-items: flex-start;
-  gap: 0.65rem;
-  padding: 0.8rem 0.95rem;
+  gap: 0.55rem;
+  padding: 0.55rem 0.75rem;
   border-radius: 4px;
   border: 2px solid #0b0d0c;
-  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.32);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.32);
 }
 .vc-role-banner.master {
   background: #e59f3c;
@@ -3624,14 +3618,14 @@ const STYLES = `
 .vc-rb-sub { font-size: 0.8rem; margin-top: 0.15rem; line-height: 1.35; opacity: 0.92; font-weight: 600; }
 
 /* Ranking Picker (Variable Cards: Cream + Ink + ±0.6deg Tilt) */
-.vc-picker { display: flex; flex-direction: column; gap: 0.9rem; }
-.vc-slots { display: flex; flex-direction: column; gap: 0.58rem; }
+.vc-picker { display: flex; flex-direction: column; gap: 0.55rem; }
+.vc-slots { display: flex; flex-direction: column; gap: 0.38rem; }
 .vc-slot {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  min-height: 54px;
-  padding: 0.45rem 0.55rem 0.45rem 0.5rem;
+  gap: 0.55rem;
+  min-height: 40px;
+  padding: 0.28rem 0.5rem 0.28rem 0.42rem;
   border-radius: 4px;
   background: #0e332b;
   border: 2px dashed #2e6658;
@@ -3958,7 +3952,7 @@ const STYLES = `
   flex-shrink: 0;
 }
 .vc-cr-badge.hit { background: #14453a; color: #f4ebd9; border: 1.5px solid #111312; }
-.vc-cr-badge.miss { background: #111312; color: #d96b4b; }
+.vc-cr-badge.miss { background: #111312; color: #d64545; }
 
 .vc-phone-gameover { padding: 2rem 1.25rem; }
 .vc-final-rank {

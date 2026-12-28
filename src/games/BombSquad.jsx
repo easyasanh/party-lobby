@@ -230,7 +230,7 @@ const STRINGS = {
   fr: {
     title: 'BOMB SQUAD',
     subtitle: 'Désamorçage Coopératif Asymétrique',
-    backToLobby: 'Retour au Lobby',
+    backToLobby: 'Retour au salon',
     playAgain: 'Rejouer',
     serial: 'SÉRIE',
     batteries: 'PILES',
@@ -420,7 +420,8 @@ const STRINGS = {
       if (memo.type === 'order_lock') {
         const target = modNames[memo.targetModule] || memo.targetModule;
         const prereq = modNames[memo.prereqModule] || memo.prereqModule;
-        return `NE TOUCHEZ PAS ${target} tant que ${prereq} n’est pas désamorcé ! Y toucher trop tôt provoque une erreur immédiate !`;
+        const isPlural = /^les\s/i.test(prereq);
+        return `NE TOUCHEZ PAS ${target} tant que ${prereq} ${isPlural ? 'ne sont pas désamorcés' : 'n’est pas désamorcé'} ! Y toucher trop tôt provoque une erreur immédiate !`;
       }
       return '';
     },
@@ -1192,6 +1193,7 @@ export default function BombSquad({
   lang = 'en',
   onAwardPoints,
   onReturnToLobby,
+  renderReactions,
 }) {
   const L = STRINGS[lang === 'fr' ? 'fr' : 'en'];
   const difficulty = settings?.difficulty === 'hard' ? 'hard' : 'normal';
@@ -1277,28 +1279,33 @@ export default function BombSquad({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [role, cleanRoom]);
 
-  // If players list changes on host while playing and a player has no assignment, assign them
+  // If players list changes on host while playing and a NEW player has no assignment, assign ONLY missing players without reshuffling active experts!
   useEffect(() => {
     if (role !== 'host' || !gameStateRef.current) return;
     const gs = gameStateRef.current;
-    const currentAssignments = gs.assignments || {};
+    const currentAssignments = { ...(gs.assignments || {}) };
     const activeMods = Array.isArray(gs.activeModules) && gs.activeModules.length > 0 ? gs.activeModules : ALL_CHAPTERS;
-    const missing = (players || []).some((p) => p?.id && !currentAssignments[p.id]);
-    const hasUnassignedMemo = (gs.memos || []).some((m) => !m.assignedTo) && (players || []).length > 0;
-    if (missing || hasUnassignedMemo) {
-      const nextAssignments = assignManualChapters(players, activeMods);
-      const nextMemos = assignMemosToPlayers(gs.memos || [], nextAssignments, players);
-      const next = {
-        ...gs,
-        assignments: nextAssignments,
-        memos: nextMemos,
-      };
-      syncStateToDb(next);
+    const missingPlayers = (players || []).filter((p) => p?.id && !currentAssignments[p.id]);
+    const unassignedMemos = (gs.memos || []).filter((m) => !m.assignedTo);
+    if (missingPlayers.length > 0 || (unassignedMemos.length > 0 && (players || []).length > 0)) {
+      if (Object.keys(currentAssignments).length === 0) {
+        const freshAssign = assignManualChapters(players, activeMods);
+        const freshMemos = assignMemosToPlayers(gs.memos || [], freshAssign, players);
+        syncStateToDb({ ...gs, assignments: freshAssign, memos: freshMemos });
+      } else {
+        missingPlayers.forEach((p, idx) => {
+          currentAssignments[p.id] = [activeMods[idx % activeMods.length]];
+        });
+        const nextMemos = (gs.memos || []).map((m, idx) =>
+          m.assignedTo ? m : { ...m, assignedTo: players[idx % players.length]?.id || null }
+        );
+        syncStateToDb({ ...gs, assignments: currentAssignments, memos: nextMemos });
+      }
     }
   }, [players, role, syncStateToDb]);
 
   /* --------------------------------------------------------------------------
-     HOST COUNTDOWN TIMER LOOP
+     HOST COUNTDOWN TIMER LOOP (lightweight scalar remainingSeconds update)
      -------------------------------------------------------------------------- */
   useEffect(() => {
     if (role !== 'host') return;
@@ -1323,11 +1330,15 @@ export default function BombSquad({
           ...gs,
           remainingSeconds: nextSec,
         };
-        syncStateToDb(ticked);
+        gameStateRef.current = ticked;
+        setGameState(ticked);
+        if (cleanRoom) {
+          set(ref(db, `${statePath}/remainingSeconds`), nextSec).catch(() => {});
+        }
       }
     }, 1000);
     return () => clearInterval(id);
-  }, [role, syncStateToDb]);
+  }, [role, cleanRoom, statePath, syncStateToDb]);
 
   /* --------------------------------------------------------------------------
      HOST INBOX LISTENER (Player pings / remote actions)
@@ -1778,58 +1789,27 @@ export default function BombSquad({
     const memStage = modMemory.stages[modMemory.stage || 0];
     const memoCount = Array.isArray(gs.memos) ? gs.memos.length : 0;
 
+    const modTitle = (modKey) => {
+      const idx = activeModules.indexOf(modKey);
+      const num = idx >= 0 ? idx + 1 : 1;
+      const cleanName = String(L.shortChapters[modKey] || modKey).replace(/^\d+\.\s*/, '');
+      return `${num}. ${cleanName}`;
+    };
+
     return (
       <div className={`bsq-root bsq-host ${strikeBanner ? 'bsq-shake' : ''}`}>
         <StyleSheet />
 
-        {/* TOP BAR */}
-        <header className="bsq-topbar">
-          <div className="bsq-top-left">
-            <button className="bsq-btn-ghost bsq-back-btn" onClick={onReturnToLobby}>
-              <ArrowLeft size={17} /> {L.backToLobby}
-            </button>
-            <div className="bsq-brand">
-              <Flame size={19} className="bsq-brand-icon" />
-              <span>{L.title}</span>
-              <span className="bsq-pill">{difficulty === 'hard' ? L.hardMode : L.normalMode}</span>
-            </div>
-          </div>
-
-          <div className="bsq-top-right">
-            <div className="bsq-pill-muted">
-              <Users size={15} /> {L.teamCount(players.length)}
-            </div>
-            <div className="bsq-pill-muted">
-              {L.room}: <strong>{cleanRoom}</strong>
-            </div>
-            <button
-              className="bsq-icon-btn"
-              onClick={() => setMuted((m) => !m)}
-              title={muted ? 'Unmute' : 'Mute'}
-            >
-              {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
-            </button>
-            <button className="bsq-btn-ghost" onClick={startNewRound}>
-              <RotateCcw size={16} />{' '}
-              {gameState.phase === 'PLAYING'
-                ? lang === 'fr'
-                  ? 'Nouvelle bombe'
-                  : 'New Bomb'
-                : L.playAgain}
-            </button>
-          </div>
-        </header>
-
         {/* STRIKE FLASH BANNER */}
         {strikeBanner && (
           <div className="bsq-strike-toast">
-            <AlertTriangle size={24} /> {strikeBanner}
+            <AlertTriangle size={20} /> {strikeBanner}
           </div>
         )}
 
-        {/* MAIN BOMB CHASSIS */}
+        {/* MAIN BOMB CHASSIS (Single-screen 14" MacBook fit - no duplicate topbar) */}
         <main className="bsq-chassis">
-          {/* BOMB HEADER: SERIAL, BATTERIES, INDICATOR, STRIKES, GIANT CLOCK */}
+          {/* BOMB HEADER: SERIAL, BATTERIES, INDICATOR, MEMOS, CLOCK & ACTIONS */}
           <section className="bsq-telemetry">
             <div className="bsq-hw-specs">
               <div className="bsq-spec-plate">
@@ -1840,11 +1820,7 @@ export default function BombSquad({
               <div className="bsq-spec-plate">
                 <span className="bsq-spec-label">{L.batteries}</span>
                 <div className="bsq-batteries-row">
-                  {Array.from({ length: gs.batteries }).map((_, i) => (
-                    <span key={i} className="bsq-battery-cell">
-                      <Battery size={22} />
-                    </span>
-                  ))}
+                  <Battery size={18} />
                   <span className="bsq-bat-num">{gs.batteries}× AA</span>
                 </div>
               </div>
@@ -1868,21 +1844,41 @@ export default function BombSquad({
               )}
             </div>
 
-            {/* GIANT RED COUNTDOWN CLOCK */}
-            <div className={`bsq-clock-box ${urgent ? 'urgent' : ''} ${gs.status === 'defused' ? 'defused' : ''}`}>
-              <div className="bsq-clock-digits">{formatClock(gs.remainingSeconds)}</div>
-              <div className="bsq-clock-meta">
-                <span>
-                  {L.modules}: <strong>{solvedCount}/{activeModules.length}</strong>
-                </span>
-                <span className="bsq-strikes-lamps">
-                  <span className="bsq-strikes-label">{L.strikes}</span>
-                  {Array.from({ length: maxStrikes }).map((_, i) => (
-                    <span key={i} className={`bsq-strike-x ${i < gs.strikes ? 'active' : ''}`}>
-                      ✕
-                    </span>
-                  ))}
-                </span>
+            <div className="bsq-telemetry-right">
+              <div className={`bsq-clock-box ${urgent ? 'urgent' : ''} ${gs.status === 'defused' ? 'defused' : ''}`}>
+                <div className="bsq-clock-digits">{formatClock(gs.remainingSeconds)}</div>
+                <div className="bsq-clock-meta">
+                  <span>
+                    {L.modules}: <strong>{solvedCount}/{activeModules.length}</strong>
+                  </span>
+                  <span className="bsq-strikes-lamps">
+                    <span className="bsq-strikes-label">{L.strikes}</span>
+                    {Array.from({ length: maxStrikes }).map((_, i) => (
+                      <span key={i} className={`bsq-strike-x ${i < gs.strikes ? 'active' : ''}`}>
+                        ✕
+                      </span>
+                    ))}
+                  </span>
+                </div>
+              </div>
+
+              <div className="bsq-inline-controls">
+                <button
+                  type="button"
+                  className="bsq-icon-btn"
+                  onClick={() => setMuted((m) => !m)}
+                  title={muted ? (lang === 'fr' ? 'Activer le son' : 'Unmute') : (lang === 'fr' ? 'Couper le son' : 'Mute')}
+                >
+                  {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+                </button>
+                <button type="button" className="bsq-btn-ghost" onClick={startNewRound}>
+                  <RotateCcw size={15} />{' '}
+                  {gs.status === 'playing'
+                    ? lang === 'fr'
+                      ? 'Nouvelle bombe'
+                      : 'Reset Bomb'
+                    : L.playAgain}
+                </button>
               </div>
             </div>
           </section>
@@ -1898,7 +1894,7 @@ export default function BombSquad({
               key={`wires-${gs.pingedModule === 'wires' ? gs.pingNonce : 0}`}
             >
               <div className="bsq-mod-head">
-                <span className="bsq-mod-title">{L.shortChapters.wires}</span>
+                <span className="bsq-mod-title">{modTitle('wires')}</span>
                 <span className={`bsq-led ${modWires.solved ? 'green' : 'red'}`} />
               </div>
 
@@ -1949,7 +1945,7 @@ export default function BombSquad({
               key={`button-${gs.pingedModule === 'button' ? gs.pingNonce : 0}`}
             >
               <div className="bsq-mod-head">
-                <span className="bsq-mod-title">{L.shortChapters.button}</span>
+                <span className="bsq-mod-title">{modTitle('button')}</span>
                 <span className={`bsq-led ${modButton.solved ? 'green' : 'red'}`} />
               </div>
 
@@ -2000,7 +1996,7 @@ export default function BombSquad({
               key={`keypad-${gs.pingedModule === 'keypad' ? gs.pingNonce : 0}`}
             >
               <div className="bsq-mod-head">
-                <span className="bsq-mod-title">{L.shortChapters.keypad}</span>
+                <span className="bsq-mod-title">{modTitle('keypad')}</span>
                 <span className={`bsq-led ${modKeypad.solved ? 'green' : 'red'}`} />
               </div>
 
@@ -2032,7 +2028,7 @@ export default function BombSquad({
               key={`memory-${gs.pingedModule === 'memory' ? gs.pingNonce : 0}`}
             >
               <div className="bsq-mod-head">
-                <span className="bsq-mod-title">{L.shortChapters.memory}</span>
+                <span className="bsq-mod-title">{modTitle('memory')}</span>
                 <span className={`bsq-led ${modMemory.solved ? 'green' : 'red'}`} />
               </div>
 
@@ -2086,7 +2082,7 @@ export default function BombSquad({
               key={`switches-${gs.pingedModule === 'switches' ? gs.pingNonce : 0}`}
             >
               <div className="bsq-mod-head">
-                <span className="bsq-mod-title">{L.shortChapters.switches}</span>
+                <span className="bsq-mod-title">{modTitle('switches')}</span>
                 <span className={`bsq-led ${modSwitches.solved ? 'green' : 'red'}`} />
               </div>
 
@@ -2163,9 +2159,6 @@ export default function BombSquad({
                 <button className="bsq-btn-primary" onClick={startNewRound}>
                   <RotateCcw size={18} /> {L.playAgain}
                 </button>
-                <button className="bsq-btn-ghost" onClick={onReturnToLobby}>
-                  <ArrowLeft size={18} /> {L.backToLobby}
-                </button>
               </div>
             </div>
           </div>
@@ -2196,10 +2189,10 @@ export default function BombSquad({
     <div className="bsq-root bsq-phone">
       <StyleSheet />
 
-      {/* PHONE STICKY STATUS BAR */}
-      <header className="bsq-phone-bar">
+      {/* PHONE COMPACT STATUS STRIP (div, not duplicate header landmark) */}
+      <div className="bsq-phone-bar">
         <div className="bsq-phone-id">
-          <BookOpen size={16} className="bsq-amber" />
+          <BookOpen size={15} className="bsq-amber" />
           <span className="bsq-phone-title">{L.manualHeader}</span>
         </div>
         <div className="bsq-phone-stats">
@@ -2214,7 +2207,7 @@ export default function BombSquad({
             ))}
           </span>
         </div>
-      </header>
+      </div>
 
       {/* CLASSIFIED RIBBON */}
       <div className="bsq-classified-bar">
@@ -2228,25 +2221,28 @@ export default function BombSquad({
 
       {/* GAME OVER BANNER ON PHONE */}
       {gs.status !== 'playing' && (
-        <div className={`bsq-phone-result ${gs.status}`}>
-          {gs.status === 'defused' ? (
-            <>
-              <ShieldCheck size={28} />
-              <div>
-                <strong>{L.victoryTitle}</strong>
-                <div>{L.teamReward}</div>
-              </div>
-            </>
-          ) : (
-            <>
-              <Flame size={28} />
-              <div>
-                <strong>{L.boomTitle}</strong>
-                <div>{gs.boomReason === 'strikes' ? L.boomStrikes(maxStrikes) : L.boomTime}</div>
-              </div>
-            </>
-          )}
-        </div>
+        <>
+          <div className={`bsq-phone-result ${gs.status}`}>
+            {gs.status === 'defused' ? (
+              <>
+                <ShieldCheck size={28} />
+                <div>
+                  <strong>{L.victoryTitle}</strong>
+                  <div>{L.teamReward}</div>
+                </div>
+              </>
+            ) : (
+              <>
+                <Flame size={28} />
+                <div>
+                  <strong>{L.boomTitle}</strong>
+                  <div>{gs.boomReason === 'strikes' ? L.boomStrikes(maxStrikes) : L.boomTime}</div>
+                </div>
+              </>
+            )}
+          </div>
+          {renderReactions && <div className="bsq-reactions-wrap">{renderReactions()}</div>}
+        </>
       )}
 
       {/* FILING-CABINET OVERRIDE MEMOS (STICKY NOTE CARDS) */}
@@ -2433,32 +2429,32 @@ export default function BombSquad({
 }
 
 /* ============================================================================
-   SCOPED STYLES (.bsq-* prefix - zero collisions with party-lobby styles.css)
+   SCOPED STYLES (.bsq-* - Boardroom Classic "Boardroom Briefcase" Pine & Ochre)
    ============================================================================ */
 function StyleSheet() {
   return (
     <style>{`
       .bsq-root {
         min-height: 100%;
-        background: radial-gradient(circle at 18% 0%, #1c192b 0%, #090c14 55%),
-          radial-gradient(circle at 85% 100%, #2a1118 0%, #090c14 60%);
-        color: #f1f5f9;
+        width: 100%;
+        background-color: #14453a;
+        background-image: radial-gradient(rgba(17, 19, 18, 0.22) 1.1px, transparent 1.1px);
+        background-size: 9px 9px;
+        color: #f4ebd9;
         font-family: 'Outfit', system-ui, -apple-system, sans-serif;
         display: flex;
         flex-direction: column;
+        box-sizing: border-box;
       }
-      .bsq-center {
-        align-items: center;
-        justify-content: center;
+      .bsq-root * { box-sizing: border-box; }
+      .bsq-host {
+        height: 100%;
+        max-height: 100%;
+        overflow: hidden;
       }
-      .bsq-loading {
-        font-size: 1.2rem;
-        color: #94a3b8;
-        letter-spacing: 0.04em;
-      }
-      .bsq-shake {
-        animation: bsqShake 0.42s cubic-bezier(.36,.07,.19,.97) both;
-      }
+      .bsq-center { align-items: center; justify-content: center; }
+      .bsq-loading { font-size: 1.1rem; font-weight: 800; color: #f4ebd9; }
+      .bsq-shake { animation: bsqShake 0.42s cubic-bezier(.36,.07,.19,.97) both; }
       @keyframes bsqShake {
         10%, 90% { transform: translate3d(-4px, 0, 0); }
         20%, 80% { transform: translate3d(6px, 0, 0); }
@@ -2466,792 +2462,438 @@ function StyleSheet() {
         40%, 60% { transform: translate3d(8px, 0, 0); }
       }
 
-      /* HOST TOP BAR */
-      .bsq-topbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 12px 20px;
-        background: rgba(15, 20, 34, 0.86);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-        flex-wrap: wrap;
-      }
-      .unified-stage .bsq-brand,
-      .unified-stage .bsq-back-btn {
-        display: none;
-      }
-      .unified-stage .bsq-topbar {
-        justify-content: flex-end;
-        padding: 6px 20px 2px;
-        background: transparent;
-        border-bottom: none;
-      }
-      .bsq-top-left, .bsq-top-right {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        flex-wrap: wrap;
-      }
-      .bsq-brand {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        font-family: 'Space Grotesk', sans-serif;
-        font-weight: 800;
-        letter-spacing: 0.06em;
-        font-size: 1.05rem;
-      }
-      .bsq-brand-icon { color: #f97316; }
-      .bsq-pill {
-        font-size: 0.7rem;
-        padding: 3px 8px;
-        border-radius: 999px;
-        background: rgba(249, 115, 22, 0.2);
-        border: 1px solid rgba(249, 115, 22, 0.45);
-        color: #fdba74;
-        font-weight: 800;
-      }
-      .bsq-pill-muted {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 6px 12px;
-        border-radius: 10px;
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(255, 255, 255, 0.09);
-        font-size: 0.84rem;
-        color: #cbd5e1;
-      }
       .bsq-btn-ghost {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 7px 13px;
-        border-radius: 10px;
-        background: rgba(255, 255, 255, 0.08);
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        color: #f8fafc;
-        font-weight: 600;
-        font-size: 0.86rem;
-        transition: background 0.15s ease;
+        padding: 6px 11px;
+        border-radius: 4px;
+        background: #f4ebd9;
+        border: 2px solid #111312;
+        box-shadow: 2px 2px 0 #111312;
+        color: #111312;
+        font-weight: 800;
+        font-size: 0.8rem;
+        white-space: nowrap;
       }
-      .bsq-btn-ghost:hover { background: rgba(255, 255, 255, 0.16); }
       .bsq-icon-btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 36px;
-        height: 36px;
-        border-radius: 10px;
-        background: rgba(255, 255, 255, 0.08);
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        color: #f8fafc;
+        width: 34px;
+        height: 34px;
+        border-radius: 4px;
+        background: #f4ebd9;
+        border: 2px solid #111312;
+        box-shadow: 2px 2px 0 #111312;
+        color: #111312;
       }
       .bsq-btn-primary {
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        padding: 12px 22px;
-        border-radius: 12px;
-        border: none;
-        background: linear-gradient(135deg, #f97316, #ef4444);
-        color: #ffffff;
-        font-weight: 800;
-        font-size: 1rem;
-        box-shadow: 0 8px 24px rgba(239, 68, 68, 0.35);
+        padding: 11px 20px;
+        border-radius: 4px;
+        border: 2.5px solid #111312;
+        background: #e59f3c;
+        color: #111312;
+        font-weight: 900;
+        font-size: 0.96rem;
+        box-shadow: 4px 4px 0 #111312;
       }
 
-      /* STRIKE TOAST */
       .bsq-strike-toast {
         position: fixed;
-        top: 76px;
+        top: 66px;
         left: 50%;
         transform: translateX(-50%);
         z-index: 60;
         display: inline-flex;
         align-items: center;
-        gap: 10px;
-        padding: 12px 26px;
-        border-radius: 14px;
-        background: #dc2626;
-        border: 2px solid #fca5a5;
-        color: #ffffff;
+        gap: 8px;
+        padding: 10px 22px;
+        border-radius: 4px;
+        background: #d64545;
+        border: 3px solid #111312;
+        color: #f4ebd9;
         font-weight: 900;
-        font-size: 1.15rem;
-        letter-spacing: 0.06em;
-        box-shadow: 0 12px 36px rgba(220, 38, 38, 0.65);
+        font-size: 1.05rem;
+        box-shadow: 4px 4px 0 #111312;
       }
 
-      /* BOMB CHASSIS */
+      /* COMPACT 1-SCREEN BRIEFCASE CHASSIS (1512x722 ZERO-SCROLL FIT) */
       .bsq-chassis {
         flex: 1;
-        max-width: 1280px;
+        min-height: 0;
+        max-width: 1360px;
         width: 100%;
         margin: 0 auto;
-        padding: 16px 20px 24px;
+        padding: 8px 14px 10px;
         display: flex;
         flex-direction: column;
-        gap: 16px;
+        gap: 9px;
       }
 
       .bsq-telemetry {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        gap: 16px;
-        align-items: stretch;
-        background: linear-gradient(180deg, #1b2234 0%, #121726 100%);
-        border: 2px solid #2e3852;
-        border-radius: 18px;
-        padding: 14px 18px;
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 16px 40px rgba(0,0,0,0.45);
-      }
-      @media (max-width: 860px) {
-        .bsq-telemetry { grid-template-columns: 1fr; }
-      }
-
-      .bsq-hw-specs {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-        gap: 12px;
-      }
-      .bsq-memo-plate {
-        background: rgba(245, 158, 11, 0.12);
-        border-color: rgba(245, 158, 11, 0.45);
-      }
-      .bsq-memo-plate .bsq-spec-label {
-        color: #fbbf24;
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-      }
-      .bsq-memo-hint {
-        font-size: 0.9rem;
-        font-weight: 700;
-        color: #fef3c7;
-      }
-
-      .bsq-spec-plate {
-        background: #0b0f1a;
-        border: 1px solid #2a344d;
-        border-radius: 12px;
-        padding: 10px 14px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        gap: 6px;
-      }
-      .bsq-spec-label {
-        font-size: 0.72rem;
-        font-weight: 800;
-        letter-spacing: 0.12em;
-        color: #64748b;
-      }
-      .bsq-serial-val {
-        font-family: 'Space Grotesk', ui-monospace, monospace;
-        font-size: 1.55rem;
-        font-weight: 800;
-        letter-spacing: 0.1em;
-        color: #f8fafc;
-        background: #172033;
-        padding: 4px 10px;
-        border-radius: 8px;
-        border: 1px dashed #475569;
-        width: fit-content;
-      }
-      .bsq-batteries-row {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        color: #facc15;
-      }
-      .bsq-battery-cell {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        background: rgba(250, 204, 21, 0.12);
-        border: 1px solid rgba(250, 204, 21, 0.35);
-        border-radius: 6px;
-        padding: 3px 5px;
-      }
-      .bsq-bat-num {
-        font-weight: 800;
-        font-size: 1.05rem;
-        color: #fef08a;
-        margin-left: 4px;
-      }
-      .bsq-ind-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 6px 12px;
-        border-radius: 10px;
-        width: fit-content;
-        font-weight: 800;
-      }
-      .bsq-ind-badge.lit {
-        background: rgba(34, 197, 94, 0.14);
-        border: 1px solid rgba(34, 197, 94, 0.5);
-        color: #86efac;
-      }
-      .bsq-ind-badge.unlit {
-        background: rgba(148, 163, 184, 0.1);
-        border: 1px solid rgba(148, 163, 184, 0.25);
-        color: #94a3b8;
-      }
-      .bsq-ind-dot {
-        width: 11px;
-        height: 11px;
-        border-radius: 50%;
-      }
-      .bsq-ind-badge.lit .bsq-ind-dot {
-        background: #4ade80;
-        box-shadow: 0 0 12px #4ade80;
-      }
-      .bsq-ind-badge.unlit .bsq-ind-dot {
-        background: #334155;
-      }
-      .bsq-ind-code {
-        font-family: 'Space Grotesk', ui-monospace, monospace;
-        font-size: 1.2rem;
-        letter-spacing: 0.08em;
-      }
-      .bsq-ind-state {
-        font-size: 0.72rem;
-        opacity: 0.85;
-      }
-
-      /* GIANT RED COUNTDOWN CLOCK */
-      .bsq-clock-box {
-        background: #07090f;
-        border: 2px solid #3f1d24;
-        border-radius: 14px;
-        padding: 10px 24px;
-        min-width: 270px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        box-shadow: inset 0 0 24px rgba(239, 68, 68, 0.16);
-      }
-      .bsq-clock-box.urgent {
-        border-color: #ef4444;
-        animation: bsqPulseBorder 0.8s infinite alternate;
-      }
-      .bsq-clock-box.defused {
-        border-color: #22c55e;
-        box-shadow: inset 0 0 24px rgba(34, 197, 94, 0.2);
-      }
-      @keyframes bsqPulseBorder {
-        from { box-shadow: inset 0 0 18px rgba(239,68,68,0.2), 0 0 8px rgba(239,68,68,0.3); }
-        to { box-shadow: inset 0 0 32px rgba(239,68,68,0.45), 0 0 24px rgba(239,68,68,0.65); }
-      }
-      .bsq-clock-digits {
-        font-family: 'Space Grotesk', ui-monospace, monospace;
-        font-size: 3.4rem;
-        line-height: 1;
-        font-weight: 900;
-        letter-spacing: 0.08em;
-        color: #ff2e4c;
-        text-shadow: 0 0 22px rgba(255, 46, 76, 0.7);
-      }
-      .bsq-clock-box.defused .bsq-clock-digits {
-        color: #4ade80;
-        text-shadow: 0 0 20px rgba(74, 222, 128, 0.65);
-      }
-      .bsq-clock-meta {
-        margin-top: 8px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 16px;
-        width: 100%;
-        font-size: 0.8rem;
-        color: #94a3b8;
+        gap: 10px;
+        flex-wrap: wrap;
+        background: #0d3129;
+        border: 2.5px solid #111312;
+        border-radius: 4px;
+        padding: 7px 12px;
+        box-shadow: 4px 4px 0 #111312;
+        flex-shrink: 0;
       }
-      .bsq-strikes-lamps {
+
+      .bsq-hw-specs {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .bsq-spec-plate {
+        background: #f4ebd9;
+        color: #111312;
+        border: 2px solid #111312;
+        border-radius: 4px;
+        padding: 4px 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 2px 2px 0 #111312;
+      }
+      .bsq-memo-plate {
+        background: #e59f3c;
+        color: #111312;
+        transform: rotate(-0.6deg);
+      }
+      .bsq-memo-plate .bsq-spec-label {
+        color: #111312;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .bsq-memo-hint { font-size: 0.78rem; font-weight: 800; color: #111312; }
+      .bsq-spec-label { font-size: 0.68rem; font-weight: 900; letter-spacing: 0.08em; color: #14453a; text-transform: uppercase; }
+      .bsq-serial-val {
+        font-family: 'Space Grotesk', ui-monospace, monospace;
+        font-size: 1.05rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: #f4ebd9;
+        background: #111312;
+        padding: 2px 8px;
+        border-radius: 3px;
+      }
+      .bsq-batteries-row { display: inline-flex; align-items: center; gap: 4px; color: #111312; }
+      .bsq-bat-num { font-weight: 900; font-size: 0.92rem; color: #111312; }
+      .bsq-ind-badge {
         display: inline-flex;
         align-items: center;
         gap: 5px;
+        padding: 2px 8px;
+        border-radius: 3px;
+        border: 1.5px solid #111312;
+        font-weight: 900;
+        font-size: 0.82rem;
       }
-      .bsq-strikes-label {
-        font-size: 0.7rem;
+      .bsq-ind-badge.lit { background: #2ec4b6; color: #111312; }
+      .bsq-ind-badge.unlit { background: #dfd3bc; color: #3a4540; }
+      .bsq-ind-dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #111312; }
+      .bsq-ind-badge.lit .bsq-ind-dot { background: #111312; }
+      .bsq-ind-badge.unlit .bsq-ind-dot { background: transparent; }
+      .bsq-ind-code { font-family: 'Space Grotesk', monospace; font-size: 0.92rem; }
+      .bsq-ind-state { font-size: 0.68rem; }
+
+      .bsq-telemetry-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .bsq-inline-controls {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .bsq-clock-box {
+        background: #111312;
+        border: 2px solid #111312;
+        border-radius: 4px;
+        padding: 4px 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #f4ebd9;
+      }
+      .bsq-clock-box.urgent { background: #d64545; color: #f4ebd9; }
+      .bsq-clock-box.defused { background: #2ec4b6; color: #111312; }
+      .bsq-clock-digits {
+        font-family: 'Space Grotesk', ui-monospace, monospace;
+        font-size: 1.75rem;
+        line-height: 1;
         font-weight: 700;
-        letter-spacing: 0.08em;
-        margin-right: 2px;
+        letter-spacing: 0.06em;
+        color: #e59f3c;
       }
+      .bsq-clock-box.urgent .bsq-clock-digits { color: #f4ebd9; }
+      .bsq-clock-box.defused .bsq-clock-digits { color: #111312; }
+      .bsq-clock-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        font-size: 0.72rem;
+      }
+      .bsq-strikes-lamps { display: inline-flex; align-items: center; gap: 4px; }
+      .bsq-strikes-label { font-size: 0.64rem; font-weight: 800; }
       .bsq-strike-x {
-        width: 22px;
-        height: 22px;
-        border-radius: 6px;
+        width: 17px;
+        height: 17px;
+        border-radius: 3px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        background: #171c2b;
-        border: 1px solid #2c344b;
-        color: #334155;
+        background: #252a28;
+        color: #6b7570;
         font-weight: 900;
-        font-size: 0.85rem;
+        font-size: 0.72rem;
       }
-      .bsq-strike-x.active {
-        background: #dc2626;
-        border-color: #fca5a5;
-        color: #ffffff;
-        box-shadow: 0 0 12px rgba(239, 68, 68, 0.75);
-      }
+      .bsq-strike-x.active { background: #d64545; color: #f4ebd9; }
 
-      /* MODULES GRID */
+      /* MODULES GRID (flex:1 bounded inside 722px!) */
       .bsq-modules-grid {
         flex: 1;
+        min-height: 0;
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 16px;
+        grid-auto-rows: minmax(0, 1fr);
+        gap: 10px;
       }
       .bsq-modules-grid.five-mods {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
-      @media (max-width: 1080px) {
-        .bsq-modules-grid.five-mods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      }
-      @media (max-width: 820px) {
-        .bsq-modules-grid,
-        .bsq-modules-grid.five-mods { grid-template-columns: 1fr; }
-      }
 
       .bsq-module {
-        background: linear-gradient(180deg, #1b2234 0%, #131929 100%);
-        border: 2px solid #2f3a56;
-        border-radius: 18px;
-        padding: 16px 18px;
+        background: #f4ebd9;
+        color: #111312;
+        border: 2.5px solid #111312;
+        border-radius: 4px;
+        padding: 9px 12px;
         display: flex;
         flex-direction: column;
-        gap: 14px;
-        position: relative;
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-        transition: border-color 0.25s ease;
+        gap: 7px;
+        min-height: 0;
+        box-shadow: 4px 4px 0 #111312;
       }
       .bsq-module.solved {
-        border-color: #22c55e;
-        box-shadow: 0 0 24px rgba(34, 197, 94, 0.16);
+        background: #dff5ee;
+        outline: 3px solid #2ec4b6;
       }
       .bsq-module.pinged {
-        animation: bsqPingGlow 1.1s ease 2;
-      }
-      @keyframes bsqPingGlow {
-        0%, 100% { box-shadow: 0 0 0 rgba(250, 204, 21, 0); }
-        50% { box-shadow: 0 0 0 4px #facc15, 0 0 28px rgba(250, 204, 21, 0.65); }
+        outline: 4px solid #e59f3c;
       }
       .bsq-mod-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        padding-bottom: 10px;
+        border-bottom: 2px solid rgba(17, 19, 18, 0.16);
+        padding-bottom: 5px;
+        flex-shrink: 0;
       }
       .bsq-mod-title {
         font-family: 'Space Grotesk', sans-serif;
-        font-weight: 800;
-        font-size: 1.05rem;
-        letter-spacing: 0.05em;
+        font-weight: 700;
+        font-size: 0.92rem;
+        letter-spacing: 0.04em;
         text-transform: uppercase;
-        color: #e2e8f0;
+        color: #111312;
       }
       .bsq-led {
-        width: 16px;
-        height: 16px;
+        width: 14px;
+        height: 14px;
         border-radius: 50%;
-        border: 2px solid rgba(0,0,0,0.5);
+        border: 2px solid #111312;
       }
-      .bsq-led.red {
-        background: #ef4444;
-        box-shadow: 0 0 10px rgba(239, 68, 68, 0.7);
-      }
-      .bsq-led.green {
-        background: #22c55e;
-        box-shadow: 0 0 14px rgba(34, 197, 94, 0.9);
-      }
+      .bsq-led.red { background: #d64545; }
+      .bsq-led.green { background: #2ec4b6; }
 
       /* MODULE 1: WIRES */
       .bsq-wires-board {
         flex: 1;
+        min-height: 0;
         display: flex;
         flex-direction: column;
         justify-content: center;
-        gap: 11px;
+        gap: 6px;
       }
       .bsq-wire-row {
         display: flex;
         align-items: center;
-        gap: 10px;
-        background: #0d1220;
-        border: 1px solid #263149;
-        border-radius: 12px;
-        padding: 10px 14px;
-        color: #cbd5e1;
-        transition: transform 0.12s ease, border-color 0.15s ease;
+        gap: 8px;
+        background: #0d3129;
+        border: 2px solid #111312;
+        border-radius: 4px;
+        padding: 6px 10px;
+        color: #f4ebd9;
       }
-      .bsq-wire-row:hover:not(:disabled) {
-        transform: scale(1.015);
-        border-color: #94a3b8;
-      }
-      .bsq-wire-row:disabled { cursor: default; }
-      .bsq-wire-num {
-        font-family: 'Space Grotesk', monospace;
-        font-weight: 800;
-        font-size: 0.95rem;
-        width: 18px;
-        color: #94a3b8;
-      }
-      .bsq-terminal {
-        width: 12px;
-        height: 12px;
-        border-radius: 3px;
-        background: #64748b;
-        border: 2px solid #cbd5e1;
-        flex-shrink: 0;
-      }
-      .bsq-wire-strand {
-        flex: 1;
-        height: 13px;
-        border-radius: 999px;
-        border: 1.5px solid transparent;
-      }
-      .bsq-wire-snipped {
-        flex: 1;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-      .bsq-wire-stub {
-        flex: 1;
-        height: 10px;
-        border-radius: 999px;
-        opacity: 0.45;
-      }
-      .bsq-cut-gap {
-        font-size: 0.95rem;
-        color: #94a3b8;
-      }
-      .bsq-wire-cname {
-        font-size: 0.78rem;
-        font-weight: 700;
-        width: 56px;
-        text-align: right;
-        color: #94a3b8;
-        text-transform: uppercase;
-      }
+      .bsq-wire-row:hover:not(:disabled) { background: #14453a; }
+      .bsq-wire-num { font-family: 'Space Grotesk', monospace; font-weight: 700; font-size: 0.85rem; width: 16px; color: #e59f3c; }
+      .bsq-terminal { width: 10px; height: 10px; border-radius: 2px; background: #f4ebd9; border: 1.5px solid #111312; flex-shrink: 0; }
+      .bsq-wire-strand { flex: 1; height: 10px; border-radius: 999px; border: 1.5px solid #111312; }
+      .bsq-wire-snipped { flex: 1; display: flex; align-items: center; gap: 8px; }
+      .bsq-wire-stub { flex: 1; height: 8px; border-radius: 999px; opacity: 0.5; }
+      .bsq-cut-gap { font-size: 0.85rem; color: #e59f3c; }
+      .bsq-wire-cname { font-size: 0.72rem; font-weight: 800; width: 52px; text-align: right; color: #f4ebd9; text-transform: uppercase; }
 
       /* MODULE 2: BIG BUTTON */
       .bsq-button-board {
         flex: 1;
+        min-height: 0;
         display: flex;
         align-items: center;
         justify-content: space-around;
-        gap: 20px;
-        padding: 10px 6px;
+        gap: 14px;
+        padding: 4px;
       }
       .bsq-big-btn {
-        width: 174px;
-        height: 174px;
+        width: 118px;
+        height: 118px;
         border-radius: 50%;
-        border: 5px solid rgba(255, 255, 255, 0.28);
+        border: 3px solid #111312;
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: transform 0.08s ease, box-shadow 0.08s ease;
         user-select: none;
         touch-action: none;
       }
-      .bsq-big-btn.pressed {
-        transform: translateY(7px) scale(0.98);
-      }
-      .bsq-big-btn:disabled {
-        opacity: 0.65;
-        cursor: default;
-      }
-      .bsq-big-btn-text {
-        font-family: 'Space Grotesk', sans-serif;
-        font-size: 1.45rem;
-        font-weight: 900;
-        letter-spacing: 0.08em;
-      }
-      .bsq-strip-col {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 10px;
-      }
-      .bsq-light-strip {
-        width: 34px;
-        height: 140px;
-        border-radius: 10px;
-        background: #0a0f1c;
-        border: 2px solid #334155;
-        transition: background 0.15s ease, box-shadow 0.15s ease;
-      }
-      .bsq-strip-caption {
-        font-size: 0.72rem;
-        font-weight: 800;
-        letter-spacing: 0.08em;
-        color: #94a3b8;
-        text-align: center;
-        max-width: 90px;
-      }
+      .bsq-big-btn.pressed { transform: translateY(4px) scale(0.98); }
+      .bsq-big-btn-text { font-family: 'Space Grotesk', sans-serif; font-size: 1.12rem; font-weight: 700; letter-spacing: 0.06em; }
+      .bsq-strip-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+      .bsq-light-strip { width: 26px; height: 92px; border-radius: 4px; background: #111312; border: 2px solid #111312; }
+      .bsq-strip-caption { font-size: 0.68rem; font-weight: 800; color: #14453a; text-align: center; max-width: 90px; }
 
       /* MODULE 3: SYMBOL KEYPAD */
       .bsq-keypad-grid {
         flex: 1;
+        min-height: 0;
         display: grid;
         grid-template-columns: repeat(2, 1fr);
-        gap: 14px;
-        padding: 4px;
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        padding: 2px;
       }
       .bsq-key-btn {
         position: relative;
-        min-height: 98px;
-        border-radius: 14px;
-        background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
-        color: #0f172a;
-        border: 3px solid #94a3b8;
-        box-shadow: 0 6px 0 #475569;
+        min-height: 0;
+        border-radius: 4px;
+        background: #fbf6eb;
+        color: #111312;
+        border: 2.5px solid #111312;
+        box-shadow: 3px 3px 0 #111312;
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: transform 0.08s ease;
       }
-      .bsq-key-btn:active:not(:disabled) {
-        transform: translateY(4px);
-        box-shadow: 0 2px 0 #475569;
-      }
-      .bsq-key-btn.done {
-        background: linear-gradient(180deg, #dcfce7 0%, #86efac 100%);
-        border-color: #22c55e;
-        box-shadow: 0 3px 0 #15803d;
-      }
-      .bsq-key-led {
-        position: absolute;
-        top: 9px;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 28px;
-        height: 6px;
-        border-radius: 999px;
-        background: #475569;
-      }
-      .bsq-key-led.on {
-        background: #16a34a;
-        box-shadow: 0 0 10px #22c55e;
-      }
+      .bsq-key-btn svg { width: 34px; height: 34px; }
+      .bsq-key-btn:active:not(:disabled) { transform: translate(1px, 1px); box-shadow: 2px 2px 0 #111312; }
+      .bsq-key-btn.done { background: #2ec4b6; color: #111312; }
+      .bsq-key-led { position: absolute; top: 5px; left: 50%; transform: translateX(-50%); width: 22px; height: 5px; border-radius: 2px; background: #c5bba6; border: 1px solid #111312; }
+      .bsq-key-led.on { background: #111312; }
 
       /* MODULE 4: MEMORY PAD */
-      .bsq-memory-board {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 14px;
-      }
-      .bsq-mem-top {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-      }
+      .bsq-memory-board { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+      .bsq-mem-top { display: flex; align-items: center; gap: 10px; flex: 1; min-height: 0; }
       .bsq-mem-screen {
         flex: 1;
-        height: 92px;
-        border-radius: 14px;
-        background: #06131a;
-        border: 2px solid #0e7490;
+        height: 100%;
+        min-height: 60px;
+        max-height: 82px;
+        border-radius: 4px;
+        background: #0d3129;
+        border: 2.5px solid #111312;
         display: flex;
         align-items: center;
         justify-content: center;
         font-family: 'Space Grotesk', monospace;
-        font-size: 3.4rem;
-        font-weight: 900;
-        color: #22d3ee;
-        text-shadow: 0 0 18px rgba(34, 211, 238, 0.7);
-      }
-      .bsq-mem-stages {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 6px;
-        background: #0b101d;
-        border: 1px solid #263149;
-        border-radius: 12px;
-        padding: 8px 12px;
-      }
-      .bsq-mem-stage-lbl {
-        font-size: 0.65rem;
-        font-weight: 800;
-        letter-spacing: 0.1em;
-        color: #64748b;
-      }
-      .bsq-stage-pip {
-        width: 24px;
-        height: 20px;
-        border-radius: 5px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.75rem;
-        font-weight: 800;
-        background: #1e293b;
-        color: #64748b;
-      }
-      .bsq-stage-pip.curr {
-        background: #0284c7;
-        color: #ffffff;
-        box-shadow: 0 0 10px rgba(2, 132, 199, 0.7);
-      }
-      .bsq-stage-pip.done {
-        background: #22c55e;
-        color: #052e16;
-      }
-      .bsq-mem-keys {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 10px;
-      }
-      .bsq-mem-btn {
-        background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
-        border: 2px solid #475569;
-        border-radius: 12px;
-        padding: 12px 6px;
-        color: #f8fafc;
-        box-shadow: 0 5px 0 #0f172a;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 4px;
-        transition: transform 0.08s ease;
-      }
-      .bsq-mem-btn:hover:not(:disabled) {
-        border-color: #38bdf8;
-      }
-      .bsq-mem-btn:active:not(:disabled) {
-        transform: translateY(3px);
-        box-shadow: 0 2px 0 #0f172a;
-      }
-      .bsq-mem-pos-tag {
-        font-size: 0.68rem;
+        font-size: 2.3rem;
         font-weight: 700;
-        color: #94a3b8;
-        letter-spacing: 0.05em;
+        color: #e59f3c;
       }
-      .bsq-mem-digit {
-        font-family: 'Space Grotesk', monospace;
-        font-size: 1.9rem;
-        font-weight: 900;
-      }
-
-      /* MODULE 5: TOGGLE SWITCHES (4-SWITCH BINARY PANEL) */
-      .bsq-switches-board {
-        flex: 1;
+      .bsq-mem-stages { display: flex; flex-direction: column; align-items: center; gap: 3px; background: #111312; border-radius: 4px; padding: 5px 9px; }
+      .bsq-mem-stage-lbl { font-size: 0.58rem; font-weight: 800; color: #f4ebd9; }
+      .bsq-stage-pip { width: 20px; height: 16px; border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.68rem; font-weight: 800; background: #262b29; color: #9aa6a0; }
+      .bsq-stage-pip.curr { background: #e59f3c; color: #111312; }
+      .bsq-stage-pip.done { background: #2ec4b6; color: #111312; }
+      .bsq-mem-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+      .bsq-mem-btn {
+        background: #fbf6eb;
+        border: 2px solid #111312;
+        border-radius: 4px;
+        padding: 6px 4px;
+        color: #111312;
+        box-shadow: 3px 3px 0 #111312;
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
-        gap: 14px;
+        align-items: center;
+        gap: 1px;
       }
-      .bsq-switches-row {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 10px;
-        flex: 1;
-        align-items: stretch;
-      }
+      .bsq-mem-pos-tag { font-size: 0.62rem; font-weight: 800; color: #14453a; }
+      .bsq-mem-digit { font-family: 'Space Grotesk', monospace; font-size: 1.4rem; font-weight: 700; }
+
+      /* MODULE 5: TOGGLE SWITCHES */
+      .bsq-switches-board { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 7px; }
+      .bsq-switches-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; flex: 1; min-height: 0; }
       .bsq-switch-unit {
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
-        padding: 10px 6px;
-        border-radius: 12px;
-        background: #0d1220;
-        border: 2px solid #2b3652;
-        color: #e2e8f0;
-        transition: border-color 0.15s ease, transform 0.08s ease;
+        gap: 4px;
+        padding: 6px 4px;
+        border-radius: 4px;
+        background: #0d3129;
+        border: 2px solid #111312;
+        color: #f4ebd9;
       }
-      .bsq-switch-unit:hover:not(:disabled) {
-        border-color: #94a3b8;
-      }
-      .bsq-switch-unit:active:not(:disabled) {
-        transform: scale(0.97);
-      }
-      .bsq-switch-unit.up {
-        border-color: #f59e0b;
-        background: rgba(245, 158, 11, 0.09);
-      }
-      .bsq-switch-label {
-        font-family: 'Space Grotesk', monospace;
-        font-size: 1.05rem;
-        font-weight: 900;
-        color: #f8fafc;
-      }
+      .bsq-switch-unit.up { background: #14453a; outline: 2px solid #e59f3c; }
+      .bsq-switch-label { font-family: 'Space Grotesk', monospace; font-size: 0.92rem; font-weight: 700; }
       .bsq-switch-track {
-        width: 30px;
-        height: 62px;
+        width: 24px;
+        height: 44px;
         border-radius: 999px;
-        background: #1e293b;
-        border: 2px solid #475569;
-        padding: 3px;
+        background: #111312;
+        border: 2px solid #f4ebd9;
+        padding: 2px;
         display: flex;
         flex-direction: column;
         justify-content: flex-end;
-        transition: background 0.15s ease, border-color 0.15s ease;
       }
-      .bsq-switch-unit.up .bsq-switch-track {
-        justify-content: flex-start;
-        background: rgba(245, 158, 11, 0.25);
-        border-color: #fbbf24;
-      }
-      .bsq-switch-knob {
-        width: 20px;
-        height: 24px;
-        border-radius: 999px;
-        background: linear-gradient(180deg, #e2e8f0, #94a3b8);
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
-      }
-      .bsq-switch-unit.up .bsq-switch-knob {
-        background: linear-gradient(180deg, #fde047, #f59e0b);
-        box-shadow: 0 0 12px rgba(250, 204, 21, 0.65);
-      }
-      .bsq-switch-state {
-        font-family: 'Space Grotesk', monospace;
-        font-size: 0.72rem;
-        font-weight: 800;
-        letter-spacing: 0.06em;
-        color: #94a3b8;
-      }
-      .bsq-switch-unit.up .bsq-switch-state {
-        color: #fde047;
-      }
+      .bsq-switch-unit.up .bsq-switch-track { justify-content: flex-start; border-color: #e59f3c; }
+      .bsq-switch-knob { width: 16px; height: 18px; border-radius: 999px; background: #f4ebd9; }
+      .bsq-switch-unit.up .bsq-switch-knob { background: #e59f3c; }
+      .bsq-switch-state { font-family: 'Space Grotesk', monospace; font-size: 0.65rem; font-weight: 800; color: #c8d6ce; }
+      .bsq-switch-unit.up .bsq-switch-state { color: #e59f3c; }
       .bsq-switch-lock-btn {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 8px;
+        gap: 6px;
         width: 100%;
-        padding: 11px 16px;
-        border-radius: 12px;
-        border: 2px solid #f59e0b;
-        background: linear-gradient(135deg, #f59e0b, #d97706);
-        color: #0b0f1a;
+        padding: 7px 12px;
+        border-radius: 4px;
+        border: 2px solid #111312;
+        background: #e59f3c;
+        color: #111312;
         font-family: 'Space Grotesk', sans-serif;
-        font-weight: 900;
-        font-size: 0.95rem;
-        letter-spacing: 0.08em;
-        box-shadow: 0 4px 0 #92400e;
-        transition: transform 0.08s ease;
-      }
-      .bsq-switch-lock-btn:active:not(:disabled) {
-        transform: translateY(2px);
-        box-shadow: 0 2px 0 #92400e;
-      }
-      .bsq-switch-lock-btn:disabled {
-        opacity: 0.55;
-        cursor: default;
+        font-weight: 700;
+        font-size: 0.84rem;
+        letter-spacing: 0.06em;
+        box-shadow: 3px 3px 0 #111312;
+        flex-shrink: 0;
       }
 
       /* GAME OVER OVERLAY */
@@ -3262,473 +2904,192 @@ function StyleSheet() {
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 20px;
-        background: rgba(5, 8, 16, 0.84);
-        backdrop-filter: blur(8px);
+        padding: 18px;
+        background: rgba(9, 24, 20, 0.85);
       }
       .bsq-modal {
-        max-width: 480px;
+        max-width: 460px;
         width: 100%;
-        background: #121829;
-        border: 2px solid rgba(255, 255, 255, 0.14);
-        border-radius: 24px;
-        padding: 32px 28px;
+        background: #f4ebd9;
+        color: #111312;
+        border: 3px solid #111312;
+        border-radius: 4px;
+        padding: 24px 22px;
         text-align: center;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+        box-shadow: 6px 6px 0 #111312;
       }
       .bsq-modal-icon {
-        width: 86px;
-        height: 86px;
-        border-radius: 50%;
-        margin: 0 auto 16px;
+        width: 70px;
+        height: 70px;
+        border-radius: 4px;
+        border: 2.5px solid #111312;
+        margin: 0 auto 12px;
         display: flex;
         align-items: center;
         justify-content: center;
       }
-      .bsq-modal-icon.win {
-        background: rgba(34, 197, 94, 0.16);
-        color: #4ade80;
-        border: 2px solid rgba(34, 197, 94, 0.5);
-      }
-      .bsq-modal-icon.lose {
-        background: rgba(239, 68, 68, 0.18);
-        color: #f87171;
-        border: 2px solid rgba(239, 68, 68, 0.55);
-      }
-      .bsq-modal h2 {
-        margin: 0 0 8px;
-        font-family: 'Space Grotesk', sans-serif;
-        font-size: 2rem;
-        font-weight: 900;
-      }
-      .bsq-modal p {
-        margin: 0 0 18px;
-        color: #cbd5e1;
-        font-size: 1.05rem;
-      }
-      .bsq-reward-badge {
-        display: inline-block;
-        padding: 8px 18px;
-        border-radius: 999px;
-        background: rgba(250, 204, 21, 0.16);
-        border: 1px solid rgba(250, 204, 21, 0.45);
-        color: #fde047;
-        font-weight: 800;
-        margin-bottom: 14px;
-      }
-      .bsq-final-stat {
-        color: #94a3b8;
-        font-size: 0.95rem;
-        margin-bottom: 22px;
-      }
-      .bsq-modal-actions {
-        display: flex;
-        justify-content: center;
-        gap: 12px;
-        flex-wrap: wrap;
-      }
+      .bsq-modal-icon.win { background: #2ec4b6; color: #111312; }
+      .bsq-modal-icon.lose { background: #d64545; color: #f4ebd9; }
+      .bsq-modal h2 { margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 1.75rem; font-weight: 700; }
+      .bsq-modal p { margin: 0 0 14px; color: #2c3531; font-weight: 600; font-size: 0.96rem; }
+      .bsq-reward-badge { display: inline-block; padding: 6px 14px; border-radius: 4px; background: #e59f3c; border: 2px solid #111312; color: #111312; font-weight: 900; margin-bottom: 10px; }
+      .bsq-final-stat { color: #3a4540; font-weight: 700; font-size: 0.9rem; margin-bottom: 16px; }
+      .bsq-modal-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 
-      /* ======================================================================
-         PHONE MANUAL VIEW
-         ====================================================================== */
-      .bsq-phone {
-        padding-bottom: 28px;
-      }
+      /* PHONE MANUAL VIEW */
+      .bsq-phone { padding-bottom: 18px; }
       .bsq-phone-bar {
-        position: sticky;
-        top: 0;
-        z-index: 20;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 12px 14px;
-        background: rgba(11, 15, 26, 0.95);
-        backdrop-filter: blur(8px);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 7px 12px;
+        background: #0d3129;
+        border-bottom: 2px solid #111312;
       }
-      .bsq-phone-id {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-      }
-      .bsq-amber { color: #f59e0b; }
-      .bsq-phone-title {
-        font-family: 'Space Grotesk', sans-serif;
-        font-weight: 800;
-        font-size: 0.92rem;
-        letter-spacing: 0.06em;
-      }
-      .bsq-phone-stats {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-      }
+      .bsq-phone-id { display: inline-flex; align-items: center; gap: 6px; }
+      .bsq-amber { color: #e59f3c; }
+      .bsq-phone-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 0.84rem; letter-spacing: 0.05em; }
+      .bsq-phone-stats { display: inline-flex; align-items: center; gap: 8px; }
       .bsq-mini-clock {
         font-family: 'Space Grotesk', monospace;
-        font-weight: 900;
-        font-size: 1.05rem;
-        color: #ff4d6d;
-        background: #07090f;
-        padding: 3px 9px;
-        border-radius: 8px;
-        border: 1px solid #3f1d24;
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: #e59f3c;
+        background: #111312;
+        padding: 2px 8px;
+        border-radius: 3px;
       }
-      .bsq-mini-clock.urgent {
-        border-color: #ef4444;
-        color: #ffffff;
-        background: #dc2626;
-      }
-      .bsq-mini-strikes {
-        display: inline-flex;
-        gap: 3px;
-        font-size: 0.82rem;
-        font-weight: 900;
-        color: #334155;
-      }
-      .bsq-mini-strikes .on { color: #ef4444; }
+      .bsq-mini-clock.urgent { color: #f4ebd9; background: #d64545; }
+      .bsq-mini-strikes { display: inline-flex; gap: 3px; font-size: 0.8rem; font-weight: 900; color: #465750; }
+      .bsq-mini-strikes .on { color: #d64545; }
 
       .bsq-classified-bar {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        padding: 7px 14px;
-        background: rgba(245, 158, 11, 0.12);
-        border-bottom: 1px solid rgba(245, 158, 11, 0.25);
-        color: #fcd34d;
-        font-size: 0.72rem;
+        padding: 5px 12px;
+        background: #111312;
+        color: #e59f3c;
+        font-size: 0.68rem;
         font-weight: 800;
-        letter-spacing: 0.06em;
+        letter-spacing: 0.05em;
       }
       .bsq-peek-btn {
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-        padding: 4px 9px;
-        border-radius: 999px;
-        background: rgba(255,255,255,0.12);
-        border: 1px solid rgba(255,255,255,0.2);
-        color: #ffffff;
-        font-size: 0.72rem;
-        font-weight: 700;
+        gap: 4px;
+        padding: 3px 8px;
+        border-radius: 3px;
+        background: #f4ebd9;
+        border: 1.5px solid #111312;
+        color: #111312;
+        font-size: 0.7rem;
+        font-weight: 800;
       }
 
       .bsq-phone-result {
-        margin: 12px 14px 0;
-        padding: 14px;
-        border-radius: 14px;
+        margin: 10px 12px 0;
+        padding: 12px;
+        border-radius: 4px;
+        border: 2.5px solid #111312;
+        box-shadow: 3px 3px 0 #111312;
         display: flex;
         align-items: center;
-        gap: 12px;
-      }
-      .bsq-phone-result.defused {
-        background: rgba(34, 197, 94, 0.16);
-        border: 1px solid rgba(34, 197, 94, 0.5);
-        color: #86efac;
-      }
-      .bsq-phone-result.exploded {
-        background: rgba(239, 68, 68, 0.18);
-        border: 1px solid rgba(239, 68, 68, 0.55);
-        color: #fca5a5;
-      }
-
-      /* OFFICE MEMO / OVERRIDE STICKY-NOTE CARDS ON PHONE */
-      .bsq-memo-stack {
-        display: flex;
-        flex-direction: column;
         gap: 10px;
-        padding: 12px 14px 2px;
       }
-      .bsq-memo-card {
-        position: relative;
-        background: linear-gradient(165deg, #fef08a 0%, #facc15 100%);
-        color: #1c1917;
-        border: 2px solid #ca8a04;
-        border-left: 6px solid #b45309;
-        border-radius: 10px;
-        padding: 12px 14px;
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-      }
-      .bsq-memo-top {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        margin-bottom: 6px;
-        padding-bottom: 6px;
-        border-bottom: 1px dashed rgba(120, 53, 15, 0.35);
-      }
-      .bsq-memo-kicker {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        font-family: 'Space Grotesk', sans-serif;
-        font-size: 0.74rem;
-        font-weight: 900;
-        letter-spacing: 0.08em;
-        color: #78350f;
-      }
-      .bsq-memo-code {
-        font-family: 'Space Grotesk', monospace;
-        font-size: 0.74rem;
-        font-weight: 900;
-        padding: 2px 7px;
-        border-radius: 6px;
-        background: #78350f;
-        color: #fef3c7;
-        letter-spacing: 0.05em;
-      }
-      .bsq-memo-body {
-        margin: 0 0 8px;
-        font-size: 0.94rem;
-        font-weight: 800;
-        line-height: 1.4;
-        color: #1c1917;
-      }
-      .bsq-memo-foot {
-        font-size: 0.72rem;
-        font-weight: 800;
-        letter-spacing: 0.04em;
-        color: #92400e;
-        text-transform: uppercase;
-      }
+      .bsq-phone-result.defused { background: #2ec4b6; color: #111312; }
+      .bsq-phone-result.exploded { background: #d64545; color: #f4ebd9; }
+      .bsq-reactions-wrap { display: flex; justify-content: center; width: 100%; margin-top: 8px; }
 
-      .bsq-tabs-row {
-        display: flex;
-        gap: 8px;
-        padding: 12px 14px 4px;
-        overflow-x: auto;
+      /* TILTED OCHRE OFFICE MEMO STICKY-NOTE CARDS ON PHONE */
+      .bsq-memo-stack { display: flex; flex-direction: column; gap: 8px; padding: 8px 12px 0; }
+      .bsq-memo-card {
+        background: #e59f3c;
+        color: #111312;
+        border: 2.5px solid #111312;
+        border-radius: 4px;
+        padding: 9px 11px;
+        box-shadow: 3px 3px 0 #111312;
+        transform: rotate(-0.6deg);
       }
+      .bsq-memo-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; padding-bottom: 4px; border-bottom: 1.5px dashed rgba(17, 19, 18, 0.35); }
+      .bsq-memo-kicker { display: inline-flex; align-items: center; gap: 5px; font-family: 'Space Grotesk', sans-serif; font-size: 0.7rem; font-weight: 700; color: #111312; }
+      .bsq-memo-code { font-family: 'Space Grotesk', monospace; font-size: 0.7rem; font-weight: 700; padding: 1px 6px; border-radius: 3px; background: #111312; color: #f4ebd9; }
+      .bsq-memo-body { margin: 0 0 4px; font-size: 0.86rem; font-weight: 800; line-height: 1.32; color: #111312; }
+      .bsq-memo-foot { font-size: 0.68rem; font-weight: 800; color: #111312; opacity: 0.82; text-transform: uppercase; }
+
+      .bsq-tabs-row { display: flex; gap: 6px; padding: 8px 12px 2px; overflow-x: auto; }
       .bsq-tab {
         flex: 1;
         min-width: fit-content;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 6px;
-        padding: 10px 12px;
-        border-radius: 12px;
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        color: #cbd5e1;
-        font-weight: 700;
-        font-size: 0.88rem;
+        gap: 5px;
+        padding: 8px 10px;
+        border-radius: 4px;
+        background: #0d3129;
+        border: 2px solid #111312;
+        box-shadow: 2px 2px 0 #111312;
+        color: #f4ebd9;
+        font-weight: 800;
+        font-size: 0.82rem;
       }
-      .bsq-tab.active {
-        background: #f59e0b;
-        border-color: #fbbf24;
-        color: #0b0f1a;
-      }
-      .bsq-tab.solved {
-        border-color: rgba(34, 197, 94, 0.55);
-        color: #86efac;
-      }
-      .bsq-tab.active.solved {
-        background: #22c55e;
-        color: #052e16;
-      }
+      .bsq-tab.active { background: #e59f3c; color: #111312; }
+      .bsq-tab.solved { border-color: #2ec4b6; color: #2ec4b6; }
+      .bsq-tab.active.solved { background: #2ec4b6; color: #111312; border-color: #111312; }
 
       .bsq-manual-card {
-        margin: 10px 14px;
-        background: #131929;
-        border: 1px solid #2d3854;
-        border-radius: 18px;
-        padding: 16px;
-        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+        margin: 8px 12px;
+        background: #f4ebd9;
+        color: #111312;
+        border: 2.5px solid #111312;
+        border-radius: 4px;
+        padding: 12px 13px;
+        box-shadow: 4px 4px 0 #111312;
       }
-      .bsq-manual-head {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 10px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-        padding-bottom: 12px;
-        margin-bottom: 14px;
-      }
-      .bsq-manual-head h2 {
-        margin: 0 0 6px;
-        font-family: 'Space Grotesk', sans-serif;
-        font-size: 1.25rem;
-        font-weight: 800;
-        color: #fef3c7;
-      }
-      .bsq-status-chip {
-        display: inline-block;
-        font-size: 0.7rem;
-        font-weight: 800;
-        letter-spacing: 0.08em;
-        padding: 3px 9px;
-        border-radius: 999px;
-      }
-      .bsq-status-chip.active {
-        background: rgba(239, 68, 68, 0.16);
-        color: #fca5a5;
-        border: 1px solid rgba(239, 68, 68, 0.4);
-      }
-      .bsq-status-chip.solved {
-        background: rgba(34, 197, 94, 0.16);
-        color: #86efac;
-        border: 1px solid rgba(34, 197, 94, 0.45);
-      }
+      .bsq-manual-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; border-bottom: 2px solid rgba(17, 19, 18, 0.16); padding-bottom: 8px; margin-bottom: 10px; }
+      .bsq-manual-head h2 { margin: 0 0 4px; font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; font-weight: 700; color: #111312; }
+      .bsq-status-chip { display: inline-block; font-size: 0.68rem; font-weight: 900; padding: 2px 7px; border-radius: 3px; border: 1.5px solid #111312; }
+      .bsq-status-chip.active { background: #d64545; color: #f4ebd9; }
+      .bsq-status-chip.solved { background: #2ec4b6; color: #111312; }
       .bsq-ping-btn {
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-        padding: 7px 11px;
-        border-radius: 10px;
-        background: rgba(250, 204, 21, 0.14);
-        border: 1px solid rgba(250, 204, 21, 0.4);
-        color: #fde047;
-        font-weight: 700;
-        font-size: 0.78rem;
+        gap: 4px;
+        padding: 6px 9px;
+        border-radius: 4px;
+        background: #e59f3c;
+        border: 2px solid #111312;
+        box-shadow: 2px 2px 0 #111312;
+        color: #111312;
+        font-weight: 800;
+        font-size: 0.74rem;
         white-space: nowrap;
       }
 
-      .bsq-manual-body {
-        display: flex;
-        flex-direction: column;
-        gap: 14px;
-      }
-      .bsq-manual-intro {
-        margin: 0;
-        font-size: 0.92rem;
-        line-height: 1.45;
-        color: #cbd5e1;
-      }
-      .bsq-swatch-legend {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-      }
-      .bsq-swatch-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 4px 10px;
-        border-radius: 999px;
-        background: #0d1220;
-        border: 1px solid #263149;
-        font-size: 0.78rem;
-        font-weight: 700;
-      }
-      .bsq-swatch-dot {
-        width: 11px;
-        height: 11px;
-        border-radius: 50%;
-        border: 1px solid transparent;
-      }
+      .bsq-manual-body { display: flex; flex-direction: column; gap: 10px; }
+      .bsq-manual-intro { margin: 0; font-size: 0.86rem; font-weight: 600; line-height: 1.38; color: #26302c; }
+      .bsq-swatch-legend { display: flex; flex-wrap: wrap; gap: 5px; }
+      .bsq-swatch-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 3px; background: #0d3129; color: #f4ebd9; border: 1.5px solid #111312; font-size: 0.74rem; font-weight: 800; }
+      .bsq-swatch-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #111312; }
 
-      .bsq-rule-block {
-        background: #0d1220;
-        border: 1px solid #263149;
-        border-radius: 14px;
-        padding: 13px 14px;
-      }
-      .bsq-rule-block.highlight {
-        border-color: rgba(245, 158, 11, 0.45);
-        background: rgba(245, 158, 11, 0.06);
-      }
-      .bsq-rule-block h3 {
-        margin: 0 0 9px;
-        font-family: 'Space Grotesk', sans-serif;
-        font-size: 0.88rem;
-        font-weight: 800;
-        letter-spacing: 0.08em;
-        color: #fbbf24;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-      }
-      .bsq-rule-list {
-        margin: 0;
-        padding-left: 20px;
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        font-size: 0.92rem;
-        line-height: 1.4;
-        color: #f1f5f9;
-      }
-      .bsq-rule-list.bullet {
-        list-style-type: disc;
-      }
-      .bsq-manual-note {
-        margin: 0 0 10px;
-        font-size: 0.86rem;
-        color: #cbd5e1;
-        line-height: 1.4;
-      }
-      .bsq-strip-list {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-      .bsq-strip-item {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        font-size: 0.9rem;
-        font-weight: 600;
-      }
-      .bsq-strip-swatch {
-        width: 20px;
-        height: 20px;
-        border-radius: 6px;
-        flex-shrink: 0;
-        border: 1px solid rgba(255,255,255,0.35);
-      }
+      .bsq-rule-block { background: #fbf6eb; border: 2px solid #111312; border-radius: 4px; padding: 10px 11px; }
+      .bsq-rule-block.highlight { background: #f8e5bf; }
+      .bsq-rule-block h3 { margin: 0 0 6px; font-family: 'Space Grotesk', sans-serif; font-size: 0.82rem; font-weight: 700; color: #14453a; display: flex; align-items: center; gap: 5px; }
+      .bsq-rule-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 0.85rem; font-weight: 600; line-height: 1.35; color: #111312; }
+      .bsq-rule-list.bullet { list-style-type: disc; }
+      .bsq-manual-note { margin: 0 0 8px; font-size: 0.82rem; font-weight: 600; color: #26302c; line-height: 1.35; }
+      .bsq-strip-list { display: flex; flex-direction: column; gap: 6px; }
+      .bsq-strip-item { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 700; }
+      .bsq-strip-swatch { width: 18px; height: 18px; border-radius: 3px; flex-shrink: 0; border: 1.5px solid #111312; }
 
-      /* SYMBOL KEYPAD MANUAL COLUMNS */
-      .bsq-cols-grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 8px;
-      }
-      @media (max-width: 380px) {
-        .bsq-cols-grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-        .bsq-sym-cell svg {
-          width: 24px;
-          height: 24px;
-        }
-      }
-      .bsq-sym-col {
-        background: #0d1220;
-        border: 1px solid #2b3652;
-        border-radius: 12px;
-        padding: 8px 4px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 6px;
-      }
-      .bsq-sym-col-head {
-        font-size: 0.7rem;
-        font-weight: 800;
-        letter-spacing: 0.06em;
-        color: #fbbf24;
-        margin-bottom: 2px;
-      }
-      .bsq-sym-cell {
-        position: relative;
-        width: 100%;
-        padding: 6px 2px;
-        border-radius: 8px;
-        background: #172036;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #f8fafc;
-      }
-      .bsq-sym-ord {
-        position: absolute;
-        top: 2px;
-        left: 4px;
-        font-size: 0.62rem;
-        font-weight: 800;
-        color: #64748b;
-      }
+      .bsq-cols-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+      .bsq-sym-col { background: #fbf6eb; border: 2px solid #111312; border-radius: 4px; padding: 6px 3px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+      .bsq-sym-col-head { font-size: 0.68rem; font-weight: 900; color: #14453a; }
+      .bsq-sym-cell { position: relative; width: 100%; padding: 4px 2px; border-radius: 3px; background: #f4ebd9; border: 1.5px solid #111312; display: flex; align-items: center; justify-content: center; color: #111312; }
+      .bsq-sym-ord { position: absolute; top: 1px; left: 3px; font-size: 0.58rem; font-weight: 900; color: #14453a; }
     `}</style>
   );
 }

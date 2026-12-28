@@ -1,6 +1,7 @@
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { GAMES } from '../gamesCatalog';
+import { t } from '../i18n';
 import { awardTrophyPoints } from '../net/scoreboard';
 import { recordHighlight } from '../net/highlights';
 import { useWakeLock } from '../hooks/useWakeLock';
@@ -14,7 +15,9 @@ const VibeCheck = lazy(() => import('./VibeCheck'));
 const MajorityRules = lazy(() => import('./MajorityRules'));
 const TwoFacedJudge = lazy(() => import('./TwoFacedJudge'));
 const Codenames = lazy(() => import('./Codenames'));
-const DentistsChair = lazy(() => import('./DentistsChair'));
+const HandAndBrain = lazy(() => import('./HandAndBrain'));
+const Trivia = lazy(() => import('./Trivia'));
+const Articulate = lazy(() => import('./Articulate'));
 
 const GAME_COMPONENTS = {
   bombsquad: BombSquad,
@@ -23,7 +26,9 @@ const GAME_COMPONENTS = {
   majorityrules: MajorityRules,
   twofacedjudge: TwoFacedJudge,
   codenames: Codenames,
-  dentistschair: DentistsChair,
+  handandbrain: HandAndBrain,
+  trivia: Trivia,
+  articulate: Articulate,
 };
 
 export default function NativeGameShell({
@@ -40,16 +45,21 @@ export default function NativeGameShell({
 }) {
   useWakeLock(true);
 
-  // If any embedded iframe posts HARIZ_RETURN_LOBBY, cleanly step 1 level back in the parent shell
-  useEffect(() => {
-    const onMsg = (e) => {
-      if (e.data && e.data.type === 'HARIZ_RETURN_LOBBY') {
-        onReturnToLobby?.();
-      }
-    };
-    window.addEventListener('message', onMsg);
-    return () => window.removeEventListener('message', onMsg);
-  }, [onReturnToLobby]);
+  const iframeRef = useRef(null);
+  const langRef = useRef(lang);
+  langRef.current = lang;
+  const roleRef = useRef(role);
+  roleRef.current = role;
+  const onReturnToLobbyRef = useRef(onReturnToLobby);
+  onReturnToLobbyRef.current = onReturnToLobby;
+  const awardedMatchesRef = useRef(new Set());
+
+  const iframeKey = `${gameId}-${roomCode}-${role}`;
+  const initialIframeLangRef = useRef({ key: '', lang });
+  if (initialIframeLangRef.current.key !== iframeKey) {
+    initialIframeLangRef.current = { key: iframeKey, lang };
+  }
+  const initialIframeLang = initialIframeLangRef.current.lang;
 
   const gameMeta = GAMES.find((g) => g.id === gameId);
   const gameTitle = gameMeta ? gameMeta.name[lang] || gameMeta.name.en : gameId;
@@ -60,14 +70,80 @@ export default function NativeGameShell({
     onGameScores?.(entries);
     const winner = entries.find((e) => e.win) || entries[0];
     if (winner && gameMeta) {
+      const highlightTitle =
+        lang === 'fr'
+          ? `${winner.name} a gagné ${gameMeta.name.fr || gameMeta.name.en} !`
+          : `${winner.name} won ${gameMeta.name.en}!`;
       recordHighlight(roomCode, {
         gameName: gameMeta.name[lang] || gameMeta.name.en,
-        title: `${winner.name} won ${gameMeta.name.en}!`,
+        title: highlightTitle,
         detail: `+${winner.points} 🏆`,
         color: winner.color || gameMeta.accent,
       });
     }
   };
+
+  const handleAwardPointsRef = useRef(handleAwardPoints);
+  handleAwardPointsRef.current = handleAwardPoints;
+
+  // Handle embedded iframe messages: HARIZ_RETURN_LOBBY & HARIZ_AWARD_POINTS
+  useEffect(() => {
+    const onMsg = (e) => {
+      if (!e.data || typeof e.data !== 'object') return;
+      if (
+        e.origin &&
+        e.origin !== 'null' &&
+        window.location.origin &&
+        e.origin !== window.location.origin
+      ) {
+        return;
+      }
+
+      if (e.data.type === 'HARIZ_RETURN_LOBBY') {
+        onReturnToLobbyRef.current?.();
+        return;
+      }
+
+      if (
+        e.data.type === 'HARIZ_AWARD_POINTS' &&
+        roleRef.current === 'host' &&
+        Array.isArray(e.data.entries) &&
+        e.data.entries.length > 0
+      ) {
+        const matchId = e.data.matchId != null ? String(e.data.matchId) : null;
+        if (matchId) {
+          if (awardedMatchesRef.current.has(matchId)) return;
+          awardedMatchesRef.current.add(matchId);
+        }
+        handleAwardPointsRef.current(e.data.entries);
+      }
+    };
+    window.addEventListener('message', onMsg);
+    return () => window.removeEventListener('message', onMsg);
+  }, []);
+
+  // Live-update embedded game language without reloading or destroying the match
+  useEffect(() => {
+    try {
+      iframeRef.current?.contentWindow?.postMessage({ type: 'HARIZ_SET_LANG', lang }, '*');
+    } catch {
+      // Ignore postMessage errors
+    }
+  }, [lang]);
+
+  const iframeSrc = useMemo(() => {
+    if (Component || !gameMeta?.embeddedPath) return '';
+    const ver = typeof __BUILD_VERSION__ !== 'undefined' ? __BUILD_VERSION__ : '';
+    const query =
+      role === 'host'
+        ? `?host=1&room=${encodeURIComponent(roomCode)}&from=lobby&embed=1&lang=${encodeURIComponent(initialIframeLang)}&v=${ver}`
+        : `?room=${encodeURIComponent(roomCode)}&pid=${encodeURIComponent(
+            me?.id || ''
+          )}&name=${encodeURIComponent(me?.name || '')}&color=${encodeURIComponent(
+            me?.color || '#3A86FF'
+          )}&lang=${encodeURIComponent(initialIframeLang)}&from=lobby&embed=1&v=${ver}`;
+    return `${gameMeta.embeddedPath}${query}`;
+  }, [Component, gameMeta?.embeddedPath, role, roomCode, me?.id, me?.name, me?.color, initialIframeLang]);
 
   // Unified top bar matching the Game Selector layout (consistent icons & positions everywhere, zero bottom floating buttons)
   const renderUnifiedBar = () => (
@@ -80,7 +156,7 @@ export default function NativeGameShell({
         ) : (
           <span className="unified-player-pill">
             <span className="player-dot" style={{ background: me?.color || '#e59f3c' }} />
-            <span>{me?.name || 'Player'}</span>
+            <span>{me?.name || t(lang, 'playerDefault')}</span>
           </span>
         )}
         <span className="brand-inline unified-brand">BOARDROOM ARCADE</span>
@@ -90,36 +166,35 @@ export default function NativeGameShell({
       <div className="unified-topbar-right">
         <span className="unified-room-badge">{roomCode}</span>
         {onLangChange && <LangToggle lang={lang} onChange={onLangChange} />}
-        <FullscreenBtn />
+        <FullscreenBtn lang={lang} />
       </div>
     </header>
   );
 
-  // Embedded same-origin game (all 7 classic Hariz Party games)
+  // Embedded same-origin game (all 7 classic Boardroom Arcade games)
   if (!Component && gameMeta?.embeddedPath) {
-    const ver = typeof __BUILD_VERSION__ !== 'undefined' ? __BUILD_VERSION__ : '';
-    const query =
-      role === 'host'
-        ? `?host=1&room=${encodeURIComponent(roomCode)}&from=lobby&embed=1&lang=${encodeURIComponent(lang)}&v=${ver}`
-        : `?room=${encodeURIComponent(roomCode)}&pid=${encodeURIComponent(
-            me?.id || ''
-          )}&name=${encodeURIComponent(me?.name || '')}&color=${encodeURIComponent(
-            me?.color || '#3A86FF'
-          )}&lang=${encodeURIComponent(lang)}&from=lobby&embed=1&v=${ver}`;
-
-    const iframeSrc = `${gameMeta.embeddedPath}${query}`;
-
     return (
       <div className="unified-shell">
         {renderUnifiedBar()}
         {role === 'host' && <HostReactionOverlay roomCode={roomCode} soundEnabled />}
         <div className="unified-stage">
           <iframe
-            key={`${gameId}-${roomCode}-${role}-${lang}`}
+            ref={iframeRef}
+            key={iframeKey}
             src={iframeSrc}
             title={gameTitle}
             allow="autoplay; encrypted-media; fullscreen"
             className="unified-iframe"
+            onLoad={() => {
+              try {
+                iframeRef.current?.contentWindow?.postMessage(
+                  { type: 'HARIZ_SET_LANG', lang: langRef.current },
+                  '*'
+                );
+              } catch {
+                // Ignore postMessage errors
+              }
+            }}
           />
         </div>
       </div>
@@ -131,7 +206,9 @@ export default function NativeGameShell({
       <div className="unified-shell">
         {renderUnifiedBar()}
         <div style={{ padding: '2rem', textAlign: 'center' }}>
-          <p>Unknown game: {gameId}</p>
+          <p>
+            {t(lang, 'unknownGame')}: {gameId}
+          </p>
         </div>
       </div>
     );
@@ -145,7 +222,7 @@ export default function NativeGameShell({
         <Suspense
           fallback={
             <div style={{ padding: '3rem', textAlign: 'center', color: '#b8c7be' }}>
-              Loading {gameTitle}...
+              {t(lang, 'loading')} {gameTitle}...
             </div>
           }
         >
@@ -160,7 +237,7 @@ export default function NativeGameShell({
             onReturnToLobby={onReturnToLobby}
             renderReactions={() =>
               role === 'player' && me?.name ? (
-                <PlayerReactionBar roomCode={roomCode} playerName={me.name} inline />
+                <PlayerReactionBar roomCode={roomCode} playerName={me.name} lang={lang} inline />
               ) : null
             }
           />

@@ -3,12 +3,12 @@ import { ref, push, onChildAdded, remove } from 'firebase/database';
 import { db } from '../net/firebaseConfig';
 
 export const REACTION_EMOJIS = [
-  { id: 'clap', emoji: '👏', label: 'Clap' },
-  { id: 'laugh', emoji: '😂', label: 'Haha' },
-  { id: 'fire', emoji: '🔥', label: 'Fire' },
-  { id: 'horn', emoji: '🎺', label: 'Horn' },
-  { id: 'skull', emoji: '💀', label: 'Dead' },
-  { id: 'poop', emoji: '💩', label: 'Poop' },
+  { id: 'clap', emoji: '👏', label: { en: 'Clap', fr: 'Bravo' } },
+  { id: 'laugh', emoji: '😂', label: { en: 'Haha', fr: 'Haha' } },
+  { id: 'fire', emoji: '🔥', label: { en: 'Fire', fr: 'Feu' } },
+  { id: 'horn', emoji: '🎺', label: { en: 'Horn', fr: 'Trompette' } },
+  { id: 'skull', emoji: '💀', label: { en: 'Dead', fr: 'Mort de rire' } },
+  { id: 'poop', emoji: '💩', label: { en: 'Oops', fr: 'Oups' } },
 ];
 
 let sharedCtx = null;
@@ -77,10 +77,12 @@ export function HostReactionOverlay({ roomCode, soundEnabled = true }) {
   const [bubbles, setBubbles] = useState([]);
   const mountedAtRef = useRef(Date.now());
   const soundRef = useRef(soundEnabled);
+  const timersRef = useRef(new Set());
   soundRef.current = soundEnabled;
 
   useEffect(() => {
     if (!roomCode) return;
+    const timers = timersRef.current;
     const r = ref(db, `lobbies/${roomCode.toUpperCase()}/reactions`);
     const unsub = onChildAdded(r, (snap) => {
       const val = snap.val();
@@ -93,11 +95,19 @@ export function HostReactionOverlay({ roomCode, soundEnabled = true }) {
       const bid = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       const left = 12 + Math.random() * 76;
       setBubbles((prev) => [...prev.slice(-18), { bid, emoji: val.emoji, sender: val.sender, left }]);
-      setTimeout(() => {
+      const tid = setTimeout(() => {
+        timers.delete(tid);
         setBubbles((prev) => prev.filter((b) => b.bid !== bid));
       }, 2800);
+      timers.add(tid);
     });
-    return () => unsub();
+    return () => {
+      unsub();
+      for (const tid of timers) {
+        clearTimeout(tid);
+      }
+      timers.clear();
+    };
   }, [roomCode]);
 
   if (bubbles.length === 0) return null;
@@ -114,30 +124,51 @@ export function HostReactionOverlay({ roomCode, soundEnabled = true }) {
   );
 }
 
-export function PlayerReactionBar({ roomCode, playerName, inline = false }) {
+export function PlayerReactionBar({ roomCode, playerName, lang = 'en', inline = false }) {
   const [cooldown, setCooldown] = useState(false);
+  const cooldownTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (cooldownTimerRef.current) {
+        clearTimeout(cooldownTimerRef.current);
+        cooldownTimerRef.current = null;
+      }
+    };
+  }, []);
 
   const handleTap = (item) => {
     if (cooldown || !roomCode) return;
     sendCouchReaction(roomCode, item, playerName);
     setCooldown(true);
-    setTimeout(() => setCooldown(false), 600);
+    if (cooldownTimerRef.current) clearTimeout(cooldownTimerRef.current);
+    cooldownTimerRef.current = setTimeout(() => {
+      cooldownTimerRef.current = null;
+      setCooldown(false);
+    }, 600);
   };
 
   return (
     <div className={inline ? 'reaction-bar reaction-bar-inline' : 'reaction-bar'}>
-      {REACTION_EMOJIS.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          className="reaction-btn"
-          disabled={cooldown}
-          onClick={() => handleTap(item)}
-          title={item.label}
-        >
-          {item.emoji}
-        </button>
-      ))}
+      {REACTION_EMOJIS.map((item) => {
+        const label =
+          typeof item.label === 'string'
+            ? item.label
+            : item.label?.[lang] || item.label?.en || item.id;
+        return (
+          <button
+            key={item.id}
+            type="button"
+            className="reaction-btn"
+            disabled={cooldown}
+            onClick={() => handleTap(item)}
+            title={label}
+            aria-label={label}
+          >
+            {item.emoji}
+          </button>
+        );
+      })}
     </div>
   );
 }

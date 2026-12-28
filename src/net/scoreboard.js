@@ -1,9 +1,11 @@
-import { ref, get, set, onValue } from 'firebase/database';
+import { ref, set, onValue, runTransaction } from 'firebase/database';
 import { db, sanitizeForRtdb } from './firebaseConfig';
 
 function normalizeNameKey(name) {
   return (
     (name || 'player')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
       .trim()
       .replace(/[^a-z0-9_-]/g, '_')
@@ -23,21 +25,21 @@ export async function awardTrophyPoints(roomCode, entries = []) {
     if (!entry?.name || !entry.points) continue;
     const key = normalizeNameKey(entry.name);
     const nightRef = ref(db, `lobbies/${cleanRoom}/scoreboard/${key}`);
-    const snap = await get(nightRef).catch(() => null);
-    const cur = snap?.exists()
-      ? snap.val()
-      : { name: entry.name, color: entry.color || '#e59f3c', points: 0, wins: 0 };
-
-    await set(
-      nightRef,
-      sanitizeForRtdb({
+    await runTransaction(nightRef, (cur) => {
+      const prev = cur || {
         name: entry.name,
-        color: entry.color || cur.color || '#e59f3c',
-        points: (cur.points || 0) + entry.points,
-        wins: (cur.wins || 0) + (entry.win ? 1 : 0),
+        color: entry.color || '#e59f3c',
+        points: 0,
+        wins: 0,
+      };
+      return sanitizeForRtdb({
+        name: entry.name,
+        color: entry.color || prev.color || '#e59f3c',
+        points: (prev.points || 0) + Number(entry.points || 0),
+        wins: (prev.wins || 0) + (entry.win ? 1 : 0),
         updatedAt: Date.now(),
-      })
-    ).catch(() => {});
+      });
+    }).catch(() => {});
   }
 }
 

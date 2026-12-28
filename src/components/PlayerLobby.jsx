@@ -90,7 +90,7 @@ export default function PlayerLobby({
       onActiveGame: (active) => setActiveNativeGame(active || null),
       onLaunch: (launch) => {
         const g = GAMES.find((item) => item.id === launch.gameId);
-        setLaunchingGameName(g ? g.name[langRef.current] : launch.gameId);
+        setLaunchingGameName(g ? g.name[langRef.current] || g.name.en : launch.gameId);
         const url = `${launch.gameUrl}/?room=${encodeURIComponent(
           cleanCode
         )}&pid=${encodeURIComponent(playerId)}&name=${encodeURIComponent(
@@ -175,7 +175,7 @@ export default function PlayerLobby({
         </button>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
           <LangToggle lang={lang} onChange={handleLangChange} />
-          <FullscreenBtn />
+          <FullscreenBtn lang={lang} />
         </div>
       </header>
 
@@ -261,14 +261,11 @@ export default function PlayerLobby({
             <>
               <p className="waiting-text">{t(lang, 'waitingForHost')}</p>
               {highlightedGame && (
-                <div
-                  className="preview-game-pill"
-                  style={{ borderColor: highlightedGame.accent }}
-                >
-                  <Sparkles size={16} style={{ color: highlightedGame.accent }} />
+                <div className="preview-game-pill">
+                  <Sparkles size={16} />
                   <div>
                     <span className="muted-xs">{t(lang, 'hostSelected')}</span>
-                    <strong>{highlightedGame.name[lang]}</strong>
+                    <strong>{highlightedGame.name[lang] || highlightedGame.name.en}</strong>
                   </div>
                 </div>
               )}
@@ -287,7 +284,7 @@ export default function PlayerLobby({
           )}
         </div>
       )}
-      {joined && <PlayerReactionBar roomCode={roomCode} playerName={name} />}
+      {joined && <PlayerReactionBar roomCode={roomCode} playerName={name} lang={lang} />}
     </div>
   );
 }

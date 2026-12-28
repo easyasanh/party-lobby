@@ -483,36 +483,126 @@ export const GAMES = [
     ],
   },
   {
-    id: 'dentistschair',
+    id: 'handandbrain',
     native: true,
-    accent: '#2EC4B6',
-    players: '3–10',
-    name: { en: "Dentist's Chair", fr: 'Chez le Dentiste' },
+    accent: '#E59F3C',
+    players: '2–8',
+    name: { en: 'Hand & Brain Chess', fr: 'Échecs Main & Cerveau' },
     tagline: {
-      en: 'One player is the Dentist, one is hiding a Cavity with a secret slip-up word. Interrogate the room and put the culprit in the chair.',
-      fr: 'Un joueur est le Dentiste, un autre cache une Carie avec un mot secret à glisser. Interrogez la salle et trouvez le coupable.',
+      en: 'One player is the Brain and calls a piece type; the Hand must move one of those pieces on the board.',
+      fr: "Le Cerveau annonce un type de pièce ; la Main doit jouer l'une de ces pièces sur l'échiquier.",
     },
     defaultSettings: {
-      rounds: 5,
-      timerSeconds: 45,
+      mode: 'teams',
+      clockMinutes: 0,
+      botDifficulty: 'club',
     },
     settingsSchema: [
       {
-        key: 'rounds',
-        label: { en: 'Rounds', fr: 'Manches' },
+        key: 'mode',
+        label: { en: 'Mode', fr: 'Mode' },
         options: [
-          { value: 4, label: { en: '4', fr: '4' } },
-          { value: 5, label: { en: '5', fr: '5' } },
-          { value: 8, label: { en: '8', fr: '8' } },
+          { value: 'teams', label: { en: '2v2 Teams', fr: 'Équipes 2v2' } },
+          { value: 'coop_ai', label: { en: 'Co-op vs Bot', fr: 'Coop vs Bot' } },
+        ],
+      },
+      {
+        key: 'clockMinutes',
+        label: { en: 'Clock', fr: 'Pendule' },
+        options: [
+          { value: 0, label: { en: 'Off', fr: 'Aucun' } },
+          { value: 5, label: { en: '5 min', fr: '5 min' } },
+          { value: 10, label: { en: '10 min', fr: '10 min' } },
+        ],
+      },
+      {
+        key: 'botDifficulty',
+        label: { en: 'Bot Level', fr: 'Niveau Bot' },
+        options: [
+          { value: 'casual', label: { en: 'Casual', fr: 'Détente' } },
+          { value: 'club', label: { en: 'Club', fr: 'Club' } },
+          { value: 'sharp', label: { en: 'Sharp', fr: 'Coriace' } },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'trivia',
+    native: true,
+    accent: '#2EC4B6',
+    players: '2–12',
+    name: { en: 'Boardroom Trivia', fr: 'Quiz du Salon' },
+    tagline: {
+      en: 'Classic multiple-choice quiz where you mix and match difficulties from easy crowd-pleasers to niche deep cuts.',
+      fr: 'Quiz à choix multiples où vous combinez les niveaux de difficulté, des questions faciles aux pépites pointues.',
+    },
+    defaultSettings: {
+      difficulties: ['easy', 'medium', 'hard', 'niche'],
+      rounds: 10,
+      timerSeconds: 20,
+    },
+    settingsSchema: [
+      {
+        key: 'difficulties',
+        multiSelect: true,
+        label: { en: 'Difficulties', fr: 'Difficultés' },
+        options: [
+          { value: 'easy', label: { en: 'Easy', fr: 'Facile' } },
+          { value: 'medium', label: { en: 'Medium', fr: 'Moyen' } },
+          { value: 'hard', label: { en: 'Hard', fr: 'Difficile' } },
+          { value: 'niche', label: { en: 'Niche', fr: 'Pointu' } },
+        ],
+      },
+      {
+        key: 'rounds',
+        label: { en: 'Questions', fr: 'Questions' },
+        options: [
+          { value: 10, label: { en: '10', fr: '10' } },
+          { value: 15, label: { en: '15', fr: '15' } },
+          { value: 20, label: { en: '20', fr: '20' } },
         ],
       },
       {
         key: 'timerSeconds',
         label: { en: 'Timer', fr: 'Chrono' },
         options: [
+          { value: 15, label: { en: '15s', fr: '15s' } },
+          { value: 20, label: { en: '20s', fr: '20s' } },
+          { value: 30, label: { en: '30s', fr: '30s' } },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'articulate',
+    native: true,
+    accent: '#FF9F1C',
+    players: '4–12',
+    name: { en: 'Articulate!', fr: 'Articulate !' },
+    tagline: {
+      en: 'Fast-talking team description race around the 6-category board. Describe as many words as you can in 30 seconds.',
+      fr: 'Course de description rapide en équipe autour du plateau à 6 catégories. Faites deviner un maximum de mots en 30 secondes.',
+    },
+    defaultSettings: {
+      targetSpaces: 24,
+      turnSeconds: 30,
+    },
+    settingsSchema: [
+      {
+        key: 'targetSpaces',
+        label: { en: 'Track Length', fr: 'Piste' },
+        options: [
+          { value: 18, label: { en: '18 (Quick)', fr: '18 (Rapide)' } },
+          { value: 24, label: { en: '24 (Classic)', fr: '24 (Classique)' } },
+          { value: 32, label: { en: '32 (Long)', fr: '32 (Long)' } },
+        ],
+      },
+      {
+        key: 'turnSeconds',
+        label: { en: 'Turn Timer', fr: 'Chrono' },
+        options: [
           { value: 30, label: { en: '30s', fr: '30s' } },
           { value: 45, label: { en: '45s', fr: '45s' } },
-          { value: 0, label: { en: 'Off', fr: 'Aucun' } },
         ],
       },
     ],

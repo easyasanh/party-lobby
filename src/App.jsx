@@ -87,9 +87,9 @@ export default function App() {
 
   return (
     <div className="landing">
-      <div className="landing-lang" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+      <div className="landing-lang">
         <LangToggle lang={lang} onChange={handleLangChange} />
-        <FullscreenBtn />
+        <FullscreenBtn lang={lang} />
       </div>
 
       <div className="brand-badge">

@@ -662,14 +662,14 @@ export default function TwoFacedJudge({
     lastPhaseRef.current = gameState.phase;
   }, [role, gameState?.phase, muted]);
 
-  // Reset phone local state whenever phase or round changes
+  // Reset phone local state whenever phase, round, or prompt changes (fixes New Prompt soft-lock)
   useEffect(() => {
     setPendingAction(false);
     setSelectedWinnerId(null);
     if (gameState?.phase === 'ANSWERING') {
       setAnswerDraft('');
     }
-  }, [gameState?.phase, gameState?.round, gameState?.gameId]);
+  }, [gameState?.phase, gameState?.round, gameState?.gameId, gameState?.promptId, gameState?.prompt?.en]);
 
   /* --------------------------------------------------------------------------
    *  HOST: AUTO-ASSIGN JUDGE IF LAUNCHED WITH 0 PLAYERS & SYNC NEW PLAYERS
@@ -958,16 +958,22 @@ export default function TwoFacedJudge({
     return Math.max(0, Math.ceil((gameState.timerEndsAt - nowMs) / 1000));
   }, [gameState?.timerEndsAt, gameState?.phase, nowMs]);
 
+  const timerExpiredRoundRef = useRef('');
   useEffect(() => {
     if (role !== 'host') return;
-    if (gameState?.phase !== 'ANSWERING') return;
-    if (secondsLeft === 0) {
+    if (gameState?.phase !== 'ANSWERING') {
+      timerExpiredRoundRef.current = '';
+      return;
+    }
+    const rKey = `${gameState.gameId}_${gameState.round}_${gameState.promptId || ''}`;
+    if (secondsLeft === 0 && timerExpiredRoundRef.current !== rKey) {
+      timerExpiredRoundRef.current = rKey;
       const subCount = Object.keys(gameState.submissions || {}).length;
       if (subCount > 0) {
         moveToJudging(stateRef.current);
       }
     }
-  }, [role, gameState?.phase, gameState?.submissions, secondsLeft, moveToJudging]);
+  }, [role, gameState?.phase, gameState?.gameId, gameState?.round, gameState?.promptId, gameState?.submissions, secondsLeft, moveToJudging]);
 
   /* --------------------------------------------------------------------------
    *  STANDINGS & GAME OVER TROPHY AWARDING (FIRES ONCE PER GAME)
@@ -2258,7 +2264,7 @@ const TFJ_STYLES = `
 }
 
 .tfj-timer-badge.urgent {
-  background: #d9534f;
+  background: #d64545;
   color: #f4ebd9;
 }
 

@@ -379,12 +379,15 @@ function normalizeAnswer(raw) {
     .toLowerCase()
     .trim();
 
+  // Strip leading French apostrophe articles BEFORE removing punctuation so "l'eau" -> "eau"
+  s = s.replace(/^(l|d|j|qu|c|s|n)['’`]\s*/i, '');
+
   // Replace hyphens/slashes with spaces, strip other punctuation
   s = s.replace(/[-_/]+/g, ' ').replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
   if (!s) return '';
 
   // Strip leading English or French articles if something remains
-  const stripped = s.replace(/^(a|an|the|le|la|les|un|une|des|l)\s+/i, '').trim();
+  const stripped = s.replace(/^(a|an|the|le|la|les|un|une|des|du|de|l)\s+/i, '').trim();
   if (stripped) s = stripped;
 
   // Simple singularisation per word (handles trailing s / ies safely)
@@ -939,7 +942,8 @@ export default function MajorityRules({
       setActiveMooBanner((cur) => (cur?.id === moo.id ? null : cur));
     }, 3200);
     return () => clearTimeout(t);
-  }, [gameState?.lastMoo, gameState?.phase, gameState?.answers, role, myId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gameState?.lastMoo?.id, gameState?.phase, role, myId]);
 
   // Host automatic MOO when 10s left and at least one player is still holding up the herd
   useEffect(() => {
@@ -1625,7 +1629,7 @@ export default function MajorityRules({
                 )}
                 {loneWolfAward && (
                   <div className="mr-award-pill mr-award-odd">
-                    <Sparkles size={16} color="#d9534f" />
+                    <Sparkles size={16} color="#d64545" />
                     <strong>{L.loneWolf}:</strong> {loneWolfAward.name} (
                     {loneWolfAward.oddOneOut} {L.oddCount})
                   </div>
@@ -1899,7 +1903,7 @@ const STYLES = `
     justify-content: space-between;
     gap: 10px;
     width: 100%;
-    max-width: 1080px;
+    max-width: 1260px;
     margin: 0 auto;
     background: transparent;
   }
@@ -1938,7 +1942,7 @@ const STYLES = `
   }
 
   .mr-timer-urgent {
-    background: #d9534f !important;
+    background: #d64545 !important;
     color: #f4ebd9 !important;
     border-color: #0b0d0c !important;
   }
@@ -1963,11 +1967,11 @@ const STYLES = `
   /* Host Stage */
   .mr-host-stage {
     width: 100%;
-    max-width: 1080px;
+    max-width: 1260px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 14px;
   }
 
   /* Cream Cut-Paper Prompt Card */
@@ -2067,7 +2071,7 @@ const STYLES = `
   }
 
   .mr-timer-bar-urgent {
-    background: #d9534f;
+    background: #d64545;
   }
 
   /* Player Status Pills */
@@ -2226,8 +2230,8 @@ const STYLES = `
   /* Answer Group Cards Grid */
   .mr-groups-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    gap: 12px;
   }
 
   .mr-group-card {
@@ -2269,7 +2273,7 @@ const STYLES = `
   }
 
   .mr-card-odd {
-    border-color: #d9534f;
+    border-color: #d64545;
   }
 
   .mr-card-selected {
@@ -2325,7 +2329,7 @@ const STYLES = `
   }
 
   .mr-badge-odd {
-    background: #d9534f;
+    background: #d64545;
     color: #f4ebd9;
   }
 
@@ -2737,7 +2741,7 @@ const STYLES = `
   }
 
   .mr-reveal-odd {
-    border-color: #d9534f;
+    border-color: #d64545;
   }
 
   .mr-phone-verdict {

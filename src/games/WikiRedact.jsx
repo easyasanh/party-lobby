@@ -33,8 +33,60 @@ import { db, sanitizeForRtdb } from '../net/firebaseConfig';
 // ============================================================================
 const STOP_WORDS = new Set([
   'the', 'is', 'a', 'of', 'in', 'and', 'to', 'was', 'for', 'with',
-  'on', 'as', 'by', 'from', 'at', 'it', 'that', 'are', 'an',
+  'on', 'as', 'by', 'from', 'at', 'it', 'that', 'are', 'an', 'or', 'be',
+  'its', 'his', 'her', 'their', 'have', 'has', 'had', 'were', 'been',
+  'this', 'these', 'those', 'which', 'into', 'more', 'also', 'over',
+  'most', 'they', 'who', 'not', 'but', 'all', 'can', 'one', 'two',
+  'out', 'than', 'when', 'where', 'while', 'after', 'before', 'between',
+  'through', 'during', 'under', 'about',
 ]);
+
+const CATEGORY_LABELS = {
+  en: {
+    Landmark: 'Landmark',
+    'Historical Figure': 'Historical Figure',
+    Food: 'Food',
+    Space: 'Space',
+    Nature: 'Nature',
+    Science: 'Science',
+    Invention: 'Invention',
+    Art: 'Art',
+    History: 'History',
+    Sports: 'Sport',
+    Sport: 'Sport',
+    Culture: 'Culture',
+    'Pop Culture': 'Pop Culture',
+    Animal: 'Animal',
+    Country: 'Country',
+    Place: 'Place',
+    Geography: 'Geography',
+  },
+  fr: {
+    Landmark: 'Monument',
+    'Historical Figure': 'Personnage historique',
+    Food: 'Gastronomie',
+    Space: 'Espace',
+    Nature: 'Nature',
+    Science: 'Science',
+    Invention: 'Invention',
+    Art: 'Art',
+    History: 'Histoire',
+    Sports: 'Sport',
+    Sport: 'Sport',
+    Culture: 'Culture',
+    'Pop Culture': 'Culture pop',
+    Animal: 'Animal',
+    Country: 'Pays',
+    Place: 'Lieu',
+    Geography: 'Géographie',
+  },
+};
+
+function getCategoryLabel(category, lang) {
+  if (!category) return lang === 'fr' ? 'Article' : 'Article';
+  const table = CATEGORY_LABELS[lang === 'fr' ? 'fr' : 'en'];
+  return table[category] || category;
+}
 
 // ============================================================================
 // CURATED BANK OF 64 ICONIC WIKIPEDIA-STYLE MINI-ARTICLES
@@ -46,21 +98,21 @@ const ARTICLES = [
     title: 'Eiffel Tower',
     aliases: ['tour eiffel', 'the eiffel tower'],
     category: 'Landmark',
-    text: 'The Eiffel Tower is a wrought-iron lattice tower on the Champ de Mars in Paris, France. It is named after the engineer Gustave Eiffel, whose company designed and built the structure from 1887 to 1889 as the centerpiece of the 1889 World Fair. Standing 330 meters tall, it was the tallest man-made structure in the world for 41 years until the Chrysler Building was completed in New York. Today it is the most visited paid monument on Earth, attracting millions of tourists every year.',
+    text: "The Eiffel Tower is a wrought-iron lattice tower on the Champ de Mars in Paris, France. It is named after the engineer Gustave Eiffel, whose company designed and built the structure from 1887 to 1889 as the centrepiece of the 1889 World's Fair. Standing 330 metres tall, it was the tallest man-made structure in the world for 41 years until the Chrysler Building was completed in New York. Today it is the most visited paid monument on Earth, attracting millions of tourists every year.",
   },
   {
     id: 'great-wall',
     title: 'Great Wall of China',
     aliases: ['great wall', 'the great wall', 'the great wall of china', 'grande muraille de chine'],
     category: 'Landmark',
-    text: 'The Great Wall of China is a series of fortifications built across the historical northern borders of ancient Chinese states and Imperial China. Constructed from stone, brick, tamped earth, and wood over many centuries, it was designed to protect against nomadic invasions and control trade along the Silk Road. The most famous surviving sections were built during the Ming dynasty and stretch for thousands of kilometers across rugged mountains and deserts. Despite a popular myth, the wall cannot easily be seen from the Moon with the naked eye.',
+    text: 'The Great Wall of China is a series of fortifications built across the historical northern borders of ancient Chinese states and Imperial China. Constructed from stone, brick, tamped earth, and wood over many centuries, it was designed to protect against nomadic invasions and control trade along the Silk Road. The most famous surviving sections were built during the Ming dynasty and stretch for thousands of kilometres across rugged mountains and deserts. Despite a popular myth, the wall cannot easily be seen from the Moon with the naked eye.',
   },
   {
     id: 'taj-mahal',
     title: 'Taj Mahal',
     aliases: ['the taj mahal'],
     category: 'Landmark',
-    text: 'The Taj Mahal is an ivory-white marble mausoleum on the right bank of the river Yamuna in Agra, India. It was commissioned in 1632 by the Mughal emperor Shah Jahan to house the tomb of his favourite wife, Mumtaz Mahal. Blending Persian, Islamic, and Indian architectural styles, the monument features a massive central dome, four slender minarets, and symmetrical reflecting pools. Recognized as a UNESCO World Heritage Site, it is widely regarded as the jewel of Muslim art in India.',
+    text: 'The Taj Mahal is an ivory-white marble mausoleum on the right bank of the river Yamuna in Agra, India. It was commissioned in 1632 by the Mughal emperor Shah Jahan to house the tomb of his favourite wife, Mumtaz Mahal. Blending Persian, Islamic, and Indian architectural styles, the monument features a massive central dome, four slender minarets, and symmetrical reflecting pools. Recognised as a UNESCO World Heritage Site, it is widely regarded as the jewel of Muslim art in India.',
   },
   {
     id: 'statue-of-liberty',
@@ -74,7 +126,7 @@ const ARTICLES = [
     title: 'Colosseum',
     aliases: ['the colosseum', 'colisee', 'flavian amphitheatre'],
     category: 'Landmark',
-    text: 'The Colosseum is an elliptical amphitheatre in the center of the city of Rome, Italy, just east of the Roman Forum. Built of travertine limestone, volcanic rock, and brick-faced concrete, it was completed in 80 AD under the emperor Titus and could hold more than 50,000 spectators. Ancient Romans gathered inside its tiered stone seating to watch gladiator contests, animal hunts, and public spectacles. Even though earthquakes and stone-robbers damaged its southern wall, it remains the largest ancient amphitheatre ever built.',
+    text: 'The Colosseum is an elliptical amphitheatre in the centre of the city of Rome, Italy, just east of the Roman Forum. Built of travertine limestone, volcanic rock, and brick-faced concrete, it was completed in 80 AD under the emperor Titus and could hold more than 50,000 spectators. Ancient Romans gathered inside its tiered stone seating to watch gladiator contests, animal hunts, and public spectacles. Even though earthquakes and stone-robbers damaged its southern wall, it remains the largest ancient amphitheatre ever built.',
   },
   {
     id: 'machu-picchu',
@@ -102,7 +154,7 @@ const ARTICLES = [
     title: 'Sydney Opera House',
     aliases: ['the sydney opera house', 'opera de sydney'],
     category: 'Landmark',
-    text: 'The Sydney Opera House is a multi-venue performing arts center situated on Bennelong Point in Sydney Harbour, Australia. Designed by Danish architect Jorn Utzon and opened by Queen Elizabeth II in 1973, the building is famous for its interlocking white roof shells resembling billowing sails. More than one million glossy Swedish ceramic tiles cover its curved concrete ribs so the roof cleans itself in the rain. Hosting concerts, ballet, theater, and opera, it is one of the most recognizable buildings of the 20th century.',
+    text: 'The Sydney Opera House is a multi-venue performing arts centre situated on Bennelong Point in Sydney Harbour, Australia. Designed by Danish architect Jorn Utzon and opened by Queen Elizabeth II in 1973, the building is famous for its interlocking white roof shells resembling billowing sails. More than one million glossy Swedish ceramic tiles cover its curved concrete ribs so the roof cleans itself in the rain. Hosting concerts, ballet, theatre, and opera, it is one of the most recognisable buildings of the 20th century.',
   },
   {
     id: 'golden-gate-bridge',
@@ -118,7 +170,7 @@ const ARTICLES = [
     title: 'Albert Einstein',
     aliases: ['einstein'],
     category: 'Historical Figure',
-    text: 'Albert Einstein was a German-born theoretical physicist widely held to be one of the greatest and most influential scientists of all time. He developed the theory of relativity, formulated the famous mass-energy equivalence equation E equals mc squared, and won the 1921 Nobel Prize in Physics for explaining the photoelectric effect. Known for his wild white hair, playful sense of humor, and love of the violin, he emigrated to the United States in 1933 to escape Nazi persecution. His work laid the foundation for modern cosmology, GPS satellites, and quantum mechanics.',
+    text: 'Albert Einstein was a German-born theoretical physicist widely held to be one of the greatest and most influential scientists of all time. He developed the theory of relativity, formulated the famous mass-energy equivalence equation E equals mc squared, and won the 1921 Nobel Prize in Physics for explaining the photoelectric effect. Known for his wild white hair, playful sense of humour, and love of the violin, he emigrated to the United States in 1933 to escape Nazi persecution. His work laid the foundation for modern cosmology, GPS satellites, and quantum mechanics.',
   },
   {
     id: 'cleopatra',
@@ -139,14 +191,14 @@ const ARTICLES = [
     title: 'Leonardo da Vinci',
     aliases: ['da vinci', 'leonard de vinci', 'leonardo'],
     category: 'Historical Figure',
-    text: 'Leonardo da Vinci was an Italian polymath of the High Renaissance who excelled as a painter, sculptor, architect, scientist, and inventor. Born near Florence in 1452, he created iconic masterpieces including The Last Supper, Vitruvian Man, and the enigmatic portrait Mona Lisa. He filled thousands of notebook pages with mirror-written notes and detailed sketches of human anatomy, flying machines, parachutes, and armored vehicles centuries before they were built. Today he is celebrated as the ultimate embodiment of the Renaissance genius.',
+    text: 'Leonardo da Vinci was an Italian polymath of the High Renaissance who excelled as a painter, sculptor, architect, scientist, and inventor. Born near Florence in 1452, he created iconic masterpieces including The Last Supper, Vitruvian Man, and the enigmatic portrait Mona Lisa. He filled thousands of notebook pages with mirror-written notes and detailed sketches of human anatomy, flying machines, parachutes, and armoured vehicles centuries before they were built. Today he is celebrated as the ultimate embodiment of the Renaissance genius.',
   },
   {
     id: 'marie-curie',
     title: 'Marie Curie',
     aliases: ['curie', 'madame curie'],
     category: 'Historical Figure',
-    text: 'Marie Curie was a Polish and naturalized-French physicist and chemist who conducted pioneering research on radioactivity. Together with her husband Pierre, she discovered two new chemical elements, polonium and radium, after years of painstaking laboratory work in Paris. She became the first woman to win a Nobel Prize, the first person to win two Nobel Prizes, and the only person to win them in two different sciences, physics and chemistry. During World War I, she developed mobile X-ray vehicles to help battlefield surgeons treat wounded soldiers.',
+    text: 'Marie Curie was a Polish and naturalised-French physicist and chemist who conducted pioneering research on radioactivity. Together with her husband Pierre, she discovered two new chemical elements, polonium and radium, after years of painstaking laboratory work in Paris. She became the first woman to win a Nobel Prize, the first person to win two Nobel Prizes, and the only person to win them in two different sciences, physics and chemistry. During World War I, she developed mobile X-ray vehicles to help battlefield surgeons treat wounded soldiers.',
   },
   {
     id: 'napoleon-bonaparte',
@@ -167,7 +219,7 @@ const ARTICLES = [
     title: 'Frida Kahlo',
     aliases: ['kahlo'],
     category: 'Historical Figure',
-    text: 'Frida Kahlo was a Mexican painter best known for her uncompromising and brilliantly colored self-portraits inspired by Mexican folk culture. After surviving polio as a child and a severe bus accident at age eighteen, she began painting while bedridden using a mirror mounted above her bed. Her deeply personal canvases explored themes of identity, pain, nature, and her turbulent marriage to muralist Diego Rivera. Recognized instantly by her unibrow and traditional braided hair, she became a global icon of modern art and feminism.',
+    text: 'Frida Kahlo was a Mexican painter best known for her uncompromising and brilliantly coloured self-portraits inspired by Mexican folk culture. After surviving polio as a child and a severe bus accident at age eighteen, she began painting while bedridden using a mirror mounted above her bed. Her deeply personal canvases explored themes of identity, pain, nature, and her turbulent marriage to muralist Diego Rivera. Recognised instantly by her unibrow and traditional braided hair, she became a global icon of modern art and feminism.',
   },
   {
     id: 'martin-luther-king',
@@ -190,14 +242,14 @@ const ARTICLES = [
     title: 'Pizza',
     aliases: ['neapolitan pizza'],
     category: 'Food',
-    text: 'Pizza is a traditional Italian dish consisting of a usually round, flattened base of leavened wheat dough topped with tomatoes, cheese, and various other ingredients baked at high temperature. Modern pizza evolved in Naples during the 18th and 19th centuries, where street vendors sold inexpensive flatbreads to working-class residents. According to legend, the classic Margherita variety was created in 1889 using red tomato, white mozzarella, and green basil to represent the colors of the Italian flag. Today it is one of the most popular fast foods in the world, served in countless regional styles.',
+    text: 'Pizza is a traditional Italian dish consisting of a usually round, flattened base of leavened wheat dough topped with tomatoes, cheese, and various other ingredients baked at high temperature. Modern pizza evolved in Naples during the 18th and 19th centuries, where street vendors sold inexpensive flatbreads to working-class residents. According to legend, the classic Margherita variety was created in 1889 using red tomato, white mozzarella, and green basil to represent the colours of the Italian flag. Today it is one of the most popular fast foods in the world, served in countless regional styles.',
   },
   {
     id: 'chocolate',
     title: 'Chocolate',
     aliases: ['chocolat', 'dark chocolate', 'milk chocolate'],
     category: 'Food',
-    text: 'Chocolate is a sweet food preparation made from roasted and ground cacao seeds that is enjoyed in bars, desserts, and hot beverages worldwide. Ancient Mesoamerican civilizations such as the Maya and Aztecs first consumed it thousands of years ago as a bitter, spiced ritual drink and even used cacao beans as currency. After Spanish explorers brought cacao to Europe in the 16th century, sugar and milk were added to create the smooth confections known today. It comes primarily in dark, milk, and white varieties depending on the proportion of cocoa solids and cocoa butter.',
+    text: 'Chocolate is a sweet food preparation made from roasted and ground cacao seeds that is enjoyed in bars, desserts, and hot beverages worldwide. Ancient Mesoamerican civilisations such as the Maya and Aztecs first consumed it thousands of years ago as a bitter, spiced ritual drink and even used cacao beans as currency. After Spanish explorers brought cacao to Europe in the 16th century, sugar and milk were added to create the smooth confections known today. It comes primarily in dark, milk, and white varieties depending on the proportion of cocoa solids and cocoa butter.',
   },
   {
     id: 'coffee',
@@ -211,14 +263,14 @@ const ARTICLES = [
     title: 'Sushi',
     aliases: ['nigiri', 'maki'],
     category: 'Food',
-    text: 'Sushi is a traditional Japanese dish featuring vinegared rice combined with ingredients such as raw or cooked seafood, vegetables, and occasionally tropical fruits. Originally developed in Southeast Asia as a method of preserving fish in fermented rice, modern hand-pressed nigiri took shape as fast street food in 19th-century Tokyo. Rolled varieties wrapped in dried seaweed sheets called nori are often served alongside pickled ginger, soy sauce, and fiery green wasabi paste. Master chefs spend years training to balance rice temperature, knife precision, and fresh seasonal flavors.',
+    text: 'Sushi is a traditional Japanese dish featuring vinegared rice combined with ingredients such as raw or cooked seafood, vegetables, and occasionally tropical fruits. Originally developed in Southeast Asia as a method of preserving fish in fermented rice, modern hand-pressed nigiri took shape as fast street food in 19th-century Tokyo. Rolled varieties wrapped in dried seaweed sheets called nori are often served alongside pickled ginger, soy sauce, and fiery green wasabi paste. Master chefs spend years training to balance rice temperature, knife precision, and fresh seasonal flavours.',
   },
   {
     id: 'ice-cream',
     title: 'Ice Cream',
     aliases: ['icecream', 'gelato', 'glace'],
     category: 'Food',
-    text: 'Ice cream is a sweetened frozen dessert typically made from milk or cream, sugar, and flavorings such as vanilla, strawberry, or cocoa. The mixture is churned continuously while cooling to incorporate tiny air bubbles and prevent large ice crystals from forming, giving it a smooth scoopable texture. Early frozen treats appeared in ancient Persia and China using mountain snow mixed with fruit juices and honey. Served in bowls, waffle cones, or sundaes, it is especially popular during warm summer months around the globe.',
+    text: 'Ice cream is a sweetened frozen dessert typically made from milk or cream, sugar, and flavourings such as vanilla, strawberry, or cocoa. The mixture is churned continuously while cooling to incorporate tiny air bubbles and prevent large ice crystals from forming, giving it a smooth scoopable texture. Early frozen treats appeared in ancient Persia and China using mountain snow mixed with fruit juices and honey. Served in bowls, waffle cones, or sundaes, it is especially popular during warm summer months around the globe.',
   },
   {
     id: 'croissant',
@@ -232,14 +284,14 @@ const ARTICLES = [
     title: 'Cheese',
     aliases: ['fromage'],
     category: 'Food',
-    text: 'Cheese is a dairy product produced in hundreds of textures and flavors by coagulating the milk protein casein from cows, goats, sheep, or buffalo. Humans began making it over 7,000 years ago as a clever way to preserve surplus milk during long winters and journeys. Depending on aging time, bacteria, and harmless molds, varieties range from fresh creamy mozzarella and tangy feta to pungent blue Roquefort and sharp aged cheddar. France, Italy, Switzerland, and the Netherlands are especially famous for their protected regional traditions.',
+    text: 'Cheese is a dairy product produced in hundreds of textures and flavours by coagulating the milk protein casein from cows, goats, sheep, or buffalo. Humans began making it over 7,000 years ago as a clever way to preserve surplus milk during long winters and journeys. Depending on ageing time, bacteria, and harmless moulds, varieties range from fresh creamy mozzarella and tangy feta to pungent blue Roquefort and sharp aged cheddar. France, Italy, Switzerland, and the Netherlands are especially famous for their protected regional traditions.',
   },
   {
     id: 'popcorn',
     title: 'Popcorn',
     aliases: ['pop corn'],
     category: 'Food',
-    text: 'Popcorn is a special variety of corn whose hard outer hull traps a tiny droplet of water inside a starchy core. When heated to around 180 degrees Celsius, the moisture turns into pressurized steam until the kernel explodes inside out into a puffy white foam. Archaeologists have discovered popped kernels dating back thousands of years in ancient caves in New Mexico and Peru. During the Great Depression, inexpensive bags of buttered and salted kernels became the signature snack of movie theaters everywhere.',
+    text: 'Popcorn is a special variety of corn whose hard outer hull traps a tiny droplet of water inside a starchy core. When heated to around 180 degrees Celsius, the moisture turns into pressurised steam until the kernel explodes inside out into a puffy white foam. Archaeologists have discovered popped kernels dating back thousands of years in ancient caves in New Mexico and Peru. During the Great Depression, inexpensive bags of buttered and salted kernels became the signature snack of cinemas everywhere.',
   },
   {
     id: 'honey',
@@ -255,14 +307,14 @@ const ARTICLES = [
     title: 'The Moon',
     aliases: ['moon', 'la lune', 'lune'],
     category: 'Space',
-    text: 'The Moon is Earth only natural satellite and the fifth-largest moon in the Solar System, orbiting our planet at an average distance of 384,400 kilometres. Its gravitational pull is the primary driver of ocean tides on Earth and helps stabilise our planet axial tilt. Because its rotation matches its orbital period, the same cratered hemisphere always faces Earth while cycling through monthly phases from new to full. In July 1969, astronauts Neil Armstrong and Buzz Aldrin of the Apollo 11 mission became the first humans to walk on its dusty grey surface.',
+    text: "The Moon is Earth's only natural satellite and the fifth-largest moon in the Solar System, orbiting our planet at an average distance of 384,400 kilometres. Its gravitational pull is the primary driver of ocean tides on Earth and helps stabilise our planet's axial tilt. Because its rotation matches its orbital period, the same cratered hemisphere always faces Earth while cycling through monthly phases from new to full. In July 1969, astronauts Neil Armstrong and Buzz Aldrin of the Apollo 11 mission became the first humans to walk on its dusty grey surface.",
   },
   {
     id: 'mount-everest',
     title: 'Mount Everest',
     aliases: ['everest', 'mont everest'],
     category: 'Nature',
-    text: 'Mount Everest is Earth highest mountain above sea level, located in the Himalayas on the border between Nepal and Tibet. Rising to an official elevation of 8,848.86 meters, its snowy summit sits in a thin-air death zone where climbers require bottled oxygen to survive. Known as Sagarmatha in Nepali and Chomolungma in Tibetan, it was first summited in May 1953 by Sherpa mountaineer Tenzing Norgay and New Zealander Edmund Hillary. Extreme cold, hurricane-force winds, and shifting icefalls make ascending the peak one of humanity toughest endurance challenges.',
+    text: "Mount Everest is Earth's highest mountain above sea level, located in the Himalayas on the border between Nepal and Tibet. Rising to an official elevation of 8,848.86 metres, its snowy summit sits in a thin-air death zone where climbers require bottled oxygen to survive. Known as Sagarmatha in Nepali and Chomolungma in Tibetan, it was first summited in May 1953 by Sherpa mountaineer Tenzing Norgay and New Zealander Edmund Hillary. Extreme cold, hurricane-force winds, and shifting icefalls make ascending the peak one of humanity's toughest endurance challenges.",
   },
   {
     id: 'dinosaurs',
@@ -276,7 +328,7 @@ const ARTICLES = [
     title: 'Black Hole',
     aliases: ['black holes', 'trou noir'],
     category: 'Space',
-    text: 'A black hole is a region of spacetime where gravity is so intense that nothing, not even particles or light, can escape once it crosses the boundary called the event horizon. Most form when massive stars exhaust their nuclear fuel and collapse inward in a dramatic supernova explosion, while supermassive giants lurk at the centers of nearly every galaxy. Predicted by Albert Einstein general theory of relativity, they warp nearby starlight and slow down the passage of time. In 2019, astronomers used a global network of radio telescopes to capture the first direct image of a glowing ring surrounding one.',
+    text: "A black hole is a region of spacetime where gravity is so intense that nothing, not even particles or light, can escape once it crosses the boundary called the event horizon. Most form when massive stars exhaust their nuclear fuel and collapse inward in a dramatic supernova explosion, while supermassive giants lurk at the centres of nearly every galaxy. Predicted by Albert Einstein's general theory of relativity, they warp nearby starlight and slow down the passage of time. In 2019, astronomers used a global network of radio telescopes to capture the first direct image of a glowing ring surrounding one.",
   },
   {
     id: 'volcano',
@@ -290,14 +342,14 @@ const ARTICLES = [
     title: 'Amazon Rainforest',
     aliases: ['amazon', 'the amazon', 'the amazon rainforest', 'amazonie'],
     category: 'Nature',
-    text: 'The Amazon Rainforest is a vast moist broadleaf tropical forest covering most of the Amazon basin in South America across nine nations, with sixty percent located inside Brazil. Fed by the mighty Amazon River, it accounts for over half of the planet remaining rainforests and harbors an unmatched biodiversity of jaguars, macaws, pink dolphins, and millions of insect species. Often nicknamed the lungs of the Earth, its dense canopy plays a vital role in storing carbon and regulating global rainfall patterns. Deforestation from logging and cattle ranching poses a major threat to its fragile ecosystems.',
+    text: "The Amazon Rainforest is a vast moist broadleaf tropical forest covering most of the Amazon basin in South America across nine nations, with sixty per cent located inside Brazil. Fed by the mighty Amazon River, it accounts for over half of the planet's remaining rainforests and harbours an unmatched biodiversity of jaguars, macaws, pink dolphins, and millions of insect species. Often nicknamed the lungs of the Earth, its dense canopy plays a vital role in storing carbon and regulating global rainfall patterns. Deforestation from logging and cattle ranching poses a major threat to its fragile ecosystems.",
   },
   {
     id: 'aurora-borealis',
     title: 'Aurora Borealis',
     aliases: ['northern lights', 'aurora', 'aurore boreale'],
     category: 'Nature',
-    text: 'The Aurora Borealis, commonly known as the northern lights, is a dazzling natural light display in Earth sky predominantly seen in high-latitude regions near the Arctic Circle. It occurs when charged particles from the solar wind collide with oxygen and nitrogen atoms in the upper atmosphere, guided downward by Earth magnetic field. The collisions emit shimmering curtains, arcs, and spirals of green, pink, violet, and crimson light across the dark winter sky. Travelers frequently visit Norway, Iceland, Finland, and northern Canada hoping to witness the spectacle.',
+    text: "The Aurora Borealis, commonly known as the northern lights, is a dazzling natural light display in Earth's sky predominantly seen in high-latitude regions near the Arctic Circle. It occurs when charged particles from the solar wind collide with oxygen and nitrogen atoms in the upper atmosphere, guided downward by Earth's magnetic field. The collisions emit shimmering curtains, arcs, and spirals of green, pink, violet, and crimson light across the dark winter sky. Travellers frequently visit Norway, Iceland, Finland, and northern Canada hoping to witness the spectacle.",
   },
   {
     id: 'dna',
@@ -311,7 +363,7 @@ const ARTICLES = [
     title: 'Gravity',
     aliases: ['gravitation', 'gravite'],
     category: 'Science',
-    text: 'Gravity is the fundamental force of mutual attraction between all objects that possess mass or energy in the universe. It keeps planets orbiting the Sun, holds Earth atmosphere in place, and causes dropped apples to fall straight toward the ground. Isaac Newton formulated the universal law of gravitation in 1687, and Albert Einstein later explained it as the curvature of spacetime caused by heavy objects. Although it is the weakest of the four fundamental forces at the atomic scale, it governs the large-scale architecture of galaxies.',
+    text: "Gravity is the fundamental force of mutual attraction between all objects that possess mass or energy in the universe. It keeps planets orbiting the Sun, holds Earth's atmosphere in place, and causes dropped apples to fall straight toward the ground. Isaac Newton formulated the universal law of gravitation in 1687, and Albert Einstein later explained it as the curvature of spacetime caused by heavy objects. Although it is the weakest of the four fundamental forces at the atomic scale, it governs the large-scale architecture of galaxies.",
   },
   {
     id: 'photosynthesis',
@@ -327,21 +379,21 @@ const ARTICLES = [
     title: 'LEGO',
     aliases: ['legos', 'lego bricks'],
     category: 'Invention',
-    text: 'LEGO is a line of interlocking plastic construction toys manufactured by a family-owned Danish company founded by carpenter Ole Kirk Christiansen in 1932. The brand name comes from the Danish phrase leg godt, meaning play well, and its modern stud-and-tube brick design was patented in 1958. Because every brick is molded to microscopic tolerances, pieces manufactured decades ago still click tightly onto brand-new sets today. Alongside colorful bricks and yellow minifigures, the brand spans theme parks, video games, and animated blockbuster movies.',
+    text: 'LEGO is a line of interlocking plastic construction toys manufactured by a family-owned Danish company founded by carpenter Ole Kirk Christiansen in 1932. The brand name comes from the Danish phrase leg godt, meaning play well, and its modern stud-and-tube brick design was patented in 1958. Because every brick is moulded to microscopic tolerances, pieces manufactured decades ago still click tightly onto brand-new sets today. Alongside colourful bricks and yellow minifigures, the brand spans theme parks, video games, and animated blockbuster films.',
   },
   {
     id: 'internet',
     title: 'Internet',
     aliases: ['the internet', 'world wide web', 'web'],
     category: 'Invention',
-    text: 'The Internet is a global system of interconnected computer networks that communicate using standardized protocols to link billions of devices worldwide. Originating from a 1960s American defense research project called ARPANET, it expanded rapidly after Tim Berners-Lee invented the World Wide Web in 1989. Fiber-optic cables laid across ocean floors and wireless satellites carry emails, websites, streaming video, and instant messages across continents in milliseconds. It has fundamentally transformed human communication, commerce, education, and entertainment.',
+    text: 'The Internet is a global system of interconnected computer networks that communicate using standardised protocols to link billions of devices worldwide. Originating from a 1960s American defence research project called ARPANET, it expanded rapidly after Tim Berners-Lee invented the World Wide Web in 1989. Fibre-optic cables laid across ocean floors and wireless satellites carry emails, websites, streaming video, and instant messages across continents in milliseconds. It has fundamentally transformed human communication, commerce, education, and entertainment.',
   },
   {
     id: 'printing-press',
     title: 'Printing Press',
     aliases: ['the printing press', 'gutenberg press', 'imprimerie'],
     category: 'Invention',
-    text: 'The printing press is a mechanical device that applies pressure to an inked surface resting upon paper or cloth, transferring text and images in mass quantities. Around 1440, German goldsmith Johannes Gutenberg revolutionized bookmaking in Mainz by combining movable metal type, oil-based ink, and a wooden screw press. Before his invention, scribes had to copy manuscripts painfully by hand, making books rare and expensive treasures. By making books affordable, the machine sparked the Renaissance, the Scientific Revolution, and widespread literacy across Europe.',
+    text: 'The printing press is a mechanical device that applies pressure to an inked surface resting upon paper or cloth, transferring text and images in mass quantities. Around 1440, German goldsmith Johannes Gutenberg revolutionised bookmaking in Mainz by combining movable metal type, oil-based ink, and a wooden screw press. Before his invention, scribes had to copy manuscripts painfully by hand, making books rare and expensive treasures. By making books affordable, the machine sparked the Renaissance, the Scientific Revolution, and widespread literacy across Europe.',
   },
   {
     id: 'bicycle',
@@ -355,35 +407,35 @@ const ARTICLES = [
     title: 'Compass',
     aliases: ['magnetic compass', 'boussole'],
     category: 'Invention',
-    text: 'A compass is a navigation instrument that displays directions relative to the geographic cardinal points using a freely rotating magnetized needle. First invented in Han dynasty China using naturally magnetic lodestone for divination, it was later adapted for maritime navigation around the 11th century. Because Earth behaves like a giant bar magnet, the lightweight pointer aligns reliably with magnetic north even beneath overcast skies or dense fog. Its adoption enabled sailors during the Age of Discovery to cross open oceans far from the sight of land.',
+    text: 'A compass is a navigation instrument that displays directions relative to the geographic cardinal points using a freely rotating magnetised needle. First invented in Han dynasty China using naturally magnetic lodestone for divination, it was later adapted for maritime navigation around the 11th century. Because Earth behaves like a giant bar magnet, the lightweight pointer aligns reliably with magnetic north even beneath overcast skies or dense fog. Its adoption enabled sailors during the Age of Discovery to cross open oceans far from the sight of land.',
   },
   {
     id: 'television',
     title: 'Television',
     aliases: ['tv', 'tele'],
     category: 'Invention',
-    text: 'Television is a telecommunication medium for transmitting moving images and synchronized sound from broadcast studios into living rooms around the world. Developed by multiple inventors in the 1920s and 1930s, bulky black-and-white cathode-ray cabinets rapidly replaced radio as the centerpiece of family entertainment after World War II. Color broadcasts arrived in the 1950s and 1960s, allowing hundreds of millions of viewers to watch historic events like the Moon landing live. Today thin high-definition flat screens deliver cable, live sports, and on-demand streaming apps.',
+    text: 'Television is a telecommunication medium for transmitting moving images and synchronised sound from broadcast studios into living rooms around the world. Developed by multiple inventors in the 1920s and 1930s, bulky black-and-white cathode-ray cabinets rapidly replaced radio as the centrepiece of family entertainment after World War II. Colour broadcasts arrived in the 1950s and 1960s, allowing hundreds of millions of viewers to watch historic events like the Moon landing live. Today thin high-definition flat screens deliver cable, live sports, and on-demand streaming apps.',
   },
   {
     id: 'airplane',
     title: 'Airplane',
     aliases: ['aeroplane', 'plane', 'avion'],
     category: 'Invention',
-    text: 'An airplane is a fixed-wing aircraft propelled forward by thrust from a jet engine or propeller while its curved wings generate upward aerodynamic lift. In December 1903, American bicycle makers Orville and Wilbur Wright achieved the first sustained, controlled powered flight at Kitty Hawk, North Carolina, lasting twelve seconds. Rapid engineering advances during the 20th century transformed fragile wood-and-fabric biplanes into pressurized aluminum airliners capable of crossing oceans nonstop. Commercial aviation now carries billions of passengers and cargo shipments safely across the globe every year.',
+    text: 'An airplane is a fixed-wing aircraft propelled forward by thrust from a jet engine or propeller while its curved wings generate upward aerodynamic lift. In December 1903, American bicycle makers Orville and Wilbur Wright achieved the first sustained, controlled powered flight at Kitty Hawk, North Carolina, lasting twelve seconds. Rapid engineering advances during the 20th century transformed fragile wood-and-fabric biplanes into pressurised aluminium airliners capable of crossing oceans nonstop. Commercial aviation now carries billions of passengers and cargo shipments safely across the globe every year.',
   },
   {
     id: 'rubiks-cube',
     title: "Rubik's Cube",
     aliases: ['rubiks cube', 'rubik cube', 'magic cube'],
     category: 'Invention',
-    text: "The Rubik's Cube is a three-dimensional combination puzzle invented in 1974 by Hungarian sculptor and architecture professor Erno Rubik. Each of its six square faces is covered by nine colored stickers that twist smoothly around an internal pivot mechanism until every side displays a single solid color. With more than 43 quintillion possible scrambled configurations, it became a global craze in the 1980s and the best-selling puzzle toy in history. Competitive speedcubers now memorize complex algorithms to solve the cube in under four seconds.",
+    text: "The Rubik's Cube is a three-dimensional combination puzzle invented in 1974 by Hungarian sculptor and architecture professor Erno Rubik. Each of its six square faces is covered by nine coloured stickers that twist smoothly around an internal pivot mechanism until every side displays a single solid colour. With more than 43 quintillion possible scrambled configurations, it became a global craze in the 1980s and the best-selling puzzle toy in history. Competitive speedcubers now memorise complex algorithms to solve the cube in under four seconds.",
   },
   {
     id: 'chess',
     title: 'Chess',
     aliases: ['echecs'],
     category: 'Invention',
-    text: 'Chess is a two-player abstract strategy board game played on a checkered square grid of 64 alternating light and dark squares. Tracing its roots back to the ancient Indian game chaturanga, each player commands sixteen pieces including pawns, rooks, knights, bishops, a powerful queen, and a king. The objective is to trap the opponent king under an inescapable attack known as checkmate without any element of luck or hidden information. In 1997, IBM supercomputer Deep Blue famously defeated reigning world champion Garry Kasparov in a landmark match.',
+    text: "Chess is a two-player abstract strategy board game played on a chequered square grid of 64 alternating light and dark squares. Tracing its roots back to the ancient Indian game chaturanga, each player commands sixteen pieces including pawns, rooks, knights, bishops, a powerful queen, and a king. The objective is to trap the opponent's king under an inescapable attack known as checkmate without any element of luck or hidden information. In 1997, IBM supercomputer Deep Blue famously defeated reigning world champion Garry Kasparov in a landmark match.",
   },
 
   // --- ART, CULTURE, FILM & SPORTS ---
@@ -399,21 +451,21 @@ const ARTICLES = [
     title: 'Titanic',
     aliases: ['rms titanic', 'the titanic'],
     category: 'History',
-    text: 'RMS Titanic was a British luxury passenger liner operated by the White Star Line that was hailed as practically unsinkable when it launched in 1912. On its maiden voyage from Southampton to New York City, the massive ship struck a towering iceberg in the freezing North Atlantic Ocean late on April 14. Because it carried too few lifeboats for the 2,200 people aboard, more than 1,500 passengers and crew perished when the hull broke in two and sank. Its wreckage was discovered nearly four kilometers deep in 1985 and later inspired James Cameron record-breaking 1997 film.',
+    text: "RMS Titanic was a British luxury passenger liner operated by the White Star Line that was hailed as practically unsinkable when it launched in 1912. On its maiden voyage from Southampton to New York City, the massive ship struck a towering iceberg in the freezing North Atlantic Ocean late on April 14. Because it carried too few lifeboats for the 2,200 people aboard, more than 1,500 passengers and crew perished when the hull broke in two and sank. Its wreckage was discovered nearly four kilometres deep in 1985 and later inspired James Cameron's record-breaking 1997 film.",
   },
   {
     id: 'olympic-games',
     title: 'Olympic Games',
     aliases: ['olympics', 'the olympics', 'the olympic games', 'jeux olympiques'],
     category: 'Sports',
-    text: 'The Olympic Games are the world foremost international sporting event, featuring summer and winter competitions in which thousands of athletes represent more than 200 nations. Inspired by ancient Greek festivals held in Olympia nearly 3,000 years ago, the modern games were revived in Athens in 1896 by French baron Pierre de Coubertin. Symbolized by five interlocking colored rings and a lit torch relay, the event awards gold, silver, and bronze medals across athletics, swimming, gymnastics, and team sports. Host cities spend years building stadiums and villages to welcome spectators from every continent.',
+    text: "The Olympic Games are the world's foremost international sporting event, featuring summer and winter competitions in which thousands of athletes represent more than 200 nations. Inspired by ancient Greek festivals held in Olympia nearly 3,000 years ago, the modern games were revived in Athens in 1896 by French baron Pierre de Coubertin. Symbolised by five interlocking coloured rings and a lit torch relay, the event awards gold, silver, and bronze medals across athletics, swimming, gymnastics, and team sports. Host cities spend years building stadiums and villages to welcome spectators from every continent.",
   },
   {
     id: 'star-wars',
     title: 'Star Wars',
     aliases: ['starwars', 'la guerre des etoiles'],
     category: 'Culture',
-    text: 'Star Wars is an American epic space opera media franchise created by filmmaker George Lucas, which began with the eponymous 1977 blockbuster movie. Set a long time ago in a galaxy far, far away, the saga follows heroic Jedi knights, smugglers, and rebels battling the tyrannical Galactic Empire and dark Sith lords like Darth Vader. Featuring glowing lightsabers, loyal droids, starships like the Millennium Falcon, and John Williams soaring orchestral score, it revolutionized movie special effects and merchandising. The universe has since expanded into trilogy sequels, animated shows, novels, and streaming series.',
+    text: "Star Wars is an American epic space opera media franchise created by filmmaker George Lucas, which began with the eponymous 1977 blockbuster film. Set a long time ago in a galaxy far, far away, the saga follows heroic Jedi knights, smugglers, and rebels battling the tyrannical Galactic Empire and dark Sith lords like Darth Vader. Featuring glowing lightsabers, loyal droids, starships like the Millennium Falcon, and John Williams's soaring orchestral score, it revolutionised film special effects and merchandising. The universe has since expanded into trilogy sequels, animated shows, novels, and streaming series.",
   },
   {
     id: 'harry-potter',
@@ -434,21 +486,21 @@ const ARTICLES = [
     title: 'Jazz',
     aliases: ['jazz music'],
     category: 'Culture',
-    text: 'Jazz is a vibrant music genre that originated in the African-American communities of New Orleans in the late 19th and early 20th centuries. Characterized by swing rhythms, blue notes, syncopation, and spontaneous improvisation, it allows musicians on trumpet, saxophone, piano, and double bass to invent solos live on stage. Legendary pioneers like Louis Armstrong, Duke Ellington, Ella Fitzgerald, and Miles Davis carried the sound from lively dance halls to concert stages worldwide. Over the decades it evolved into big band swing, fast bebop, cool modal styles, and electric fusion.',
+    text: 'Jazz is a vibrant music genre that originated in the African-American communities of New Orleans in the late 19th and early 20th centuries. Characterised by swing rhythms, blue notes, syncopation, and spontaneous improvisation, it allows musicians on trumpet, saxophone, piano, and double bass to invent solos live on stage. Legendary pioneers like Louis Armstrong, Duke Ellington, Ella Fitzgerald, and Miles Davis carried the sound from lively dance halls to concert stages worldwide. Over the decades it evolved into big band swing, fast bebop, cool modal styles, and electric fusion.',
   },
   {
     id: 'video-games',
     title: 'Video Games',
     aliases: ['video game', 'videogames', 'jeux video'],
     category: 'Culture',
-    text: 'Video games are electronic interactive experiences that display visual feedback on a screen while players control characters or systems using controllers, keyboards, or touchscreens. Emerging from simple 1970s arcade cabinets like Pong and Space Invaders, the medium boomed in living rooms with home consoles from Nintendo, Sega, Sony, and Microsoft. Modern titles span every genre from competitive esports and cozy farming simulators to sprawling cinematic open worlds with orchestral soundtracks. Today the interactive entertainment industry generates more annual revenue than movies and recorded music combined.',
+    text: 'Video games are electronic interactive experiences that display visual feedback on a screen while players control characters or systems using controllers, keyboards, or touchscreens. Emerging from simple 1970s arcade cabinets like Pong and Space Invaders, the medium boomed in living rooms with home consoles from Nintendo, Sega, Sony, and Microsoft. Modern titles span every genre from competitive esports and cosy farming simulators to sprawling cinematic open worlds with orchestral soundtracks. Today the interactive entertainment industry generates more annual revenue than films and recorded music combined.',
   },
   {
     id: 'fifa-world-cup',
     title: 'FIFA World Cup',
     aliases: ['world cup', 'the world cup', 'coupe du monde'],
     category: 'Sports',
-    text: 'The FIFA World Cup is an international association football tournament contested every four years by the senior men national teams of member countries. First held in Uruguay in 1930, the month-long competition draws billions of television viewers worldwide, making its championship final the most watched single sporting event on Earth. Brazil holds the record with five titles, followed closely by Germany, Italy, Argentina, and France. Iconic moments from Pele, Diego Maradona, Zinedine Zidane, and Lionel Messi lifting the golden trophy are etched into sports history.',
+    text: "The FIFA World Cup is an international association football tournament contested every four years by the senior men's national teams of member countries. First held in Uruguay in 1930, the month-long competition draws billions of television viewers worldwide, making its championship final the most watched single sporting event on Earth. Brazil holds the record with five titles, followed closely by Germany, Italy, Argentina, and France. Iconic moments from Pele, Diego Maradona, Zinedine Zidane, and Lionel Messi lifting the golden trophy are etched into sports history.",
   },
   {
     id: 'origami',
@@ -471,35 +523,35 @@ const ARTICLES = [
     title: 'Octopus',
     aliases: ['octopuses', 'poulpe', 'pieuvre'],
     category: 'Animal',
-    text: 'An octopus is a soft-bodied, eight-armed marine mollusk renowned as one of the most intelligent invertebrates in the ocean. Equipped with three hearts, blue copper-based blood, and hundreds of sensitive suction cups, it can squeeze its boneless body through openings barely wider than its hard beak. Specialized skin cells allow it to change color and texture in milliseconds to vanish against coral reefs or startle predators with a cloud of dark ink. In aquariums, clever individuals have been filmed unscrewing glass jars, solving mazes, and escaping tanks.',
+    text: 'An octopus is a soft-bodied, eight-armed marine mollusc renowned as one of the most intelligent invertebrates in the ocean. Equipped with three hearts, blue copper-based blood, and hundreds of sensitive suction cups, it can squeeze its boneless body through openings barely wider than its hard beak. Specialised skin cells allow it to change colour and texture in milliseconds to vanish against coral reefs or startle predators with a cloud of dark ink. In aquariums, clever individuals have been filmed unscrewing glass jars, solving mazes, and escaping tanks.',
   },
   {
     id: 'blue-whale',
     title: 'Blue Whale',
     aliases: ['the blue whale', 'baleine bleue'],
     category: 'Animal',
-    text: 'The blue whale is a marine mammal and the largest animal known to have ever existed on Earth, surpassing even the biggest prehistoric dinosaurs. Growing up to 30 meters long and weighing nearly 200 metric tons, its heart alone is roughly the size of a small automobile. Despite its colossal size, it feeds almost exclusively on tiny shrimp-like crustaceans called krill, lunging open-mouthed to filter thousands of kilograms every day through comb-like baleen plates. Its haunting low-frequency songs travel hundreds of kilometers through deep ocean currents.',
+    text: 'The blue whale is a marine mammal and the largest animal known to have ever existed on Earth, surpassing even the biggest prehistoric dinosaurs. Growing up to 30 metres long and weighing nearly 200 metric tonnes, its heart alone is roughly the size of a small automobile. Despite its colossal size, it feeds almost exclusively on tiny shrimp-like crustaceans called krill, lunging open-mouthed to filter thousands of kilograms every day through comb-like baleen plates. Its haunting low-frequency songs travel hundreds of kilometres through deep ocean currents.',
   },
   {
     id: 'japan',
     title: 'Japan',
     aliases: ['japon'],
     category: 'Country',
-    text: 'Japan is an island country in East Asia situated in the northwest Pacific Ocean, comprising four main islands (Honshu, Hokkaido, Kyushu, and Shikoku) and thousands of smaller islets. Known as the Land of the Rising Sun, it blends centuries-old traditions like samurai heritage, Zen temples, and spring cherry blossoms with bullet trains, robotics, and neon-lit skyscrapers. Its capital, Tokyo, is the most populous metropolitan area in the world, while snow-capped Mount Fuji stands as its sacred national symbol. Globally celebrated for anime, cuisine, and precision craftsmanship, it is one of the world largest economies.',
+    text: "Japan is an island country in East Asia situated in the northwest Pacific Ocean, comprising four main islands (Honshu, Hokkaido, Kyushu, and Shikoku) and thousands of smaller islets. Known as the Land of the Rising Sun, it blends centuries-old traditions like samurai heritage, Zen temples, and spring cherry blossoms with bullet trains, robotics, and neon-lit skyscrapers. Its capital, Tokyo, is the most populous metropolitan area in the world, while snow-capped Mount Fuji stands as its sacred national symbol. Globally celebrated for anime, cuisine, and precision craftsmanship, it is one of the world's largest economies.",
   },
   {
     id: 'antarctica',
     title: 'Antarctica',
     aliases: ['antarctique'],
     category: 'Place',
-    text: 'Antarctica is Earth southernmost and least populated continent, surrounding the geographic South Pole and covered almost entirely by a thick permanent ice sheet. Holding about seventy percent of the planet fresh water in frozen form, it is simultaneously the coldest, windiest, and driest desert on Earth. No country owns the continent; instead, an international treaty dedicates it peacefully to scientific research, wildlife conservation, and climate studies. Only rotating teams of scientists and support staff live year-round at isolated research stations alongside seals and seabirds.',
+    text: "Antarctica is Earth's southernmost and least populated continent, surrounding the geographic South Pole and covered almost entirely by a thick permanent ice sheet. Holding about seventy per cent of the planet's fresh water in frozen form, it is simultaneously the coldest, windiest, and driest desert on Earth. No country owns the continent; instead, an international treaty dedicates it peacefully to scientific research, wildlife conservation, and climate studies. Only rotating teams of scientists and support staff live year-round at isolated research stations alongside seals and seabirds.",
   },
   {
     id: 'venice',
     title: 'Venice',
     aliases: ['venise', 'venezia'],
     category: 'Place',
-    text: 'Venice is a historic city in northeastern Italy built across more than 100 small islands inside a shallow lagoon of the Adriatic Sea. Instead of paved roads and cars, the city relies on winding canals, including the famous Grand Canal, navigated by sleek black gondolas, water buses, and over 400 pedestrian bridges. Once a wealthy maritime republic connecting Europe with Asian spice trade, it dazzles visitors with St. Mark Basilica, Renaissance palaces, and ornate Carnival masks. Rising sea levels and seasonal high tides called acqua alta have prompted massive flood barriers to protect its fragile foundations.',
+    text: "Venice is a historic city in northeastern Italy built across more than 100 small islands inside a shallow lagoon of the Adriatic Sea. Instead of paved roads and cars, the city relies on winding canals, including the famous Grand Canal, navigated by sleek black gondolas, water buses, and over 400 pedestrian bridges. Once a wealthy maritime republic connecting Europe with Asian spice trade, it dazzles visitors with St. Mark's Basilica, Renaissance palaces, and ornate Carnival masks. Rising sea levels and seasonal high tides called acqua alta have prompted massive flood barriers to protect its fragile foundations.",
   },
 ];
 
@@ -519,9 +571,7 @@ const COPY = {
     liveFeed: 'Live Guesses',
     noGuessesYet: 'Type any word on your phone to start uncovering the article!',
     scoreboard: 'Scores',
-    classifiedTitle: 'CLASSIFIED ARTICLE',
-    wordPlaceholder: 'Guess a word...',
-    titlePlaceholder: 'Type the secret title...',
+    classifiedTitle: 'CLASSIFIED DOSSIER',
     guessWordBtn: 'GUESS WORD',
     solveTitleBtn: 'SOLVE TITLE!',
     modeWord: 'Word',
@@ -530,14 +580,14 @@ const COPY = {
     solvedBy: 'Solved by',
     skippedBanner: 'ARTICLE REVEALED',
     skippedSub: 'Host revealed the article',
-    nextArticle: 'Next Article',
+    nextArticle: 'Next Round',
     finalResults: 'Final Results',
     gameOver: 'Final Standings',
     wins: 'Wins!',
     playAgain: 'Play Again',
     returnLobby: 'Return to Lobby',
     awardedNote: 'Trophy points awarded: 1st +3, 2nd +2, 3rd +1',
-    waitingHost: 'Watch the main screen!',
+    waitingHost: 'Watch The Big Screen!',
     hits: 'matches',
     hitSingular: 'match',
     alreadyGuessed: 'Already revealed!',
@@ -546,7 +596,7 @@ const COPY = {
     wrongTitle: 'Not the title! Cooldown...',
     cooldownWait: 'Wait',
     youSolvedIt: 'YOU SOLVED IT! +200 PTS',
-    roundOverPhone: 'Round complete! Look at the main screen.',
+    roundOverPhone: 'Round complete! Look at The Big Screen.',
     yourRecent: 'Your guesses',
     hintRevealed: 'Host revealed 3 hint words!',
     wrongTitleFeed: 'tried title',
@@ -554,6 +604,14 @@ const COPY = {
     winBonus: '+200 SOLVE BONUS',
     enterWordPrompt: 'Enter a single word to uncover it everywhere in the article (+10 pts each).',
     enterTitlePrompt: 'Think you know the Wikipedia article? Solve it first for +200 pts!',
+    mute: 'Mute sound',
+    unmute: 'Unmute sound',
+    playerFallback: 'Player',
+    wordInputLabel: 'Guess a word',
+    titleInputLabel: 'Guess the secret title',
+    allRevealedTip: 'All article words are already revealed',
+    yourRank: 'Rank',
+    yourScore: 'Score',
   },
   fr: {
     title: 'WikiRedact',
@@ -567,9 +625,7 @@ const COPY = {
     liveFeed: 'Propositions en direct',
     noGuessesYet: 'Tapez un mot sur votre téléphone pour dévoiler l’article !',
     scoreboard: 'Scores',
-    classifiedTitle: 'ARTICLE CLASSIFIÉ',
-    wordPlaceholder: 'Proposer un mot (EN)...',
-    titlePlaceholder: 'Deviner le titre secret...',
+    classifiedTitle: 'DOSSIER CLASSIFIÉ',
     guessWordBtn: 'PROPOSER',
     solveTitleBtn: 'TROUVER LE TITRE !',
     modeWord: 'Mot',
@@ -578,14 +634,14 @@ const COPY = {
     solvedBy: 'Trouvé par',
     skippedBanner: 'ARTICLE RÉVÉLÉ',
     skippedSub: 'L’hôte a révélé l’article',
-    nextArticle: 'Article suivant',
+    nextArticle: 'Manche suivante',
     finalResults: 'Résultats finaux',
     gameOver: 'Classement final',
     wins: 'gagne !',
     playAgain: 'Rejouer',
     returnLobby: 'Retour au salon',
     awardedNote: 'Points trophée attribués : 1er +3, 2e +2, 3e +1',
-    waitingHost: 'Regardez l’écran principal !',
+    waitingHost: 'Regardez le grand écran !',
     hits: 'trouvés',
     hitSingular: 'trouvé',
     alreadyGuessed: 'Déjà révélé !',
@@ -594,7 +650,7 @@ const COPY = {
     wrongTitle: 'Mauvais titre ! Pause...',
     cooldownWait: 'Attendez',
     youSolvedIt: 'VOUS AVEZ TROUVÉ ! +200 PTS',
-    roundOverPhone: 'Manche terminée ! Regardez l’écran principal.',
+    roundOverPhone: 'Manche terminée ! Regardez le grand écran.',
     yourRecent: 'Vos essais',
     hintRevealed: 'L’hôte a révélé 3 mots indices !',
     wrongTitleFeed: 'a tenté le titre',
@@ -602,11 +658,19 @@ const COPY = {
     winBonus: '+200 BONUS TITRE',
     enterWordPrompt: 'Entrez un mot (en anglais) pour le révéler dans tout l’article (+10 pts / mot).',
     enterTitlePrompt: 'Vous connaissez l’article ? Trouvez le titre en premier pour +200 pts !',
+    mute: 'Couper le son',
+    unmute: 'Activer le son',
+    playerFallback: 'Joueur',
+    wordInputLabel: 'Proposer un mot (EN)',
+    titleInputLabel: 'Deviner le titre secret',
+    allRevealedTip: 'Tous les mots de l’article sont déjà révélés',
+    yourRank: 'Rang',
+    yourScore: 'Score',
   },
 };
 
 // ============================================================================
-// TEXT NORMALIZATION & TOKENIZATION HELPERS
+// TEXT NORMALISATION, TOKENISATION & TROPHY HELPERS
 // ============================================================================
 function stripDiacritics(str) {
   return (str || '')
@@ -617,6 +681,7 @@ function stripDiacritics(str) {
 function normalizeWord(w) {
   return stripDiacritics(w)
     .toLowerCase()
+    .replace(/['’]s$/i, '')
     .replace(/[^a-z0-9]/g, '');
 }
 
@@ -633,6 +698,12 @@ function normalizeTitle(str) {
 function wordsMatch(tokenNorm, guessNorm) {
   if (!tokenNorm || !guessNorm) return false;
   if (tokenNorm === guessNorm) return true;
+  if (
+    (tokenNorm === 'jr' && guessNorm === 'junior') ||
+    (tokenNorm === 'junior' && guessNorm === 'jr')
+  ) {
+    return true;
+  }
   // Allow simple plural / singular matching for words >= 3 chars
   if (guessNorm.length >= 3 && tokenNorm.length >= 3) {
     if (tokenNorm === `${guessNorm}s` || guessNorm === `${tokenNorm}s`) return true;
@@ -679,8 +750,9 @@ function levenshtein(a, b) {
 }
 
 function tokenizeText(text) {
-  // Splits into word tokens ([A-Za-z0-9]+) and separator/punctuation tokens
-  const parts = text.match(/[A-Za-zÀ-ÖØ-öø-ÿ0-9]+|[^A-Za-zÀ-ÖØ-öø-ÿ0-9]+/g) || [];
+  // Keeps possessives like "Rubik's" or "Earth's" as a single word token
+  const parts =
+    text.match(/[A-Za-zÀ-ÖØ-öø-ÿ0-9]+(?:['’]s\b)?|[^A-Za-zÀ-ÖØ-öø-ÿ0-9]+/g) || [];
   return parts.map((part, idx) => {
     const isWord = /[A-Za-zÀ-ÖØ-öø-ÿ0-9]/.test(part);
     if (!isWord) {
@@ -702,6 +774,29 @@ function tokenizeText(text) {
       hint: false,
     };
   });
+}
+
+function computeTrophyAwards(rankedList) {
+  const podiumAwards = [3, 2, 1];
+  const result = new Map();
+  let currentRank = 0;
+  for (let i = 0; i < rankedList.length; i++) {
+    const p = rankedList[i];
+    if (i > 0 && (p.score || 0) < (rankedList[i - 1].score || 0)) {
+      currentRank = i;
+    }
+    if ((p.score || 0) <= 0) {
+      result.set(p.id, { rank: currentRank + 1, trophyPts: 0, win: false });
+    } else {
+      const pts = podiumAwards[currentRank] || 0;
+      result.set(p.id, {
+        rank: currentRank + 1,
+        trophyPts: pts,
+        win: currentRank === 0 && pts > 0,
+      });
+    }
+  }
+  return result;
 }
 
 function toPublicTokens(tokens, revealAll = false) {
@@ -845,8 +940,10 @@ export default function WikiRedact({
   lang = 'en',
   onAwardPoints,
   onReturnToLobby,
+  renderReactions,
 }) {
-  const t = COPY[lang === 'fr' ? 'fr' : 'en'];
+  const safeLang = lang === 'fr' ? 'fr' : 'en';
+  const t = COPY[safeLang];
   const cleanRoom = (roomCode || '').toUpperCase().trim();
   const totalRounds = Number(settings?.rounds) === 8 ? 8 : 5;
 
@@ -900,8 +997,8 @@ export default function WikiRedact({
       if (p?.id) {
         byId.set(p.id, {
           id: p.id,
-          name: p.name || 'Player',
-          color: p.color || '#FF4D6D',
+          name: p.name || t.playerFallback,
+          color: p.color || '#e59f3c',
           score: scoresMap[p.id]?.score || 0,
           solves: scoresMap[p.id]?.solves || 0,
           words: scoresMap[p.id]?.words || 0,
@@ -912,8 +1009,8 @@ export default function WikiRedact({
       if (!byId.has(pid)) {
         byId.set(pid, {
           id: pid,
-          name: data.name || 'Player',
-          color: data.color || '#FF4D6D',
+          name: data.name || t.playerFallback,
+          color: data.color || '#e59f3c',
           score: data.score || 0,
           solves: data.solves || 0,
           words: data.words || 0,
@@ -923,7 +1020,7 @@ export default function WikiRedact({
     return Array.from(byId.values()).sort(
       (a, b) => b.score - a.score || b.solves - a.solves || b.words - a.words
     );
-  }, []);
+  }, [t.playerFallback]);
 
   // Host: publish public snapshot to Firebase RTDB
   const publishState = useCallback(() => {
@@ -961,9 +1058,10 @@ export default function WikiRedact({
 
   // Host: start a specific round index
   const startRound = useCallback(
-    (idx) => {
+    async (idx) => {
       const article = deckRef.current[idx];
       if (!article) return;
+      phaseRef.current = 'STARTING';
       roundIndexRef.current = idx;
       titleTokensRef.current = tokenizeText(article.title);
       bodyTokensRef.current = tokenizeText(article.text);
@@ -972,18 +1070,19 @@ export default function WikiRedact({
       feedbackRef.current = {};
       hintsUsedRef.current = 0;
       roundWinnerRef.current = null;
-      phaseRef.current = 'PLAYING';
       processedInboxRef.current = new Set();
 
       if (cleanRoom) {
-        remove(ref(db, `lobbies/${cleanRoom}/gameInbox_wikiredact`)).catch(() => {});
+        const inboxRef = ref(db, `lobbies/${cleanRoom}/gameInbox_wikiredact`);
+        await remove(inboxRef).catch(() => {});
       }
+      phaseRef.current = 'PLAYING';
       publishState();
     },
     [cleanRoom, publishState]
   );
 
-  // Host: initialize a fresh match
+  // Host: initialise a fresh match
   const initMatch = useCallback(() => {
     const deck = pickArticleDeck(totalRounds);
     deckRef.current = deck;
@@ -993,8 +1092,8 @@ export default function WikiRedact({
     (playersRef.current || []).forEach((p) => {
       if (p?.id) {
         initialScores[p.id] = {
-          name: p.name || 'Player',
-          color: p.color || '#FF4D6D',
+          name: p.name || t.playerFallback,
+          color: p.color || '#e59f3c',
           score: 0,
           solves: 0,
           words: 0,
@@ -1003,7 +1102,7 @@ export default function WikiRedact({
     });
     scoresRef.current = initialScores;
     startRound(0);
-  }, [totalRounds, startRound]);
+  }, [totalRounds, startRound, t.playerFallback]);
 
   // Host: mount initialization
   useEffect(() => {
@@ -1077,13 +1176,14 @@ export default function WikiRedact({
       remove(ref(db, `lobbies/${cleanRoom}/gameInbox_wikiredact/${key}`)).catch(() => {});
 
       if (phaseRef.current !== 'PLAYING') return;
+      if (action.round && action.round !== roundIndexRef.current + 1) return;
 
       const article = deckRef.current[roundIndexRef.current];
       if (!article) return;
 
       const pid = action.playerId || 'anon';
-      const pName = action.playerName || 'Player';
-      const pColor = action.playerColor || '#FF4D6D';
+      const pName = action.playerName || t.playerFallback;
+      const pColor = action.playerColor || '#e59f3c';
       const now = Date.now();
 
       if (!scoresRef.current[pid]) {
@@ -1158,10 +1258,15 @@ export default function WikiRedact({
           scoresRef.current[pid].score += pts;
           scoresRef.current[pid].words += newlyRevealed;
 
-          // Check if the entire title is now unredacted!
-          const allTitleRevealed = titleTokensRef.current
-            .filter((tok) => tok.type === 'word')
-            .every((tok) => tok.revealed);
+          // Check if the entire title is now unredacted (ignoring stop words & Jr./Sr. suffixes)
+          const titleWordTokens = titleTokensRef.current.filter((tok) => tok.type === 'word');
+          const requiredTitleTokens = titleWordTokens.filter(
+            (tok) => !tok.stop && tok.norm !== 'jr' && tok.norm !== 'sr'
+          );
+          const allTitleRevealed =
+            (requiredTitleTokens.length > 0 &&
+              requiredTitleTokens.every((tok) => tok.revealed)) ||
+            titleWordTokens.every((tok) => tok.revealed);
 
           if (allTitleRevealed) {
             scoresRef.current[pid].score += 200;
@@ -1321,7 +1426,7 @@ export default function WikiRedact({
     return () => unsub();
   }, [role, cleanRoom, publishState]);
 
-  // Host: Hint button — Reveal 3 unrevealed content words in the body
+  // Host: Hint button - Reveal 3 unrevealed content words in the body
   const handleHostHint = useCallback(() => {
     if (role !== 'host' || phaseRef.current !== 'PLAYING') return;
     const unrevealed = bodyTokensRef.current.filter(
@@ -1329,8 +1434,8 @@ export default function WikiRedact({
     );
     if (!unrevealed.length) return;
 
-    // Pick up to 3 distinct normalized words (preferring helpful length >= 4)
-    const uniqueNorms = Array.from(new Set(unrevealed.map((t) => t.norm)));
+    // Pick up to 3 distinct normalised words (preferring helpful length >= 4)
+    const uniqueNorms = Array.from(new Set(unrevealed.map((tok) => tok.norm)));
     const rich = uniqueNorms.filter((w) => w.length >= 4);
     const source = rich.length >= 3 ? rich : uniqueNorms;
 
@@ -1350,7 +1455,7 @@ export default function WikiRedact({
         if (tok.type === 'word' && !tok.revealed && wordsMatch(tok.norm, norm)) {
           tok.revealed = true;
           tok.hint = true;
-          tok.color = '#f59e0b';
+          tok.color = '#e59f3c';
           tok.ts = now;
           if (!sample) sample = tok.text;
         }
@@ -1392,21 +1497,23 @@ export default function WikiRedact({
       playSfx('gameover', 1, mutedRef.current);
       publishState();
 
-      // Award trophy points once to top 3 players
+      // Award trophy points once to podium finishers with score > 0 (ties share spots)
       if (!awardedRef.current && typeof onAwardPoints === 'function') {
         awardedRef.current = true;
         const ranked = buildLeaderboard(scoresRef.current, playersRef.current);
-        const trophyMap = [
-          { points: 3, win: true },
-          { points: 2, win: false },
-          { points: 1, win: false },
-        ];
-        const entries = ranked.slice(0, 3).map((p, idx) => ({
-          name: p.name,
-          color: p.color,
-          points: trophyMap[idx].points,
-          win: trophyMap[idx].win,
-        }));
+        const awardMap = computeTrophyAwards(ranked);
+        const entries = ranked
+          .map((p) => {
+            const info = awardMap.get(p.id);
+            if (!info || info.trophyPts <= 0) return null;
+            return {
+              name: p.name,
+              color: p.color,
+              points: info.trophyPts,
+              win: info.win,
+            };
+          })
+          .filter(Boolean);
         if (entries.length) {
           onAwardPoints(entries);
         }
@@ -1433,9 +1540,10 @@ export default function WikiRedact({
           inboxRef,
           sanitizeForRtdb({
             type: 'SOLVE',
+            round: gameState.round || 1,
             playerId: me.id,
-            playerName: me.name || 'Player',
-            playerColor: me.color || '#FF4D6D',
+            playerName: me.name || t.playerFallback,
+            playerColor: me.color || '#e59f3c',
             guess: trimmed,
             ts: Date.now(),
           })
@@ -1446,9 +1554,10 @@ export default function WikiRedact({
           inboxRef,
           sanitizeForRtdb({
             type: 'WORD',
+            round: gameState.round || 1,
             playerId: me.id,
-            playerName: me.name || 'Player',
-            playerColor: me.color || '#FF4D6D',
+            playerName: me.name || t.playerFallback,
+            playerColor: me.color || '#e59f3c',
             word: singleWord,
             ts: Date.now(),
           })
@@ -1598,15 +1707,12 @@ export default function WikiRedact({
               <button className="wr-btn wr-btn-primary" onClick={initMatch}>
                 <RotateCcw size={18} /> {t.playAgain}
               </button>
-              <button
-                className="wr-btn wr-btn-ghost"
-                onClick={() => onReturnToLobby?.()}
-              >
-                <Home size={18} /> {t.returnLobby}
-              </button>
             </div>
           ) : (
-            <div className="wr-phone-wait-pill">{t.waitingHost}</div>
+            <>
+              <div className="wr-phone-wait-pill">{t.waitingHost}</div>
+              {renderReactions && <div className="wr-reactions-row">{renderReactions()}</div>}
+            </>
           )}
         </div>
       </div>
@@ -1625,11 +1731,11 @@ export default function WikiRedact({
       <div className="wr-root wr-host">
         <style>{STYLES}</style>
 
-        {/* Top Header Bar */}
-        <header className="wr-header">
+        {/* Top Status Strip (single non-banner div) */}
+        <div className="wr-header">
           <div className="wr-brand">
             <div className="wr-brand-icon">
-              <BookOpen size={20} />
+              <BookOpen size={18} />
             </div>
             <div>
               <div className="wr-brand-title">{t.title}</div>
@@ -1650,7 +1756,11 @@ export default function WikiRedact({
           <div className="wr-header-actions">
             {!isReveal && (
               <>
-                <button className="wr-btn wr-btn-hint" onClick={handleHostHint}>
+                <button
+                  className="wr-btn wr-btn-hint"
+                  disabled={(gameState?.pct ?? 0) >= 100}
+                  onClick={handleHostHint}
+                >
                   <Lightbulb size={16} /> {t.hintBtn}
                 </button>
                 <button className="wr-btn wr-btn-subtle" onClick={handleHostSkip}>
@@ -1665,15 +1775,8 @@ export default function WikiRedact({
             >
               {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
             </button>
-            <button
-              className="wr-icon-btn"
-              onClick={() => onReturnToLobby?.()}
-              title={t.returnLobby}
-            >
-              <Home size={18} />
-            </button>
           </div>
-        </header>
+        </div>
 
         {/* Main 2-Column Main Screen Layout */}
         <div className="wr-host-grid">
@@ -1839,12 +1942,12 @@ export default function WikiRedact({
     <div className="wr-root wr-phone">
       <style>{STYLES}</style>
 
-      {/* Phone Header */}
-      <header className="wr-phone-header">
+      {/* Phone Status Row */}
+      <div className="wr-phone-header">
         <div className="wr-phone-player">
           <span
             className="wr-dot wr-dot-lg"
-            style={{ background: me?.color || '#FF4D6D' }}
+            style={{ background: me?.color || '#e59f3c' }}
           />
           <div>
             <div className="wr-phone-name">{me?.name || 'Player'}</div>
@@ -1858,7 +1961,7 @@ export default function WikiRedact({
           <span>{myScoreObj.score}</span>
           <small>{t.pts}</small>
         </div>
-      </header>
+      </div>
 
       {/* Main Phone Body */}
       <div className="wr-phone-body">
@@ -1883,6 +1986,7 @@ export default function WikiRedact({
               <div className="wr-phone-reveal-winner">{t.roundOverPhone}</div>
             )}
             <p className="wr-phone-wait-sub">{t.waitingHost}</p>
+            {renderReactions && <div className="wr-reactions-row">{renderReactions()}</div>}
           </div>
         ) : (
           <>
@@ -2016,924 +2120,241 @@ export default function WikiRedact({
 }
 
 // ============================================================================
-// SCOPED STYLES (wr- prefix)
+// SCOPED STYLES (wr- prefix - Boardroom Classic Pine & Ochre "Classified Dossier")
 // ============================================================================
 const STYLES = `
 .wr-root {
   min-height: 100%;
   width: 100%;
-  color: #f5f7ff;
+  background-color: #14453a;
+  background-image: radial-gradient(rgba(17, 19, 18, 0.22) 1.1px, transparent 1.1px);
+  background-size: 9px 9px;
+  color: #f4ebd9;
   font-family: 'Outfit', system-ui, -apple-system, sans-serif;
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
 }
-
+.wr-root * { box-sizing: border-box; }
 .wr-host {
-  padding: 18px 24px 24px;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  padding: 8px 16px 12px;
   max-width: 1520px;
   margin: 0 auto;
-  gap: 18px;
+  gap: 10px;
 }
-
 .wr-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  background: rgba(16, 22, 42, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 18px;
-  padding: 12px 18px;
-  backdrop-filter: blur(12px);
-}
-
-.wr-brand {
-  display: flex;
-  align-items: center;
   gap: 12px;
+  flex-wrap: wrap;
+  background: #0d3129;
+  border: 2.5px solid #111312;
+  border-radius: 4px;
+  padding: 7px 14px;
+  box-shadow: 3px 3px 0 #111312;
+  flex-shrink: 0;
 }
-
+.wr-brand { display: flex; align-items: center; gap: 10px; }
 .wr-brand-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #f59e0b, #ef4444);
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  background: #e59f3c;
+  border: 2px solid #111312;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
-  box-shadow: 0 6px 18px rgba(239, 68, 68, 0.3);
+  color: #111312;
+  box-shadow: 2px 2px 0 #111312;
 }
-
-.wr-brand-title {
-  font-family: 'Space Grotesk', sans-serif;
-  font-weight: 800;
-  font-size: 1.25rem;
-  letter-spacing: -0.02em;
-}
-
-.wr-brand-sub {
-  font-size: 0.8rem;
-  color: #98a4c7;
-}
-
-.wr-header-center {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
+.wr-brand-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.08rem; color: #f4ebd9; }
+.wr-brand-sub { font-size: 0.74rem; color: #c9d5cd; }
+.wr-header-center { display: flex; align-items: center; gap: 8px; }
 .wr-pill {
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  font-size: 0.9rem;
-  color: #dbe4ff;
+  padding: 4px 11px;
+  border-radius: 4px;
+  background: #f4ebd9;
+  border: 2px solid #111312;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #111312;
+  box-shadow: 2px 2px 0 #111312;
 }
-
-.wr-pill-pct {
-  background: rgba(59, 130, 246, 0.16);
-  border-color: rgba(59, 130, 246, 0.35);
-}
-
-.wr-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
+.wr-pill-pct { background: #2ec4b6; color: #111312; }
+.wr-header-actions { display: flex; align-items: center; gap: 8px; }
 .wr-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  border: none;
-  border-radius: 12px;
-  padding: 10px 16px;
-  font-weight: 700;
-  font-size: 0.92rem;
+  gap: 7px;
+  border: 2.5px solid #111312;
+  border-radius: 4px;
+  padding: 7px 13px;
+  font-weight: 800;
+  font-size: 0.86rem;
   cursor: pointer;
-  transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+  box-shadow: 3px 3px 0 #111312;
 }
-.wr-btn:active { transform: scale(0.97); }
-
-.wr-btn-hint {
-  background: linear-gradient(135deg, #f59e0b, #d97706);
-  color: #0b0e1a;
-  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
-}
-.wr-btn-hint:hover { filter: brightness(1.06); }
-
-.wr-btn-subtle {
-  background: rgba(255, 255, 255, 0.09);
-  color: #e2e8f0;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-}
-.wr-btn-subtle:hover { background: rgba(255, 255, 255, 0.15); }
-
-.wr-btn-primary {
-  background: linear-gradient(135deg, #ff4d6d, #ff758f);
-  color: #fff;
-  padding: 13px 24px;
-  font-size: 1rem;
-}
-
-.wr-btn-ghost {
-  background: rgba(255, 255, 255, 0.09);
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  padding: 13px 22px;
-  font-size: 1rem;
-}
-
-.wr-btn-next {
-  background: #ffffff;
-  color: #0b0e1a;
-  padding: 12px 20px;
-  font-size: 1rem;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-}
-
+.wr-btn:active:not(:disabled) { transform: translate(1px, 1px); box-shadow: 2px 2px 0 #111312; }
+.wr-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.wr-btn-hint, .wr-btn-primary, .wr-btn-next { background: #e59f3c; color: #111312; }
+.wr-btn-subtle, .wr-btn-ghost { background: #f4ebd9; color: #111312; }
 .wr-icon-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.07);
-  color: #dbe4ff;
+  width: 34px;
+  height: 34px;
+  border-radius: 4px;
+  border: 2px solid #111312;
+  background: #f4ebd9;
+  color: #111312;
+  box-shadow: 2px 2px 0 #111312;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
 }
-.wr-icon-btn:hover { background: rgba(255, 255, 255, 0.14); }
-
-/* Host 2-column grid */
 .wr-host-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 14px;
   flex: 1;
-  align-items: start;
+  min-height: 0;
+  align-items: stretch;
 }
-
-@media (max-width: 1020px) {
-  .wr-host-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.wr-article-col {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-/* Reveal banner */
+@media (max-width: 1020px) { .wr-host-grid { grid-template-columns: 1fr; } }
+.wr-article-col { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
 .wr-reveal-banner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   flex-wrap: wrap;
-  padding: 16px 22px;
-  border-radius: 18px;
-  background: linear-gradient(135deg, #10b981, #059669);
-  color: #fff;
-  box-shadow: 0 12px 30px rgba(16, 185, 129, 0.32);
-  animation: wrPopIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.wr-reveal-kicker {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
-  opacity: 0.92;
-}
-
-.wr-reveal-winner {
-  font-size: 1.3rem;
-  font-weight: 800;
-  margin-top: 4px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.wr-winner-chip {
-  padding: 3px 12px;
-  border-radius: 999px;
-  color: #fff;
-  font-size: 1.05rem;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
-}
-
-/* Crisp Wikipedia Editorial Card */
-.wr-wiki-card {
-  background: #fbfbfa;
-  color: #16181d;
-  border-radius: 22px;
-  padding: 28px 34px 36px;
-  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  transition: box-shadow 0.3s ease;
-}
-
-.wr-wiki-card-revealed {
-  box-shadow: 0 0 0 3px #10b981, 0 24px 60px rgba(16, 185, 129, 0.25);
-}
-
-.wr-wiki-topbar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 18px;
-}
-
-.wr-wiki-globe {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: #16181d;
-  color: #fbfbfa;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-weight: 700;
-  font-size: 1rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.wr-wiki-meta {
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.09em;
-  color: #64748b;
-}
-
-.wr-progress-bar {
-  margin-left: auto;
-  width: 140px;
-  height: 8px;
-  border-radius: 999px;
-  background: #e2e8f0;
-  overflow: hidden;
-}
-
-.wr-progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #3b82f6, #10b981);
-  transition: width 0.3s ease;
-}
-
-.wr-wiki-title {
-  font-family: Georgia, 'Linux Libertine', 'Times New Roman', serif;
-  font-size: clamp(1.9rem, 3.2vw, 2.75rem);
-  font-weight: 700;
-  line-height: 1.28;
-  margin: 0 0 14px;
-  color: #0f172a;
-}
-
-.wr-wiki-divider {
-  height: 2px;
-  background: #e2e8f0;
-  margin-bottom: 22px;
-}
-
-.wr-wiki-body {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(1.18rem, 1.8vw, 1.48rem);
-  line-height: 1.85;
-  margin: 0;
-  color: #1e293b;
-  word-wrap: break-word;
-}
-
-/* Crisp Black Redaction Bars */
-.wr-redact {
-  display: inline-block;
-  background: #111318;
-  color: transparent;
+  padding: 10px 16px;
   border-radius: 4px;
-  height: 1.05em;
-  line-height: 1;
-  vertical-align: -0.14em;
-  user-select: none;
-  overflow: hidden;
-  white-space: nowrap;
-  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08);
-}
-
-.wr-redact-title {
-  height: 0.95em;
-  border-radius: 6px;
-  vertical-align: -0.1em;
-}
-
-.wr-word-stop {
-  color: #334155;
-}
-
-.wr-word-revealed {
-  display: inline;
-  padding: 0 3px;
-  border-radius: 4px;
-  border-bottom: 2px solid transparent;
-  transition: background-color 0.6s ease, box-shadow 0.6s ease;
-}
-
-.wr-word-fresh {
-  font-weight: 700;
-  color: #0f172a;
-}
-
-.wr-word-hint {
-  background-color: rgba(245, 158, 11, 0.16);
-  border-bottom-color: #f59e0b;
-}
-
-/* Side Panels */
-.wr-side-col {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.wr-panel {
-  background: rgba(16, 22, 42, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 18px;
-  padding: 16px;
-  backdrop-filter: blur(12px);
-}
-
-.wr-panel-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 800;
-  font-size: 0.86rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #98a4c7;
-  margin-bottom: 12px;
-}
-
-.wr-scores-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.wr-score-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 12px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.wr-score-rank {
-  font-weight: 800;
-  color: #94a3b8;
-  width: 24px;
-  font-size: 0.85rem;
-}
-
-.wr-dot {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
+  background: #2ec4b6;
+  color: #111312;
+  border: 2.5px solid #111312;
+  box-shadow: 4px 4px 0 #111312;
   flex-shrink: 0;
 }
-
-.wr-dot-lg {
-  width: 14px;
-  height: 14px;
-}
-
-.wr-score-name {
-  font-weight: 700;
+.wr-reveal-kicker { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 900; letter-spacing: 0.07em; text-transform: uppercase; }
+.wr-reveal-winner { font-size: 1.08rem; font-weight: 900; margin-top: 2px; display: flex; align-items: center; gap: 8px; }
+.wr-winner-chip { padding: 2px 10px; border-radius: 4px; border: 2px solid #111312; color: #111312; background: #f4ebd9; font-size: 0.95rem; font-weight: 900; }
+.wr-wiki-card {
+  background: #f4ebd9;
+  color: #111312;
+  border-radius: 4px;
+  padding: 18px 24px 20px;
+  box-shadow: 5px 5px 0 #111312;
+  border: 3px solid #111312;
   flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.wr-score-pts {
-  font-weight: 800;
-  font-size: 1rem;
-  color: #fde68a;
-}
-
-.wr-score-pts small {
-  font-size: 0.72rem;
-  color: #94a3b8;
-  font-weight: 600;
-}
-
-/* Live Feed */
-.wr-feed-panel {
-  max-height: 440px;
-  display: flex;
-  flex-direction: column;
-}
-
-.wr-feed-list {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
+  min-height: 0;
   overflow-y: auto;
 }
-
-.wr-feed-empty {
-  color: #94a3b8;
-  font-size: 0.9rem;
-  line-height: 1.45;
-  padding: 10px 4px;
-}
-
-.wr-feed-item {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 10px;
-  border-radius: 11px;
-  background: rgba(255, 255, 255, 0.045);
-  font-size: 0.88rem;
-  animation: wrPopIn 0.2s ease;
-}
-
-.wr-feed-solve {
-  background: rgba(16, 185, 129, 0.2);
-  border: 1px solid rgba(16, 185, 129, 0.4);
-}
-
-.wr-feed-hint {
-  background: rgba(245, 158, 11, 0.16);
-  border: 1px solid rgba(245, 158, 11, 0.35);
-  color: #fde68a;
-}
-
-.wr-feed-hint-line {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.wr-feed-player {
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.wr-feed-word {
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: #f8fafc;
-}
-
-.wr-muted-word { color: #94a3b8; }
-.wr-wrong-word { color: #fca5a5; }
-.wr-solve-word { color: #6ee7b7; font-weight: 800; }
-
-.wr-feed-badge {
-  font-size: 0.75rem;
-  font-weight: 800;
-  padding: 3px 8px;
-  border-radius: 999px;
-  flex-shrink: 0;
-}
-
-.wr-badge-hit { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
-.wr-badge-miss { background: rgba(148, 163, 184, 0.16); color: #94a3b8; }
-.wr-badge-wrong { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
-.wr-badge-solve { background: #10b981; color: #052e16; }
-
-/* ==========================================================================
-   PHONE CONTROLLER STYLES
-   ========================================================================== */
-.wr-phone {
-  max-width: 520px;
-  margin: 0 auto;
-  padding: 14px 16px 28px;
-  gap: 16px;
-}
-
-.wr-phone-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: rgba(16, 22, 42, 0.9);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 16px;
-  padding: 12px 16px;
-}
-
-.wr-phone-player {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.wr-phone-name {
-  font-weight: 800;
-  font-size: 1.05rem;
-}
-
-.wr-phone-round {
-  font-size: 0.78rem;
-  color: #98a4c7;
-}
-
-.wr-phone-score {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  background: rgba(251, 191, 36, 0.14);
-  border: 1px solid rgba(251, 191, 36, 0.35);
-  color: #fde68a;
-  padding: 6px 12px;
-  border-radius: 12px;
-  font-weight: 900;
-  font-size: 1.15rem;
-}
-
-.wr-phone-score small {
-  font-size: 0.72rem;
-  font-weight: 700;
-}
-
-.wr-phone-body {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.wr-mode-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  background: rgba(255, 255, 255, 0.06);
-  padding: 5px;
-  border-radius: 15px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.wr-mode-tab {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 11px 10px;
-  border-radius: 11px;
-  border: none;
-  background: transparent;
-  color: #98a4c7;
-  font-weight: 800;
-  font-size: 0.88rem;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.wr-mode-tab.active {
-  background: #ffffff;
-  color: #0b0e1a;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-}
-
-.wr-mode-tab.wr-mode-solve.active {
-  background: linear-gradient(135deg, #f59e0b, #ef4444);
-  color: #ffffff;
-}
-
-.wr-phone-prompt {
-  margin: 0;
-  font-size: 0.88rem;
-  color: #98a4c7;
-  line-height: 1.4;
-}
-
-.wr-phone-form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.wr-phone-input {
-  width: 100%;
-  padding: 16px 18px;
-  font-size: 1.15rem;
-  font-weight: 700;
-  border-radius: 16px;
-  border: 2px solid rgba(255, 255, 255, 0.16);
-  background: rgba(15, 23, 42, 0.9);
-  color: #ffffff;
-  outline: none;
-  transition: border-color 0.15s ease;
-}
-
-.wr-phone-input:focus {
-  border-color: #38bdf8;
-}
-
-.wr-input-solve:focus {
-  border-color: #f59e0b;
-}
-
-.wr-phone-submit {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 15px 18px;
-  border-radius: 16px;
-  border: none;
-  background: linear-gradient(135deg, #3b82f6, #2563eb);
-  color: #fff;
-  font-weight: 800;
-  font-size: 1rem;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
-}
-
-.wr-submit-solve {
-  background: linear-gradient(135deg, #f59e0b, #ef4444);
-  box-shadow: 0 8px 22px rgba(239, 68, 68, 0.35);
-}
-
-.wr-phone-submit:disabled {
-  opacity: 0.72;
-  color: #f8fafc;
-  cursor: not-allowed;
-}
-
-.wr-fb-banner {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  font-size: 0.92rem;
-  font-weight: 600;
-  animation: wrPopIn 0.2s ease;
-}
-
-.wr-fb-hit { background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.45); color: #6ee7b7; }
-.wr-fb-miss { background: rgba(148, 163, 184, 0.14); border: 1px solid rgba(148, 163, 184, 0.28); color: #cbd5e1; }
-.wr-fb-already, .wr-fb-stop { background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.35); color: #fde68a; }
-.wr-fb-wrong_title { background: rgba(239, 68, 68, 0.22); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5; }
-.wr-fb-solved { background: rgba(16, 185, 129, 0.28); border: 1px solid #10b981; color: #a7f3d0; }
-
-.wr-phone-history {
-  margin-top: 4px;
-  background: rgba(16, 22, 42, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  padding: 12px 14px;
-}
-
-.wr-phone-history-label {
-  font-size: 0.76rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #94a3b8;
-  margin-bottom: 8px;
-}
-
-.wr-history-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.wr-hchip {
-  padding: 5px 10px;
-  border-radius: 999px;
-  font-size: 0.82rem;
-  font-weight: 700;
-}
-
-.wr-hchip-hit { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
-.wr-hchip-miss { background: rgba(255, 255, 255, 0.07); color: #94a3b8; }
-.wr-hchip-already, .wr-hchip-stop { background: rgba(245, 158, 11, 0.14); color: #fde68a; }
-.wr-hchip-wrong_title { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
-.wr-hchip-solved { background: #10b981; color: #052e16; }
-
-.wr-phone-reveal-card {
-  margin-top: 12px;
-  padding: 28px 20px;
-  border-radius: 22px;
-  background: rgba(16, 22, 42, 0.9);
-  border: 1px solid rgba(16, 185, 129, 0.45);
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-
-.wr-phone-reveal-icon {
-  width: 60px;
-  height: 60px;
-  border-radius: 18px;
-  background: linear-gradient(135deg, #10b981, #059669);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.wr-phone-reveal-title {
-  font-family: Georgia, serif;
-  font-size: 1.75rem;
-  font-weight: 800;
-  color: #fff;
-}
-
-.wr-phone-reveal-cat {
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #6ee7b7;
-}
-
-.wr-phone-reveal-winner {
-  margin-top: 6px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  font-weight: 800;
-  color: #fde68a;
-}
-
-.wr-phone-wait-sub {
-  margin: 6px 0 0;
-  color: #98a4c7;
-  font-size: 0.9rem;
-}
-
-/* ==========================================================================
-   GAME OVER PODIUM
-   ========================================================================== */
-.wr-gameover {
-  max-width: 820px;
-  width: 100%;
-  margin: auto;
-  padding: 32px 20px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-}
-
-.wr-gameover-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 16px;
-  border-radius: 999px;
-  background: rgba(251, 191, 36, 0.16);
-  border: 1px solid rgba(251, 191, 36, 0.4);
-  color: #fde68a;
-  font-weight: 800;
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.wr-gameover-title {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: clamp(2rem, 5vw, 3.2rem);
-  font-weight: 900;
-  margin: 0;
-}
-
-.wr-gameover-sub {
-  margin: 0 0 12px;
-  color: #98a4c7;
-  font-size: 0.95rem;
-}
-
-.wr-podium {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 14px;
-  width: 100%;
-}
-
-.wr-podium-card {
-  background: rgba(16, 22, 42, 0.9);
-  border: 2px solid rgba(255, 255, 255, 0.14);
-  border-radius: 20px;
-  padding: 20px 16px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-
-.wr-rank-1 {
-  background: linear-gradient(180deg, rgba(251, 191, 36, 0.15), rgba(16, 22, 42, 0.95));
-  transform: translateY(-4px);
-}
-
-.wr-podium-rank {
-  font-weight: 900;
-  font-size: 1.1rem;
-  color: #cbd5e1;
-}
-
-.wr-podium-avatar {
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 900;
-  font-size: 1.5rem;
-  color: #fff;
-}
-
-.wr-podium-name {
-  font-weight: 800;
-  font-size: 1.15rem;
-}
-
-.wr-podium-score {
-  font-size: 1.5rem;
-  font-weight: 900;
-  color: #fde68a;
-}
-
-.wr-podium-score span {
-  font-size: 0.85rem;
-  color: #94a3b8;
-}
-
-.wr-podium-meta {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: #94a3b8;
-}
-
-.wr-rest-list {
-  width: 100%;
-  max-width: 460px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 6px;
-}
-
-.wr-rest-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.wr-rest-rank { color: #94a3b8; font-weight: 800; width: 28px; text-align: left; }
-.wr-rest-name { flex: 1; text-align: left; font-weight: 700; }
-.wr-rest-score { font-weight: 800; color: #fde68a; }
-
-.wr-gameover-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 14px;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.wr-phone-wait-pill {
-  margin-top: 12px;
-  padding: 10px 18px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #cbd5e1;
-  font-weight: 700;
-}
-
-@keyframes wrPopIn {
-  from { opacity: 0; transform: translateY(6px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
+.wr-wiki-card-revealed { outline: 3px solid #2ec4b6; }
+.wr-wiki-topbar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.wr-wiki-globe { width: 26px; height: 26px; border-radius: 4px; background: #111312; color: #f4ebd9; font-family: Georgia, serif; font-weight: 700; font-size: 0.92rem; display: inline-flex; align-items: center; justify-content: center; }
+.wr-wiki-meta { font-size: 0.75rem; font-weight: 900; letter-spacing: 0.09em; color: #14453a; }
+.wr-progress-bar { margin-left: auto; width: 130px; height: 10px; border-radius: 3px; background: #dfd3bc; border: 2px solid #111312; overflow: hidden; }
+.wr-progress-fill { height: 100%; background: #2ec4b6; transition: width 0.3s ease; }
+.wr-wiki-title { font-family: 'Space Grotesk', Georgia, serif; font-size: clamp(1.55rem, 2.5vw, 2.05rem); font-weight: 700; line-height: 1.2; margin: 0 0 10px; color: #111312; }
+.wr-wiki-divider { height: 2px; background: #111312; opacity: 0.22; margin-bottom: 14px; }
+.wr-wiki-body { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(1.06rem, 1.48vw, 1.24rem); line-height: 1.62; margin: 0; color: #111312; word-wrap: break-word; }
+.wr-redact { display: inline-block; background: #111312; color: transparent; border-radius: 3px; height: 1.02em; line-height: 1; vertical-align: -0.13em; user-select: none; overflow: hidden; white-space: nowrap; }
+.wr-redact-title { height: 0.94em; border-radius: 3px; vertical-align: -0.1em; }
+.wr-word-stop { color: #2b332f; }
+.wr-word-revealed { display: inline; padding: 0 3px; border-radius: 3px; border-bottom: 2px solid transparent; }
+.wr-word-fresh { font-weight: 800; background: #e59f3c; color: #111312; }
+.wr-word-hint { background-color: rgba(229, 159, 60, 0.35); border-bottom-color: #111312; }
+.wr-side-col { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.wr-panel { background: #0d3129; border: 2.5px solid #111312; border-radius: 4px; padding: 12px 14px; box-shadow: 4px 4px 0 #111312; }
+.wr-panel-head { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: #e59f3c; margin-bottom: 8px; }
+.wr-scores-list { display: flex; flex-direction: column; gap: 6px; max-height: 210px; overflow-y: auto; }
+.wr-score-row { display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 4px; background: #f4ebd9; color: #111312; border: 2px solid #111312; }
+.wr-score-rank { font-weight: 900; color: #14453a; width: 22px; font-size: 0.82rem; }
+.wr-dot { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid #111312; flex-shrink: 0; }
+.wr-dot-lg { width: 14px; height: 14px; }
+.wr-score-name { font-weight: 800; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wr-score-pts { font-weight: 900; font-size: 0.95rem; color: #111312; }
+.wr-score-pts small { font-size: 0.7rem; color: #46524c; font-weight: 700; }
+.wr-feed-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.wr-feed-list { display: flex; flex-direction: column; gap: 6px; flex: 1; min-height: 0; overflow-y: auto; }
+.wr-feed-empty { color: #c8d6ce; font-size: 0.85rem; line-height: 1.4; padding: 6px 2px; }
+.wr-feed-item { display: flex; align-items: center; gap: 7px; padding: 6px 9px; border-radius: 4px; background: #14453a; border: 1.5px solid #111312; font-size: 0.84rem; }
+.wr-feed-solve { background: #2ec4b6; color: #111312; border: 2px solid #111312; }
+.wr-feed-hint { background: #e59f3c; color: #111312; border: 2px solid #111312; }
+.wr-feed-hint-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 800; }
+.wr-feed-player { font-weight: 800; white-space: nowrap; }
+.wr-feed-word { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #f4ebd9; }
+.wr-feed-solve .wr-feed-word { color: #111312; }
+.wr-muted-word { color: #b8c9c0; }
+.wr-wrong-word { color: #ffb4b4; }
+.wr-solve-word { color: #111312; font-weight: 900; }
+.wr-feed-badge { font-size: 0.72rem; font-weight: 900; padding: 2px 7px; border-radius: 3px; border: 1.5px solid #111312; flex-shrink: 0; }
+.wr-badge-hit { background: #2ec4b6; color: #111312; }
+.wr-badge-miss { background: #0d3129; color: #c8d6ce; }
+.wr-badge-wrong { background: #d64545; color: #f4ebd9; }
+.wr-badge-solve { background: #e59f3c; color: #111312; }
+.wr-phone { max-width: 520px; margin: 0 auto; padding: 12px 14px 24px; gap: 12px; }
+.wr-phone-header { display: flex; align-items: center; justify-content: space-between; background: #0d3129; border: 2.5px solid #111312; box-shadow: 3px 3px 0 #111312; border-radius: 4px; padding: 9px 13px; }
+.wr-phone-player { display: flex; align-items: center; gap: 9px; }
+.wr-phone-name { font-weight: 800; font-size: 1rem; }
+.wr-phone-round { font-size: 0.76rem; color: #c8d6ce; }
+.wr-phone-score { display: flex; align-items: baseline; gap: 4px; background: #e59f3c; border: 2px solid #111312; color: #111312; padding: 4px 10px; border-radius: 4px; font-weight: 900; font-size: 1.05rem; }
+.wr-phone-score small { font-size: 0.7rem; font-weight: 800; }
+.wr-phone-body { display: flex; flex-direction: column; gap: 12px; }
+.wr-mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #0d3129; padding: 5px; border-radius: 4px; border: 2.5px solid #111312; box-shadow: 3px 3px 0 #111312; }
+.wr-mode-tab { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 8px; border-radius: 3px; border: 2px solid transparent; background: transparent; color: #c8d6ce; font-weight: 800; font-size: 0.86rem; cursor: pointer; }
+.wr-mode-tab.active { background: #f4ebd9; color: #111312; border-color: #111312; }
+.wr-mode-tab.wr-mode-solve.active { background: #e59f3c; color: #111312; border-color: #111312; }
+.wr-phone-prompt { margin: 0; font-size: 0.86rem; color: #e2ebe5; font-weight: 600; line-height: 1.35; }
+.wr-phone-form { display: flex; flex-direction: column; gap: 10px; }
+.wr-phone-input { width: 100%; padding: 13px 15px; font-size: 16px; font-weight: 700; border-radius: 4px; border: 2.5px solid #111312; background: #fbf6eb; color: #111312; box-shadow: 3px 3px 0 #111312; outline: none; }
+.wr-phone-input:focus { box-shadow: 0 0 0 3px #e59f3c, 3px 3px 0 #111312; }
+.wr-phone-submit { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 16px; border-radius: 4px; border: 2.5px solid #111312; background: #2ec4b6; color: #111312; font-weight: 900; font-size: 0.98rem; cursor: pointer; box-shadow: 4px 4px 0 #111312; }
+.wr-submit-solve { background: #e59f3c; color: #111312; }
+.wr-phone-submit:disabled { opacity: 0.55; cursor: not-allowed; }
+.wr-fb-banner { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 4px; border: 2px solid #111312; box-shadow: 3px 3px 0 #111312; font-size: 0.9rem; font-weight: 700; }
+.wr-fb-hit, .wr-fb-solved { background: #2ec4b6; color: #111312; }
+.wr-fb-miss { background: #f4ebd9; color: #111312; }
+.wr-fb-already, .wr-fb-stop { background: #e59f3c; color: #111312; }
+.wr-fb-wrong_title { background: #d64545; color: #f4ebd9; }
+.wr-phone-history { margin-top: 2px; background: #0d3129; border: 2.5px solid #111312; box-shadow: 3px 3px 0 #111312; border-radius: 4px; padding: 10px 12px; }
+.wr-phone-history-label { font-size: 0.74rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; color: #e59f3c; margin-bottom: 7px; }
+.wr-history-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.wr-hchip { padding: 4px 9px; border-radius: 4px; border: 1.5px solid #111312; font-size: 0.8rem; font-weight: 800; }
+.wr-hchip-hit, .wr-hchip-solved { background: #2ec4b6; color: #111312; }
+.wr-hchip-miss { background: #14453a; color: #f4ebd9; }
+.wr-hchip-already, .wr-hchip-stop { background: #e59f3c; color: #111312; }
+.wr-hchip-wrong_title { background: #d64545; color: #f4ebd9; }
+.wr-phone-reveal-card { margin-top: 8px; padding: 20px 16px; border-radius: 4px; background: #f4ebd9; color: #111312; border: 3px solid #111312; box-shadow: 4px 4px 0 #111312; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.wr-phone-reveal-icon { width: 50px; height: 50px; border-radius: 4px; background: #2ec4b6; border: 2px solid #111312; color: #111312; display: flex; align-items: center; justify-content: center; }
+.wr-phone-reveal-title { font-family: 'Space Grotesk', Georgia, serif; font-size: 1.45rem; font-weight: 800; color: #111312; }
+.wr-phone-reveal-cat { font-size: 0.74rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: #14453a; }
+.wr-phone-reveal-winner { margin-top: 4px; padding: 6px 14px; border-radius: 4px; background: #e59f3c; border: 2px solid #111312; font-weight: 900; color: #111312; }
+.wr-phone-wait-sub { margin: 4px 0 0; color: #3a4540; font-weight: 600; font-size: 0.88rem; }
+.wr-reactions-row { display: flex; justify-content: center; width: 100%; margin-top: 8px; }
+.wr-gameover { max-width: 820px; width: 100%; margin: auto; padding: 18px 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.wr-gameover-badge { display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 4px; background: #e59f3c; border: 2px solid #111312; box-shadow: 2px 2px 0 #111312; color: #111312; font-weight: 900; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.wr-gameover-title { font-family: 'Space Grotesk', sans-serif; font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 700; margin: 0; }
+.wr-gameover-sub { margin: 0 0 6px; color: #d5e2db; font-size: 0.92rem; }
+.wr-podium { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; width: 100%; }
+.wr-podium-card { background: #f4ebd9; color: #111312; border: 3px solid #111312; box-shadow: 4px 4px 0 #111312; border-radius: 4px; padding: 16px 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.wr-rank-1 { background: #e59f3c; transform: translateY(-3px); }
+.wr-podium-rank { font-weight: 900; font-size: 1rem; color: #111312; }
+.wr-podium-avatar { width: 46px; height: 46px; border-radius: 4px; border: 2px solid #111312; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.35rem; color: #fff; }
+.wr-podium-name { font-weight: 900; font-size: 1.08rem; }
+.wr-podium-score { font-size: 1.35rem; font-weight: 900; color: #111312; }
+.wr-podium-score span { font-size: 0.8rem; color: #3a4540; }
+.wr-podium-meta { font-size: 0.8rem; font-weight: 700; color: #3a4540; }
+.wr-rest-list { width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.wr-rest-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 4px; background: #f4ebd9; color: #111312; border: 2px solid #111312; }
+.wr-rest-rank { color: #14453a; font-weight: 900; width: 28px; text-align: left; }
+.wr-rest-name { flex: 1; text-align: left; font-weight: 800; }
+.wr-rest-score { font-weight: 900; color: #111312; }
+.wr-gameover-actions { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; justify-content: center; }
+.wr-phone-wait-pill { margin-top: 8px; padding: 8px 16px; border-radius: 4px; background: #0d3129; border: 2px solid #111312; color: #f4ebd9; font-weight: 800; }
 `;

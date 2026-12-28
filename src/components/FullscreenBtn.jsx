@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Maximize2, Minimize2 } from 'lucide-react';
+import { t } from '../i18n';
 
 function getFullscreenEl() {
   if (typeof document === 'undefined') return null;
@@ -12,7 +13,7 @@ function getFullscreenEl() {
   );
 }
 
-export default function FullscreenBtn({ className = '' }) {
+export default function FullscreenBtn({ className = '', lang = 'en' }) {
   const [isFs, setIsFs] = useState(() => Boolean(getFullscreenEl()));
 
   const supported =
@@ -59,13 +60,15 @@ export default function FullscreenBtn({ className = '' }) {
     }
   };
 
+  const label = isFs ? t(lang, 'exitFullscreen') : t(lang, 'fullscreen');
+
   return (
     <button
       type="button"
       className={`ghost-btn fs-icon-btn ${className}`.trim()}
       onClick={toggle}
-      title={isFs ? 'Exit Fullscreen' : 'Fullscreen'}
-      aria-label={isFs ? 'Exit Fullscreen' : 'Fullscreen'}
+      title={label}
+      aria-label={label}
     >
       {isFs ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
     </button>
