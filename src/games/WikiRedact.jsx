@@ -825,6 +825,82 @@ function toPublicTokens(tokens, revealAll = false) {
 }
 
 // ============================================================================
+// LIVE MULTI-PARAGRAPH WIKIPEDIA EXTRACT FETCHER (with curated fallback)
+// ============================================================================
+function cleanWikiExtract(raw) {
+  if (!raw || typeof raw !== 'string') return '';
+  let text = raw
+    // Remove IPA / pronunciation / language parentheticals that contain non-ASCII phonetic symbols or semicolons
+    .replace(/\s*\([^)]*(?:\/[^/]+\/|\[[^\]]+\]|listen|ⓘ|pronounced)[^)]*\)/gi, '')
+    .replace(/\s*\(\s*[;,]\s*/g, ' (')
+    .replace(/\(\s*\)/g, '')
+    .replace(/[ \t]{2,}/g, ' ');
+
+  const paras = text
+    .split(/\n+/)
+    .map((p) => p.trim())
+    .filter((p) => p.length > 30 && !p.startsWith('='));
+
+  if (paras.length === 0) return '';
+
+  const picked = [];
+  let wordCount = 0;
+  for (const p of paras) {
+    const words = p.split(/\s+/);
+    if (picked.length >= 1 && wordCount >= 180 && wordCount + words.length > 270) {
+      break;
+    }
+    if (wordCount + words.length > 290 && picked.length === 0) {
+      // Single very long paragraph: trim cleanly at sentence boundary around ~240 words
+      const sentences = p.match(/[^.!?]+[.!?]+/g) || [p];
+      let chunk = '';
+      let wc = 0;
+      for (const s of sentences) {
+        const sw = s.trim().split(/\s+/).length;
+        if (wc > 0 && wc + sw > 250) break;
+        chunk += (chunk ? ' ' : '') + s.trim();
+        wc += sw;
+      }
+      if (chunk) {
+        picked.push(chunk);
+        wordCount += wc;
+      }
+      break;
+    }
+    picked.push(p);
+    wordCount += words.length;
+    if (wordCount >= 220) break;
+  }
+
+  return picked.join('\n\n');
+}
+
+async function fetchLongerWikiText(article) {
+  if (!article?.title || typeof fetch === 'undefined') return article?.text || '';
+  try {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 3500) : null;
+    const url = `https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&redirects=1&format=json&origin=*&titles=${encodeURIComponent(
+      article.title
+    )}`;
+    const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+    if (timer) clearTimeout(timer);
+    if (!res.ok) return article.text;
+    const data = await res.json();
+    const pages = data?.query?.pages || {};
+    const page = Object.values(pages)[0];
+    const cleaned = cleanWikiExtract(page?.extract || '');
+    const wordCount = cleaned ? cleaned.split(/\s+/).length : 0;
+    if (wordCount >= 110) {
+      return cleaned;
+    }
+  } catch {
+    // Fall back silently to curated text
+  }
+  return article.text;
+}
+
+// ============================================================================
 // ANTI-REPEAT ARTICLE PICKER (localStorage)
 // ============================================================================
 const SEEN_KEY = 'wikiredact_seen_ids_v1';
@@ -1063,8 +1139,10 @@ export default function WikiRedact({
       if (!article) return;
       phaseRef.current = 'STARTING';
       roundIndexRef.current = idx;
+      const fullText = await fetchLongerWikiText(article);
+      if (roundIndexRef.current !== idx) return;
       titleTokensRef.current = tokenizeText(article.title);
-      bodyTokensRef.current = tokenizeText(article.text);
+      bodyTokensRef.current = tokenizeText(fullText || article.text);
       guessedWordsRef.current = new Set();
       feedRef.current = [];
       feedbackRef.current = {};
@@ -1426,11 +1504,32 @@ export default function WikiRedact({
     return () => unsub();
   }, [role, cleanRoom, publishState]);
 
-  // Host: Hint button - Reveal 3 unrevealed content words in the body
+  // Host: Hint button - Reveal 3 unrevealed content words in the body (NEVER any word from the article title/aliases)
   const handleHostHint = useCallback(() => {
     if (role !== 'host' || phaseRef.current !== 'PLAYING') return;
+    const article = deckRef.current[roundIndexRef.current];
+    const forbiddenTitleNorms = new Set();
+    const collectForbidden = (str) => {
+      tokenizeText(str || '').forEach((tok) => {
+        if (tok.type === 'word' && !tok.stop && tok.norm) {
+          forbiddenTitleNorms.add(tok.norm);
+        }
+      });
+    };
+    if (article) {
+      collectForbidden(article.title);
+      (article.aliases || []).forEach(collectForbidden);
+    }
+    const isTitleWord = (norm) => {
+      for (const tw of forbiddenTitleNorms) {
+        if (wordsMatch(norm, tw)) return true;
+        if (tw.length >= 4 && (norm.includes(tw) || tw.includes(norm))) return true;
+      }
+      return false;
+    };
+
     const unrevealed = bodyTokensRef.current.filter(
-      (tok) => tok.type === 'word' && !tok.stop && !tok.revealed
+      (tok) => tok.type === 'word' && !tok.stop && !tok.revealed && !isTitleWord(tok.norm)
     );
     if (!unrevealed.length) return;
 
@@ -1576,6 +1675,9 @@ export default function WikiRedact({
   const renderTokens = (tokens = [], isTitle = false) => {
     return tokens.map((tok, i) => {
       if (tok.t === 's') {
+        if (!isTitle && typeof tok.v === 'string' && tok.v.includes('\n')) {
+          return <span key={i} className="wr-para-break" />;
+        }
         return <React.Fragment key={i}>{tok.v}</React.Fragment>;
       }
       if (!tok.r) {
@@ -2269,6 +2371,7 @@ const STYLES = `
 .wr-word-revealed { display: inline; padding: 0 3px; border-radius: 3px; border-bottom: 2px solid transparent; }
 .wr-word-fresh { font-weight: 800; background: #e59f3c; color: #111312; }
 .wr-word-hint { background-color: rgba(229, 159, 60, 0.35); border-bottom-color: #111312; }
+.wr-para-break { display: block; height: 12px; }
 .wr-side-col { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
 .wr-panel { background: #0d3129; border: 2.5px solid #111312; border-radius: 4px; padding: 12px 14px; box-shadow: 4px 4px 0 #111312; }
 .wr-panel-head { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: #e59f3c; margin-bottom: 8px; }
