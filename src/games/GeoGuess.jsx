@@ -1,7 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ref, onValue, set, remove } from 'firebase/database';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
 import { db } from '../net/firebaseConfig';
 
 /* Places are fetched live from Wikipedia (image + coordinates) so the bank is huge and
@@ -35,7 +33,7 @@ const PLACES = [
 const copy = {
   en: {
     title: 'Where in the World?',
-    intro: 'A photo of a real place appears. Drop a pin on the map. The closer you are, the more points you get.',
+    intro: 'A photo of a real place appears. Pick the right name from four choices. Faster correct answers score more.',
     start: 'Start',
     loading: 'Finding a place...',
     round: 'Round',
@@ -43,9 +41,9 @@ const copy = {
     next: 'Next place',
     finish: 'See final scores',
     again: 'Play again',
-    lock: 'Lock in guess',
+    lock: 'Pick',
     locked: 'Locked in. Waiting for the others...',
-    tap: 'Tap the map to drop your pin',
+    tap: 'Where is this?',
     locks: 'locked in',
     away: 'km away',
     noGuess: 'No guess',
@@ -59,7 +57,7 @@ const copy = {
   },
   fr: {
     title: 'Où dans le monde ?',
-    intro: 'Une photo d’un vrai lieu apparaît. Placez un repère sur la carte. Plus vous êtes proche, plus vous gagnez de points.',
+    intro: 'Une photo d’un vrai lieu apparaît. Choisissez le bon nom parmi quatre. Plus vous répondez vite, plus vous gagnez.',
     start: 'Commencer',
     loading: 'Recherche d’un lieu...',
     round: 'Manche',
@@ -69,7 +67,7 @@ const copy = {
     again: 'Rejouer',
     lock: 'Valider',
     locked: 'Validé. En attente des autres...',
-    tap: 'Touchez la carte pour placer votre repère',
+    tap: 'C’est où ?',
     locks: 'ont validé',
     away: 'km',
     noGuess: 'Pas de réponse',
@@ -83,26 +81,19 @@ const copy = {
   },
 };
 
-const haversineKm = (a, b) => {
-  const R = 6371;
-  const rad = (d) => (d * Math.PI) / 180;
-  const dLat = rad(b.lat - a.lat);
-  const dLon = rad(b.lon - a.lon);
-  const x =
-    Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(x));
+const cleanName = (t) => t.replace(/ \(.*\)$/, '').replace(/, .*$/, '');
+const shuffle = (arr) => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
 };
-const scoreFor = (km) => Math.round(5000 * Math.exp(-km / 1492.7));
-
-const TILES = 'https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png';
-
-const dot = (color, label = '') =>
-  L.divIcon({
-    className: '',
-    iconSize: [24, 24],
-    iconAnchor: [12, 12],
-    html: `<div style="width:24px;height:24px;border-radius:50%;background:${color};border:3px solid #111312;box-shadow:2px 2px 0 #111312;display:flex;align-items:center;justify-content:center;font:800 11px Outfit,sans-serif;color:#111312">${label}</div>`,
-  });
+const pointsFor = (ms, totalMs) => {
+  if (!totalMs) return 800;
+  return 500 + Math.round(500 * Math.max(0, 1 - ms / totalMs));
+};
 
 async function fetchPlace(used) {
   const pool = PLACES.filter((p) => !used.includes(p));
@@ -115,7 +106,7 @@ async function fetchPlace(used) {
       );
       if (!res.ok) continue;
       const d = await res.json();
-      if (!d.coordinates || !d.thumbnail) continue;
+      if (!d.thumbnail) continue;
       // Wikimedia only serves fixed thumbnail widths (330, 500, 960, 1280...), so 960 is used
       const ow = d.originalimage?.width || 0;
       const img = ow >= 960 ? d.thumbnail.source.replace(/\/\d+px-/, '/960px-') : d.originalimage?.source || d.thumbnail.source;
@@ -133,13 +124,12 @@ async function fetchPlace(used) {
         im.src = img;
       });
       if (!ok) continue;
-      return {
-        key: title,
-        name: d.title || title,
-        img,
-        lat: d.coordinates.lat,
-        lon: d.coordinates.lon,
-      };
+      const name = cleanName(title);
+      const others = shuffle(
+        [...new Set(PLACES.filter((x) => x !== title).map(cleanName))].filter((n) => n !== name)
+      ).slice(0, 3);
+      const options = shuffle([name, ...others]);
+      return { key: title, name, img, options, correct: options.indexOf(name) };
     } catch {
       // try another
     }
@@ -164,85 +154,15 @@ const CSS = `
 .geo-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:#fff;border:2px solid #111312;border-radius:4px;box-shadow:2px 2px 0 #111312;font-weight:800}
 .geo-list{display:flex;flex-direction:column;gap:7px;overflow-y:auto;min-height:0}
 .geo-phone{width:100%;height:100%;max-height:100%;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:8px 10px 10px;background-color:#14453a;color:#f4ebd9;font-family:'Outfit',system-ui,sans-serif}
-.geo-phone .geo-photo{flex:0 0 32%;min-height:120px}
+.geo-phone .geo-photo{flex:1;min-height:120px}
 .geo-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}
-.leaflet-container{font-family:'Outfit',sans-serif}
+.geo-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.geo-opt{background:#f4ebd9;color:#111312;border:2.5px solid #111312;border-radius:4px;box-shadow:3px 3px 0 #111312;padding:10px 8px;font-family:'Space Grotesk','Outfit',sans-serif;font-weight:800;font-size:1rem;text-align:center;cursor:pointer}
+.geo-opt.right{background:#2ec4b6}
+.geo-opt.dim{opacity:.45}
+.geo-opt.picked{background:#e59f3c}
+.geo-opts.phone .geo-opt{min-height:64px;font-size:.98rem}
 `;
-
-function Pinboard({ place, guesses, players, reveal, onPick, picked, disabled }) {
-  const elRef = useRef(null);
-  const mapRef = useRef(null);
-  const layerRef = useRef(null);
-  const pickRef = useRef(null);
-  const pickCb = useRef(onPick);
-  pickCb.current = onPick;
-  const disabledRef = useRef(disabled);
-  disabledRef.current = disabled;
-
-  useEffect(() => {
-    const map = L.map(elRef.current, { worldCopyJump: true, minZoom: 1, zoomControl: !reveal, attributionControl: true }).setView(
-      [25, 10],
-      1
-    );
-    L.tileLayer(TILES, { attribution: '&copy; OSM &copy; CARTO', subdomains: 'abcd', maxZoom: 12 }).addTo(map);
-    layerRef.current = L.layerGroup().addTo(map);
-    mapRef.current = map;
-    if (onPick) {
-      map.on('click', (e) => {
-        if (disabledRef.current) return;
-        pickCb.current({ lat: e.latlng.lat, lon: e.latlng.lng });
-      });
-    }
-    const t1 = setTimeout(() => map.invalidateSize(), 80);
-    const t2 = setTimeout(() => map.invalidateSize(), 500);
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-      map.remove();
-    };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !onPick) return;
-    if (pickRef.current) {
-      map.removeLayer(pickRef.current);
-      pickRef.current = null;
-    }
-    if (picked) {
-      pickRef.current = L.marker([picked.lat, picked.lon], { icon: dot('#e59f3c') }).addTo(map);
-    }
-  }, [picked, onPick]);
-
-  useEffect(() => {
-    const map = mapRef.current;
-    const layer = layerRef.current;
-    if (!map || !layer) return;
-    layer.clearLayers();
-    if (!reveal || !place) return;
-    const pts = [[place.lat, place.lon]];
-    L.marker([place.lat, place.lon], { icon: dot('#2ec4b6', '★') }).addTo(layer);
-    Object.entries(guesses || {}).forEach(([pid, g]) => {
-      if (!g) return;
-      const p = players.find((x) => x.id === pid);
-      L.polyline(
-        [
-          [g.lat, g.lon],
-          [place.lat, place.lon],
-        ],
-        { color: '#111312', weight: 2, dashArray: '5 6' }
-      ).addTo(layer);
-      L.marker([g.lat, g.lon], { icon: dot(p?.color || '#e59f3c', (p?.name || '?').slice(0, 1).toUpperCase()) }).addTo(layer);
-      pts.push([g.lat, g.lon]);
-    });
-    setTimeout(() => {
-      map.invalidateSize();
-      map.fitBounds(pts, { padding: [40, 40], maxZoom: 6 });
-    }, 120);
-  }, [reveal, place, guesses, players]);
-
-  return <div ref={elRef} className="geo-map" />;
-}
 
 export default function GeoGuess({
   role,
@@ -264,8 +184,7 @@ export default function GeoGuess({
   const activePlayers = useMemo(() => (players || []).filter((p) => p && p.id && p.online !== false), [players]);
   const [gs, setGs] = useState(null);
   const [guesses, setGuesses] = useState({});
-  const [pick, setPick] = useState(null);
-  const gsRef = useRef(null);
+    const gsRef = useRef(null);
   const guessesRef = useRef({});
   const awardedRef = useRef(null);
   const busyRef = useRef(false);
@@ -291,8 +210,8 @@ export default function GeoGuess({
           gameId: `geo_${Date.now()}`,
           phase: 'INTRO',
           round: 0,
-          rounds: Number(settings?.rounds) || 5,
-          timerSeconds: Number(settings?.timerSeconds ?? 60),
+          rounds: Number(settings?.rounds) || 8,
+          timerSeconds: Number(settings?.timerSeconds ?? 20),
           remainingSeconds: 0,
           endAt: 0,
           place: null,
@@ -317,9 +236,6 @@ export default function GeoGuess({
   const roundGuesses = guesses[roundKey] || {};
 
   /* reset local pin on new round */
-  useEffect(() => {
-    setPick(null);
-  }, [roundKey]);
 
   const doReveal = useCallback(() => {
     const cur = gsRef.current;
@@ -327,11 +243,12 @@ export default function GeoGuess({
     const g = guessesRef.current[`${cur.gameId}_${cur.round}`] || {};
     const results = {};
     const totals = { ...(cur.totals || {}) };
+    const totalMs = (Number(cur.timerSeconds) || 0) * 1000;
     Object.entries(g).forEach(([pid, v]) => {
       if (!v) return;
-      const km = haversineKm(v, cur.place);
-      const pts = scoreFor(km);
-      results[pid] = { km: Math.round(km), pts };
+      const correct = v.idx === cur.place.correct;
+      const pts = correct ? pointsFor(Math.max(0, (v.ts || 0) - (cur.startedAt || 0)), totalMs) : 0;
+      results[pid] = { idx: v.idx, correct, pts };
       totals[pid] = (totals[pid] || 0) + pts;
     });
     writeState({ ...cur, phase: 'REVEAL', results, totals, remainingSeconds: 0, endAt: 0 });
@@ -358,6 +275,7 @@ export default function GeoGuess({
         place,
         used: [...(cur.used || []), place.key],
         results: {},
+        startedAt: Date.now(),
         endAt: t ? Date.now() + t * 1000 : 0,
         remainingSeconds: t,
       });
@@ -415,17 +333,17 @@ export default function GeoGuess({
     startRound({
       gameId: `geo_${Date.now()}`,
       round: 0,
-      rounds: gsRef.current?.rounds || 5,
-      timerSeconds: gsRef.current?.timerSeconds ?? 60,
+      rounds: gsRef.current?.rounds || 8,
+      timerSeconds: gsRef.current?.timerSeconds ?? 20,
       totals: {},
       results: {},
       used: gsRef.current?.used || [],
     });
   };
 
-  const lockGuess = () => {
-    if (!pick || !roundKey) return;
-    set(ref(db, `${base}/guesses/${roundKey}/${myId}`), pick);
+  const lockGuess = (idx) => {
+    if (!roundKey || roundGuesses[myId]) return;
+    set(ref(db, `${base}/guesses/${roundKey}/${myId}`), { idx, ts: Date.now() });
   };
 
   const nameOf = (id) => players.find((p) => p.id === id)?.name || '?';
@@ -488,11 +406,17 @@ export default function GeoGuess({
           {(gs.phase === 'GUESSING' || gs.phase === 'REVEAL') && gs.place && (
             <div className="geo-stage">
               <div className="geo-panel">
-                {isRevealish ? (
-                  <Pinboard reveal place={gs.place} guesses={roundGuesses} players={players} />
-                ) : (
-                  <img className="geo-photo" src={gs.place.img} alt="" />
-                )}
+                <img className="geo-photo" src={gs.place.img} alt="" />
+                <div className="geo-opts" style={{ marginTop: 10 }}>
+                  {gs.place.options.map((o, i) => (
+                    <div
+                      key={o}
+                      className={`geo-opt ${isRevealish ? (i === gs.place.correct ? 'right' : 'dim') : ''}`}
+                    >
+                      {o}
+                    </div>
+                  ))}
+                </div>
               </div>
               <div className="geo-cream">
                 {isRevealish && (
@@ -516,7 +440,7 @@ export default function GeoGuess({
                       <span>
                         {isRevealish
                           ? r
-                            ? `${r.km.toLocaleString()} ${T.away} · +${r.pts}`
+                            ? `${r.correct ? '✓' : '✗'} +${r.pts}`
                             : T.noGuess
                           : roundGuesses[p.id]
                           ? '✓'
@@ -594,15 +518,20 @@ export default function GeoGuess({
               {gs.endAt > 0 && <span className={`geo-clock ${gs.remainingSeconds <= 10 ? 'urgent' : ''}`} style={{ fontSize: '1.1rem' }}>{gs.remainingSeconds}s</span>}
             </div>
             <img className="geo-photo" src={gs.place.img} alt="" />
-            <Pinboard
-              key={roundKey}
-              onPick={setPick}
-              picked={mine || pick}
-              disabled={Boolean(mine)}
-            />
-            <button type="button" className="geo-btn" disabled={!pick || Boolean(mine)} onClick={lockGuess}>
-              {mine ? T.locked : pick ? T.lock : T.tap}
-            </button>
+            <div style={{ fontWeight: 800, textAlign: 'center' }}>{mine ? T.locked : T.tap}</div>
+            <div className="geo-opts phone">
+              {gs.place.options.map((o, i) => (
+                <button
+                  key={o}
+                  type="button"
+                  disabled={Boolean(mine)}
+                  className={`geo-opt ${mine && mine.idx === i ? 'picked' : ''}`}
+                  onClick={() => lockGuess(i)}
+                >
+                  {o}
+                </button>
+              ))}
+            </div>
           </>
         ) : (
           <div className="geo-center">
@@ -617,7 +546,7 @@ export default function GeoGuess({
             </div>
             {gs.phase === 'REVEAL' && (
               <div style={{ fontWeight: 800, fontSize: '1.1rem' }}>
-                {myRes ? `${myRes.km.toLocaleString()} ${T.away} · +${myRes.pts} ${T.pts}` : T.noGuess}
+                {myRes ? `${myRes.correct ? '✓' : '✗'} +${myRes.pts} ${T.pts}` : T.noGuess}
               </div>
             )}
             {gs.phase === 'GAME_OVER' && (
