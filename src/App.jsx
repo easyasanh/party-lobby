@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { Tv, Smartphone, Sparkles } from 'lucide-react';
 import { getInitialLang, saveLang, t } from './i18n';
 import { useAutoUpdate } from './hooks/useAutoUpdate';
@@ -6,6 +6,15 @@ import LangToggle from './components/LangToggle';
 import FullscreenBtn from './components/FullscreenBtn';
 import HostLobby from './components/HostLobby';
 import PlayerLobby from './components/PlayerLobby';
+
+const OpsDashboard = lazy(() => import('./components/OpsDashboard'));
+
+function isOpsRoute() {
+  if (typeof window === 'undefined') return false;
+  const h = (window.location.hash || '').toLowerCase();
+  const p = (window.location.pathname || '').toLowerCase();
+  return h.startsWith('#/ops') || p === '/ops' || p === '/ops/';
+}
 
 function getUrlParams() {
   if (typeof window === 'undefined') return {};
@@ -28,9 +37,17 @@ export default function App() {
   }, [isNestedInIframe]);
 
   const initial = getUrlParams();
+  const [opsMode, setOpsMode] = useState(isOpsRoute);
   const [lang, setLang] = useState(getInitialLang);
   const [inGame, setInGame] = useState(false);
-  useAutoUpdate(inGame);
+  useAutoUpdate(inGame || opsMode);
+
+  useEffect(() => {
+    const onHash = () => setOpsMode(isOpsRoute());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
   const [role, setRole] = useState(() => {
     if (initial.host) return 'host';
     if (initial.room) return 'player';
@@ -39,6 +56,14 @@ export default function App() {
 
   if (isNestedInIframe) {
     return null;
+  }
+
+  if (opsMode) {
+    return (
+      <Suspense fallback={<div style={{ padding: 24, color: '#f4ebd9' }}>Loading...</div>}>
+        <OpsDashboard />
+      </Suspense>
+    );
   }
 
   const handleLangChange = (next) => {

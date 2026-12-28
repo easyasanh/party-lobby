@@ -11,7 +11,7 @@ const firebaseConfig = {
   appId: '1:846299116035:web:1d09f6a69a1bf3055fab36',
 };
 
-const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+export const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 export const db = getDatabase(app);
 
 export function sanitizeForRtdb(obj) {

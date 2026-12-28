@@ -1,0 +1,48 @@
+name: Send Telemetry Email Digest
+
+on:
+  schedule:
+    # Runs daily at 08:00 UTC; script checks Firebase config (off / daily / weekly weekday)
+    - cron: '0 8 * * *'
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'Lookback window in days (e.g. 1, 7, 30)'
+        required: false
+        default: '7'
+      to:
+        description: 'Optional recipient email override'
+        required: false
+        default: ''
+
+jobs:
+  send-digest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Send email digest
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            node scripts/send-digest-email.mjs --scheduled
+          else
+            ARGS="--days ${{ inputs.days || '7' }}"
+            if [ -n "${{ inputs.to }}" ]; then
+              ARGS="$ARGS --to ${{ inputs.to }}"
+            fi
+            node scripts/send-digest-email.mjs $ARGS
+          fi
