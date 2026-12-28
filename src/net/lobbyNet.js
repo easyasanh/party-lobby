@@ -8,6 +8,7 @@ import {
   onDisconnect,
 } from 'firebase/database';
 import { db, sanitizeForRtdb } from './firebaseConfig';
+import { reportPlayerClientInfo } from './telemetry';
 
 const SESSION_KEY = 'hariz_party_lobby_session_v1';
 
@@ -280,9 +281,15 @@ export class LobbyClientNet {
       });
       this.unsubs.push(unsubConn);
 
+      let reportedTelemetryId = null;
       const unsubMeta = onValue(metaRef, (mSnap) => {
         if (this.destroyed) return;
-        this.onLobbyMeta?.(mSnap.val() || null);
+        const meta = mSnap.val() || null;
+        if (meta?.telemetrySessionId && meta.telemetrySessionId !== reportedTelemetryId) {
+          reportedTelemetryId = meta.telemetrySessionId;
+          reportPlayerClientInfo(meta.telemetrySessionId, this.playerId);
+        }
+        this.onLobbyMeta?.(meta);
       });
       this.unsubs.push(unsubMeta);
 

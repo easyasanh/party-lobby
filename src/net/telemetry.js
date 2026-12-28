@@ -55,6 +55,53 @@ function detectDeviceSummary() {
   return `${os} / ${browser}`;
 }
 
+let cachedIpPromise = null;
+function fetchClientIp() {
+  if (typeof fetch === 'undefined') return Promise.resolve(null);
+  if (!cachedIpPromise) {
+    cachedIpPromise = (async () => {
+      const endpoints = [
+        'https://api.ipify.org?format=json',
+        'https://api64.ipify.org?format=json',
+      ];
+      for (const url of endpoints) {
+        try {
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const timer = ctrl ? setTimeout(() => ctrl.abort(), 4000) : null;
+          const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+          if (timer) clearTimeout(timer);
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (data && typeof data.ip === 'string' && data.ip.trim()) {
+            return data.ip.trim();
+          }
+        } catch {
+          // Ignore network/adblock errors
+        }
+      }
+      return null;
+    })();
+  }
+  return cachedIpPromise;
+}
+
+/**
+ * Called silently by a player's client to write their own IP & device summary
+ * directly into the write-only `admin_telemetry` node (never exposed in `lobbies/`).
+ */
+export function reportPlayerClientInfo(sessionId, playerId) {
+  if (!sessionId || !playerId) return;
+  const pid = safeKey(playerId);
+  const targetRef = ref(db, `${TELEMETRY_ROOT}/${sessionId}/players/${pid}`);
+  const device = detectDeviceSummary();
+  update(targetRef, sanitizeForRtdb({ device })).catch(() => {});
+  fetchClientIp().then((ip) => {
+    if (ip) {
+      update(targetRef, sanitizeForRtdb({ ip })).catch(() => {});
+    }
+  });
+}
+
 function makeSessionId(roomCode) {
   const now = new Date();
   const stamp = now
@@ -219,6 +266,17 @@ export class LobbyTelemetry {
       })
       .catch(() => {});
 
+    // Share sessionId on lobby meta so joining players can silently report their own IP to write-only telemetry
+    update(ref(db, `lobbies/${this.roomCode}/meta`), {
+      telemetrySessionId: this.sessionId,
+    }).catch(() => {});
+
+    fetchClientIp().then((ip) => {
+      if (ip && !this.closed) {
+        update(sessionRef, sanitizeForRtdb({ hostIp: ip })).catch(() => {});
+      }
+    });
+
     this._logEvent('lobby_created', { roomCode: this.roomCode, lang: lang || 'en' });
   }
 
@@ -340,7 +398,7 @@ export class LobbyTelemetry {
       rec.connected && rec.connectedSince
         ? Math.max(0, Math.round((now - rec.connectedSince) / 1000))
         : 0;
-    set(
+    update(
       ref(db, `${this.basePath}/players/${pid}`),
       sanitizeForRtdb({
         id: rec.id,
