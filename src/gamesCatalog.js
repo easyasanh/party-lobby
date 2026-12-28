@@ -618,10 +618,21 @@ export const GAMES = [
       fr: 'Découvrez la photo d’un vrai lieu et choisissez son nom parmi quatre. Rapide et juste gagne.',
     },
     defaultSettings: {
+      difficulties: ['easy'],
       rounds: 8,
       timerSeconds: 20,
     },
     settingsSchema: [
+      {
+        key: 'difficulties',
+        multiSelect: true,
+        label: { en: 'Difficulties', fr: 'Difficultés' },
+        options: [
+          { value: 'easy', label: { en: 'Easy', fr: 'Facile' } },
+          { value: 'medium', label: { en: 'Medium', fr: 'Moyen' } },
+          { value: 'hard', label: { en: 'Hard', fr: 'Difficile' } },
+        ],
+      },
       {
         key: 'rounds',
         label: { en: 'Rounds', fr: 'Manches' },

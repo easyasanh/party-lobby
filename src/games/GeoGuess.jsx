@@ -67,9 +67,33 @@ const pointsFor = (ms, totalMs) => {
   return 500 + Math.round(500 * Math.max(0, 1 - ms / totalMs));
 };
 
-const QUEUE_KEY = 'geoguess_deck_v2';
+const DIFF_KEYS = ['easy', 'medium', 'hard'];
+const DIFF_META = {
+  easy: { en: 'Easy', fr: 'Facile', bg: '#2ec4b6', fg: '#111312' },
+  medium: { en: 'Medium', fr: 'Moyen', bg: '#e59f3c', fg: '#111312' },
+  hard: { en: 'Hard', fr: 'Difficile', bg: '#d64545', fg: '#f4ebd9' },
+};
 
-function popNextCandidate(usedInMatch) {
+const QUEUE_KEY = 'geoguess_deck_v3';
+
+function normalizeDiffs(raw) {
+  if (Array.isArray(raw) && raw.length > 0) {
+    const valid = raw.filter((d) => DIFF_KEYS.includes(d));
+    if (valid.length > 0) return valid;
+  }
+  return ['easy'];
+}
+
+function popNextCandidate(usedInMatch, allowedDiffs) {
+  const diffSet = new Set(normalizeDiffs(allowedDiffs));
+  const eligibleIndices = [];
+  for (let i = 0; i < GEO_PLACES.length; i += 1) {
+    if (diffSet.has(GEO_PLACES[i][3] || 'medium')) {
+      eligibleIndices.push(i);
+    }
+  }
+  const eligibleSet = new Set(eligibleIndices);
+
   let queue = [];
   try {
     const raw = localStorage.getItem(QUEUE_KEY);
@@ -81,12 +105,23 @@ function popNextCandidate(usedInMatch) {
     queue = [];
   }
   queue = queue.filter((idx) => Number.isInteger(idx) && idx >= 0 && idx < GEO_PLACES.length);
-  if (queue.length === 0) {
-    queue = shuffle(GEO_PLACES.map((_, i) => i));
-  }
+
   const usedSet = new Set(usedInMatch || []);
-  let pickPos = queue.findIndex((idx) => !usedSet.has(GEO_PLACES[idx][1]));
-  if (pickPos === -1) pickPos = 0;
+  let pickPos = queue.findIndex((idx) => eligibleSet.has(idx) && !usedSet.has(GEO_PLACES[idx][1]));
+  if (pickPos === -1) {
+    // Refill with a fresh shuffle of eligible indices
+    const fresh = shuffle(eligibleIndices);
+    const inQueue = new Set(queue);
+    fresh.forEach((idx) => {
+      if (!inQueue.has(idx)) queue.push(idx);
+    });
+    pickPos = queue.findIndex((idx) => eligibleSet.has(idx) && !usedSet.has(GEO_PLACES[idx][1]));
+    if (pickPos === -1) {
+      pickPos = queue.findIndex((idx) => eligibleSet.has(idx));
+    }
+  }
+  if (pickPos === -1) return GEO_PLACES[0];
+
   const [chosenIdx] = queue.splice(pickPos, 1);
   try {
     localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
@@ -96,11 +131,11 @@ function popNextCandidate(usedInMatch) {
   return GEO_PLACES[chosenIdx];
 }
 
-async function fetchPlace(used) {
+async function fetchPlace(used, allowedDiffs) {
   for (let i = 0; i < 15; i += 1) {
-    const entry = popNextCandidate(used);
+    const entry = popNextCandidate(used, allowedDiffs);
     if (!entry) continue;
-    const [group, wikiTitle, displayLabel] = entry;
+    const [group, wikiTitle, displayLabel, difficulty = 'medium'] = entry;
     try {
       const res = await fetch(
         `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(wikiTitle.replace(/ /g, '_'))}`
@@ -128,12 +163,24 @@ async function fetchPlace(used) {
         im.src = img;
       });
       if (!ok) continue;
-      const sameGroup = GEO_PLACES.filter(([g, , lbl]) => g === group && lbl !== displayLabel).map(([, , lbl]) => lbl);
-      const others = shuffle([...new Set(sameGroup)]).slice(0, 3);
+      // Keep distractors in the same visual group, preferring familiar names on Easy/Medium
+      const preferred = GEO_PLACES.filter(([g, , lbl, diff]) => {
+        if (g !== group || lbl === displayLabel) return false;
+        if (difficulty === 'easy') return diff === 'easy';
+        if (difficulty === 'medium') return diff === 'easy' || diff === 'medium';
+        return true;
+      }).map(([, , lbl]) => lbl);
+      const fallback = GEO_PLACES.filter(([g, , lbl]) => g === group && lbl !== displayLabel).map(
+        ([, , lbl]) => lbl
+      );
+      const uniquePref = [...new Set(preferred)];
+      const distractorPool = uniquePref.length >= 3 ? uniquePref : [...new Set(fallback)];
+      const others = shuffle(distractorPool).slice(0, 3);
       const options = shuffle([displayLabel, ...others]);
       return {
         key: wikiTitle,
         group,
+        difficulty,
         name: displayLabel,
         img,
         options,
@@ -197,6 +244,7 @@ export default function GeoGuess({
   const guessesRef = useRef({});
   const awardedRef = useRef(null);
   const busyRef = useRef(false);
+  const hostInitRef = useRef(false);
 
   const writeState = useCallback(
     (next) => {
@@ -209,25 +257,29 @@ export default function GeoGuess({
 
   useEffect(() => {
     if (!cleanRoom) return undefined;
+    if (isHost && !hostInitRef.current) {
+      hostInitRef.current = true;
+      remove(ref(db, `${base}/guesses`)).catch(() => {});
+      writeState({
+        gameId: `geo_${Date.now()}`,
+        phase: 'INTRO',
+        round: 0,
+        difficulties: normalizeDiffs(settings?.difficulties),
+        rounds: Number(settings?.rounds) || 8,
+        timerSeconds: Number(settings?.timerSeconds ?? 20),
+        remainingSeconds: 0,
+        endAt: 0,
+        place: null,
+        totals: {},
+        results: {},
+        used: [],
+      });
+    }
     const u1 = onValue(ref(db, `${base}/state`), (snap) => {
       const v = snap.val();
       if (v) {
         gsRef.current = v;
         setGs(v);
-      } else if (isHost) {
-        writeState({
-          gameId: `geo_${Date.now()}`,
-          phase: 'INTRO',
-          round: 0,
-          rounds: Number(settings?.rounds) || 8,
-          timerSeconds: Number(settings?.timerSeconds ?? 20),
-          remainingSeconds: 0,
-          endAt: 0,
-          place: null,
-          totals: {},
-          results: {},
-          used: [],
-        });
       }
     });
     const u2 = onValue(ref(db, `${base}/guesses`), (snap) => {
@@ -269,7 +321,7 @@ export default function GeoGuess({
       busyRef.current = true;
       const cur = fresh || gsRef.current;
       writeState({ ...cur, phase: 'LOADING', failed: false });
-      const place = await fetchPlace(cur.used || []);
+      const place = await fetchPlace(cur.used || [], cur.difficulties || settings?.difficulties);
       busyRef.current = false;
       if (!place) {
         writeState({ ...cur, phase: 'INTRO', failed: true });
@@ -342,6 +394,7 @@ export default function GeoGuess({
     startRound({
       gameId: `geo_${Date.now()}`,
       round: 0,
+      difficulties: gsRef.current?.difficulties || normalizeDiffs(settings?.difficulties),
       rounds: gsRef.current?.rounds || 8,
       timerSeconds: gsRef.current?.timerSeconds ?? 20,
       totals: {},
@@ -428,24 +481,42 @@ export default function GeoGuess({
                 </div>
               </div>
               <div className="geo-cream">
-                {gs.place.group && GEO_GROUP_LABELS[gs.place.group] && (
-                  <div
-                    style={{
-                      alignSelf: 'flex-start',
-                      background: '#e59f3c',
-                      color: '#111312',
-                      border: '2px solid #111312',
-                      borderRadius: 4,
-                      padding: '3px 9px',
-                      fontWeight: 900,
-                      fontSize: '0.78rem',
-                      textTransform: 'uppercase',
-                      boxShadow: '2px 2px 0 #111312',
-                    }}
-                  >
-                    {GEO_GROUP_LABELS[gs.place.group][lang] || GEO_GROUP_LABELS[gs.place.group].en}
-                  </div>
-                )}
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                  {gs.place.group && GEO_GROUP_LABELS[gs.place.group] && (
+                    <span
+                      style={{
+                        background: '#e59f3c',
+                        color: '#111312',
+                        border: '2px solid #111312',
+                        borderRadius: 4,
+                        padding: '3px 9px',
+                        fontWeight: 900,
+                        fontSize: '0.78rem',
+                        textTransform: 'uppercase',
+                        boxShadow: '2px 2px 0 #111312',
+                      }}
+                    >
+                      {GEO_GROUP_LABELS[gs.place.group][lang] || GEO_GROUP_LABELS[gs.place.group].en}
+                    </span>
+                  )}
+                  {gs.place.difficulty && DIFF_META[gs.place.difficulty] && (
+                    <span
+                      style={{
+                        background: DIFF_META[gs.place.difficulty].bg,
+                        color: DIFF_META[gs.place.difficulty].fg,
+                        border: '2px solid #111312',
+                        borderRadius: 4,
+                        padding: '3px 9px',
+                        fontWeight: 900,
+                        fontSize: '0.78rem',
+                        textTransform: 'uppercase',
+                        boxShadow: '2px 2px 0 #111312',
+                      }}
+                    >
+                      {DIFF_META[gs.place.difficulty][lang] || DIFF_META[gs.place.difficulty].en}
+                    </span>
+                  )}
+                </div>
                 {isRevealish && (
                   <div style={{ fontFamily: "'Space Grotesk',sans-serif", fontWeight: 900, fontSize: '1.35rem' }}>
                     {T.it} {gs.place.name}
