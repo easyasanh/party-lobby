@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ref, onValue, set, push, remove } from 'firebase/database';
 import { db } from '../net/firebaseConfig';
+import { hapticSuccess, hapticError } from '../utils/haptics';
 
 /* ==========================================================================
    CATEGORIES & TEAM DEFINITIONS (Boardroom Classic Palette)
@@ -542,7 +543,7 @@ function createSoundEngine() {
   const ensure = () => {
     if (typeof window === 'undefined') return null;
     if (!ctx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
+      const AC = null; // sound effects disabled
       if (AC) ctx = new AC();
     }
     if (ctx && ctx.state === 'suspended') {
@@ -2036,13 +2037,6 @@ export default function Articulate({
             </div>
 
             <div className="art-hud-actions">
-              <button
-                type="button"
-                className="art-mini-btn"
-                onClick={() => setMuted((m) => !m)}
-              >
-                {muted ? L.unmute : L.mute}
-              </button>
               {gs.phase !== 'TEAM_SETUP' && (
                 <button
                   type="button"
@@ -3082,7 +3076,8 @@ export default function Articulate({
                     type="button"
                     className="art-btn-gotit"
                     disabled={!liveCard || tapCooldown}
-                    onClick={() =>
+                    onClick={() => {
+                      hapticSuccess();
                       sendAction(
                         {
                           type: 'CARD_CORRECT',
@@ -3090,8 +3085,8 @@ export default function Articulate({
                           playerId: myId,
                         },
                         260
-                      )
-                    }
+                      );
+                    }}
                   >
                     {L.gotIt}
                   </button>
@@ -3143,7 +3138,8 @@ export default function Articulate({
                   type="button"
                   className="art-btn-foul"
                   disabled={!liveCard || tapCooldown}
-                  onClick={() =>
+                  onClick={() => {
+                    hapticError();
                     sendAction(
                       {
                         type: 'CARD_FOUL',
@@ -3151,8 +3147,8 @@ export default function Articulate({
                         byName: me?.name || '',
                       },
                       350
-                    )
-                  }
+                    );
+                  }}
                 >
                   {L.foulBtn}
                 </button>

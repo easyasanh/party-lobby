@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ref, onValue, set, remove } from 'firebase/database';
 import { db } from '../net/firebaseConfig';
 import { GEO_PLACES, GEO_GROUP_LABELS } from '../data/geoPlaces';
+import { hapticSuccess } from '../utils/haptics';
 
 const copy = {
   en: {
@@ -408,6 +409,7 @@ export default function GeoGuess({
 
   const lockGuess = (idx) => {
     if (!roundKey || roundGuesses[myId]) return;
+    hapticSuccess();
     set(ref(db, `${base}/guesses/${roundKey}/${myId}`), { idx, ts: Date.now() });
   };
 

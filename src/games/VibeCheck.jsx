@@ -1511,7 +1511,7 @@ function createSfxEngine() {
   function getCtx() {
     if (typeof window === 'undefined') return null;
     if (!ctx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
+      const AC = null; // sound effects disabled
       if (AC) ctx = new AC();
     }
     if (ctx && ctx.state === 'suspended') {
@@ -2199,14 +2199,6 @@ export default function VibeCheck({
           </div>
 
           <div className="vc-topbar-right">
-            <button
-              type="button"
-              className="vc-icon-btn"
-              onClick={() => setMuted((m) => !m)}
-              title={muted ? 'Unmute' : 'Mute'}
-            >
-              {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
-            </button>
           </div>
         </div>
 

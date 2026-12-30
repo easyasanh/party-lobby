@@ -21,6 +21,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { db, sanitizeForRtdb } from '../net/firebaseConfig';
+import { hapticSuccess, hapticError, hapticTurn } from '../utils/haptics';
 
 /* ============================================================================
  *  628 BILINGUAL EN (BRITISH ENGLISH) / FR CODENAMES WORD BANK
@@ -957,21 +958,15 @@ function generateKeyMap(startingTeam) {
 }
 
 function createSoundPlayer() {
-  let ctx = null;
-  const ensureCtx = () => {
-    if (typeof window === 'undefined') return null;
-    if (!ctx) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) ctx = new AudioCtx();
-    }
-    if (ctx && ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
-    }
-    return ctx;
+  return {
+    play: () => {},
   };
+}
 
-  const tone = (freq, dur, type = 'triangle', gainVal = 0.08, delay = 0) => {
-    const c = ensureCtx();
+/* Legacy sound helper removed (sound effects disabled) */
+function _unusedSoundStub() {
+  const tone = () => {
+    const c = null;
     if (!c) return;
     try {
       const now = c.currentTime + delay;
@@ -1768,28 +1763,19 @@ const STYLES = `
   padding: 6px 6px;
 }
 
-/* Stage 1 Whisper Accent: +/-0.6deg tilt ONLY on variable in-game cards */
-.cn-card:nth-child(odd) {
-  transform: rotate(-0.6deg);
-}
-
-.cn-card:nth-child(even) {
-  transform: rotate(0.6deg);
-}
-
 .cn-card.is-clickable {
   cursor: pointer;
 }
 
 .cn-card.is-clickable:hover {
-  transform: translate(-1px, -2px) rotate(0deg);
+  transform: translate(-1px, -2px);
   box-shadow: 5px 5px 0 #111312;
   background: #fff8e9;
   z-index: 2;
 }
 
 .cn-card.is-clickable:active {
-  transform: translate(2px, 2px) rotate(0deg);
+  transform: translate(2px, 2px);
   box-shadow: 1px 1px 0 #111312;
 }
 
@@ -2078,11 +2064,15 @@ const STYLES = `
   align-items: center;
   gap: 6px;
   flex-wrap: nowrap;
-  overflow: hidden;
+  overflow-x: auto;
   flex-shrink: 0;
+  max-width: 100%;
 }
 
 .cn-history-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 2px 7px;
   font-family: 'Space Grotesk', 'Outfit', sans-serif;
   font-size: 11px;
@@ -2092,6 +2082,16 @@ const STYLES = `
   border: 1.5px solid #111312;
   border-radius: 4px;
   white-space: nowrap;
+}
+
+.cn-history-guess {
+  background: #f4ebd9;
+  color: #111312;
+  border: 1px solid #111312;
+  border-radius: 3px;
+  padding: 0px 5px;
+  font-size: 10px;
+  font-weight: 900;
 }
 
 .cn-history-chip.is-crimson { background: #d64545; color: #f4ebd9; }
@@ -2617,6 +2617,7 @@ export default function Codenames({
         verbal: Boolean(verbal),
         team: st.activeTeam,
         byName,
+        correctWords: [],
       };
 
       const history = [...(st.clueHistory || []), clueObj].slice(-8);
@@ -2725,6 +2726,21 @@ export default function Codenames({
         nextGuessesUsed = 0;
       }
 
+      // Track correctly guessed words under the active clue in clueHistory
+      const nextHistory = (st.clueHistory || []).map((item) => ({
+        ...item,
+        correctWords: Array.isArray(item.correctWords) ? [...item.correctWords] : [],
+      }));
+      if (cardType === activeTeam && nextHistory.length > 0) {
+        const lastClue = nextHistory[nextHistory.length - 1];
+        if (lastClue.team === activeTeam) {
+          lastClue.correctWords.push({
+            en: card.wordEn || card.word,
+            fr: card.wordFr || card.word,
+          });
+        }
+      }
+
       // On GAME_OVER, populate full keyMap types onto public board so everyone sees the complete reveal
       const finalBoard =
         phase === 'GAME_OVER'
@@ -2742,6 +2758,7 @@ export default function Codenames({
         remaining,
         currentClue: nextClue,
         guessesUsed: nextGuessesUsed,
+        clueHistory: nextHistory,
         board: finalBoard,
         winner,
         winReason,
@@ -2998,15 +3015,6 @@ export default function Codenames({
               <span>{L.exitMidGame}</span>
             </button>
           )}
-          <button
-            type="button"
-            className="cn-mute-btn"
-            onClick={() => setMuted((m) => !m)}
-            aria-label={muted ? L.unmute : L.mute}
-          >
-            {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
-            <span>{muted ? L.unmute : L.mute}</span>
-          </button>
         </div>
       </div>
     );
@@ -3364,7 +3372,15 @@ export default function Codenames({
               </span>
               {(gameState.clueHistory || []).slice(-5).map((h, i) => (
                 <span key={`${h.word}-${i}`} className={`cn-history-chip is-${h.team}`}>
-                  {clueDisplayWord(h)} · {h.count === 'inf' ? '∞' : h.count}
+                  <span>
+                    {clueDisplayWord(h)} · {h.count === 'inf' ? '∞' : h.count}
+                  </span>
+                  {Array.isArray(h.correctWords) &&
+                    h.correctWords.map((cw, ci) => (
+                      <span key={ci} className="cn-history-guess">
+                        ✓ {lang === 'fr' ? cw.fr || cw.en : cw.en || cw.fr}
+                      </span>
+                    ))}
                 </span>
               ))}
             </div>

@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { Tv, Smartphone, Sparkles } from 'lucide-react';
 import { getInitialLang, saveLang, t } from './i18n';
 import { useAutoUpdate } from './hooks/useAutoUpdate';
+import { hapticTap } from './utils/haptics';
 import LangToggle from './components/LangToggle';
 import FullscreenBtn from './components/FullscreenBtn';
 import HostLobby from './components/HostLobby';
@@ -46,6 +47,18 @@ export default function App() {
     const onHash = () => setOpsMode(isOpsRoute());
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  // Subtle tactile haptic tap on phone buttons across the entire app
+  useEffect(() => {
+    const onTap = (e) => {
+      if (e.target && typeof e.target.closest === 'function') {
+        const btn = e.target.closest('button:not(:disabled), [role="button"]');
+        if (btn) hapticTap();
+      }
+    };
+    window.addEventListener('pointerdown', onTap, { passive: true });
+    return () => window.removeEventListener('pointerdown', onTap);
   }, []);
 
   const [role, setRole] = useState(() => {

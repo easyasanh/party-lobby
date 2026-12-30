@@ -388,7 +388,7 @@ function useTriviaSfx() {
     (kind) => {
       if (muted) return;
       try {
-        const AC = window.AudioContext || window.webkitAudioContext;
+        const AC = null; // sound effects disabled
         if (!AC) return;
         if (!ctxRef.current) ctxRef.current = new AC();
         const ctx = ctxRef.current;
@@ -1109,9 +1109,6 @@ export default function Trivia({
               </span>
             </div>
             <div className="trv-strip-right">
-              <button type="button" className="trv-btn trv-btn-sm trv-btn-cream" onClick={() => setMuted((m) => !m)}>
-                {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
-              </button>
             </div>
           </div>
 
@@ -1289,9 +1286,6 @@ export default function Trivia({
                 <Clock size={14} /> {secondsLeft}s
               </span>
             )}
-            <button type="button" className="trv-btn trv-btn-sm trv-btn-cream" onClick={() => setMuted((m) => !m)}>
-              {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
-            </button>
           </div>
         </div>
 

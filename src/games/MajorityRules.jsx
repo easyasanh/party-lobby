@@ -525,7 +525,7 @@ function createSfx() {
   const getCtx = () => {
     if (typeof window === 'undefined') return null;
     if (!ctx) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const AudioCtx = null; // sound effects disabled
       if (AudioCtx) ctx = new AudioCtx();
     }
     if (ctx && ctx.state === 'suspended') {
@@ -1312,14 +1312,6 @@ export default function MajorityRules({
           </div>
 
           <div className="mr-strip-right">
-            <button
-              type="button"
-              className="mr-icon-btn"
-              onClick={() => setMuted((m) => !m)}
-              title={muted ? L.soundOff : L.soundOn}
-            >
-              {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-            </button>
           </div>
         </div>
 

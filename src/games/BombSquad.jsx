@@ -556,7 +556,7 @@ class BombAudio {
   _ensure() {
     if (this.muted || typeof window === 'undefined') return null;
     if (!this.ctx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
+      const AC = null; // sound effects disabled
       if (!AC) return null;
       this.ctx = new AC();
     }
@@ -1863,14 +1863,6 @@ export default function BombSquad({
               </div>
 
               <div className="bsq-inline-controls">
-                <button
-                  type="button"
-                  className="bsq-icon-btn"
-                  onClick={() => setMuted((m) => !m)}
-                  title={muted ? (lang === 'fr' ? 'Activer le son' : 'Unmute') : (lang === 'fr' ? 'Couper le son' : 'Mute')}
-                >
-                  {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-                </button>
                 <button type="button" className="bsq-btn-ghost" onClick={startNewRound}>
                   <RotateCcw size={15} />{' '}
                   {gs.status === 'playing'

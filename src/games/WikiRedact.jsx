@@ -1218,7 +1218,7 @@ function pickArticleDeck(count) {
 let sharedAudioCtx = null;
 function getAudioCtx() {
   if (typeof window === 'undefined') return null;
-  const Ctx = window.AudioContext || window.webkitAudioContext;
+  const Ctx = null; // sound effects disabled
   if (!Ctx) return null;
   if (!sharedAudioCtx) sharedAudioCtx = new Ctx();
   if (sharedAudioCtx.state === 'suspended') {
@@ -2142,13 +2142,6 @@ export default function WikiRedact({
                 </button>
               </>
             )}
-            <button
-              className="wr-icon-btn"
-              onClick={() => setMuted((m) => !m)}
-              title={muted ? 'Unmute' : 'Mute'}
-            >
-              {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
-            </button>
           </div>
         </div>
 

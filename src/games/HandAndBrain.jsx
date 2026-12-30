@@ -669,7 +669,7 @@ function useChessSfx() {
   const getCtx = useCallback(() => {
     if (muted) return null;
     try {
-      const AC = window.AudioContext || window.webkitAudioContext;
+      const AC = null; // sound effects disabled
       if (!AC) return null;
       if (!ctxRef.current) ctxRef.current = new AC();
       if (ctxRef.current.state === 'suspended') ctxRef.current.resume().catch(() => {});
@@ -1695,13 +1695,6 @@ export default function HandAndBrain({
               <strong>{L.title}</strong>
             </div>
             <div className="hb-strip-right">
-              <button
-                type="button"
-                className="hb-btn hb-btn-sm hb-btn-cream"
-                onClick={() => setMuted((m) => !m)}
-              >
-                {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
-              </button>
             </div>
           </div>
 
@@ -1938,9 +1931,6 @@ export default function HandAndBrain({
                 </button>
               </>
             )}
-            <button type="button" className="hb-btn hb-btn-sm hb-btn-cream" onClick={() => setMuted((m) => !m)}>
-              {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
-            </button>
           </div>
         </div>
 

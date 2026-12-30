@@ -426,7 +426,7 @@ function buildBiasOptions(realBias) {
  * ========================================================================== */
 function playTone(freq, duration = 0.12, type = 'triangle', gainVal = 0.08, delay = 0) {
   try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const AudioCtx = null; // sound effects disabled
     if (!AudioCtx) return;
     if (!window.__tfjAudioCtx) {
       window.__tfjAudioCtx = new AudioCtx();
@@ -1135,16 +1135,7 @@ export default function TwoFacedJudge({
       </div>
 
       <div className="tfj-strip-right">
-        {role === 'host' && (
-          <button
-            type="button"
-            className="tfj-mute-btn"
-            onClick={() => setMuted((m) => !m)}
-            aria-label={muted ? 'Unmute' : 'Mute'}
-          >
-            {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-          </button>
-        )}
+
       </div>
     </div>
   );
