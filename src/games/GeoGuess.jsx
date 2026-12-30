@@ -7,7 +7,7 @@ import { hapticSuccess } from '../utils/haptics';
 const copy = {
   en: {
     title: 'Where in the World?',
-    intro: 'A photo of a real place appears. Pick the right name from four choices. Faster correct answers score more.',
+    intro: 'A photo of a real place appears. Pick the right name from four choices. Every correct answer scores 1,000 points.',
     start: 'Start',
     loading: 'Finding a place...',
     round: 'Round',
@@ -31,7 +31,7 @@ const copy = {
   },
   fr: {
     title: 'Où dans le monde ?',
-    intro: 'Une photo d’un vrai lieu apparaît. Choisissez le bon nom parmi quatre. Plus vous répondez vite, plus vous gagnez.',
+    intro: 'Une photo d’un vrai lieu apparaît. Choisissez le bon nom parmi quatre. Chaque bonne réponse rapporte 1 000 points.',
     start: 'Commencer',
     loading: 'Recherche d’un lieu...',
     round: 'Manche',
@@ -312,7 +312,7 @@ export default function GeoGuess({
     Object.entries(g).forEach(([pid, v]) => {
       if (!v) return;
       const correct = v.idx === cur.place.correct;
-      const pts = correct ? pointsFor(Math.max(0, (v.ts || 0) - (cur.startedAt || 0)), totalMs) : 0;
+      const pts = correct ? 1000 : 0;
       results[pid] = { idx: v.idx, correct, pts };
       totals[pid] = (totals[pid] || 0) + pts;
     });

@@ -1721,6 +1721,8 @@ export default function Articulate({
 
         const events = Array.isArray(gs.turnEvents) ? [...gs.turnEvents] : [];
         events.unshift({
+          cardId: curCard.cardId,
+          category: curCard.category || gs.activeCategory || 'object',
           en: curCard.en,
           fr: curCard.fr,
           outcome,
@@ -1741,6 +1743,34 @@ export default function Articulate({
           turnScore: Number(gs.turnScore || 0) + (outcome === 'correct' ? 1 : 0),
           turnPasses: Number(gs.turnPasses || 0) + (outcome === 'pass' ? 1 : 0),
           turnFouls: Number(gs.turnFouls || 0) + (outcome === 'foul' ? 1 : 0),
+          stats: nextStats,
+          updatedAt: Date.now(),
+        });
+        return;
+      }
+
+      if (action.type === 'CARD_UNDO' && gs.phase === 'DESCRIBING') {
+        const descId = getDescriberId(gs, gs.activeTeamIdx || 0);
+        if (action.playerId && action.playerId !== 'HOST' && action.playerId !== descId) return;
+        const events = Array.isArray(gs.turnEvents) ? [...gs.turnEvents] : [];
+        if (events.length === 0) return;
+        const last = events.shift();
+        const nextStats = { ...(gs.stats || {}) };
+        if (last.outcome === 'correct' && descId) {
+          nextStats[descId] = Math.max(0, (Number(nextStats[descId]) || 0) - 1);
+        }
+        writeLiveCard({
+          cardId: last.cardId || `undo_${Date.now().toString(36)}`,
+          category: last.category || gs.activeCategory || 'object',
+          en: last.en,
+          fr: last.fr,
+        });
+        writeState({
+          ...gs,
+          turnEvents: events,
+          turnScore: Math.max(0, Number(gs.turnScore || 0) - (last.outcome === 'correct' ? 1 : 0)),
+          turnPasses: Math.max(0, Number(gs.turnPasses || 0) - (last.outcome === 'pass' ? 1 : 0)),
+          turnFouls: Math.max(0, Number(gs.turnFouls || 0) - (last.outcome === 'foul' ? 1 : 0)),
           stats: nextStats,
           updatedAt: Date.now(),
         });
@@ -3108,6 +3138,18 @@ export default function Articulate({
                     {L.passCard}
                   </button>
                 </div>
+
+                {Array.isArray(gs.turnEvents) && gs.turnEvents.length > 0 && (
+                  <button
+                    type="button"
+                    className="art-secondary-btn"
+                    style={{ width: '100%' }}
+                    disabled={tapCooldown}
+                    onClick={() => sendAction({ type: 'CARD_UNDO', playerId: myId }, 260)}
+                  >
+                    {lang === 'fr' ? 'Annuler la dernière carte' : 'Undo Last Card'}
+                  </button>
+                )}
               </>
             ) : amIReferee && (teams[activeTeamIdx]?.members?.length || 0) >= 2 ? (
               <>

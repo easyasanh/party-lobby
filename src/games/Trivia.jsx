@@ -804,6 +804,10 @@ export default function Trivia({
       Array.isArray(settings?.difficulties) && settings.difficulties.length > 0
         ? settings.difficulties.filter((d) => DIFF_KEYS.includes(d))
         : [...DIFF_KEYS];
+    const initCats =
+      Array.isArray(settings?.categories) && settings.categories.length > 0
+        ? settings.categories.filter((c) => CAT_KEYS.includes(c))
+        : [...CAT_KEYS];
     const gid = `trv_${Date.now()}`;
     currentGameIdRef.current = gid;
     processedInboxRef.current = new Set();
@@ -813,7 +817,7 @@ export default function Trivia({
       gameId: gid,
       phase: 'SETUP',
       difficulties: initDiffs.length ? initDiffs : [...DIFF_KEYS],
-      categories: [...CAT_KEYS],
+      categories: initCats.length ? initCats : [...CAT_KEYS],
       totalRounds: Number(settings?.rounds) || 10,
       timerSeconds: Number(settings?.timerSeconds) || 20,
       roundIndex: 0,
@@ -908,13 +912,11 @@ export default function Trivia({
       if (ans && Number.isInteger(ans.choice)) {
         choices[p.id] = ans.choice;
         if (ans.choice === q.correctIdx) {
-          const speedRatio = Math.max(0, Math.min(1, (st.endsAt - ans.ts) / Math.max(1, totalMs)));
-          const speedBonus = Math.round(speedRatio * 50);
           const newStreak = (Number(nextStreaks[p.id]) || 0) + 1;
           nextStreaks[p.id] = newStreak;
           if (newStreak > (Number(nextBest[p.id]) || 0)) nextBest[p.id] = newStreak;
           const streakBonus = newStreak >= 2 ? Math.min(75, (newStreak - 1) * 25) : 0;
-          const gained = (base + speedBonus + streakBonus) * mult;
+          const gained = (base + streakBonus) * mult;
           roundGains[p.id] = gained;
           nextScores[p.id] = (Number(nextScores[p.id]) || 0) + gained;
         } else {

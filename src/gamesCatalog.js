@@ -586,6 +586,7 @@ export const GAMES = [
     },
     defaultSettings: {
       difficulties: ['easy', 'medium', 'hard', 'niche'],
+      categories: ['general', 'science', 'history', 'world', 'pop', 'sport', 'food'],
       rounds: 10,
       timerSeconds: 20,
     },
@@ -599,6 +600,20 @@ export const GAMES = [
           { value: 'medium', label: { en: 'Medium', fr: 'Moyen' } },
           { value: 'hard', label: { en: 'Hard', fr: 'Difficile' } },
           { value: 'niche', label: { en: 'Niche', fr: 'Pointu' } },
+        ],
+      },
+      {
+        key: 'categories',
+        multiSelect: true,
+        label: { en: 'Categories', fr: 'Catégories' },
+        options: [
+          { value: 'general', label: { en: 'General', fr: 'Culture G' } },
+          { value: 'science', label: { en: 'Science', fr: 'Science' } },
+          { value: 'history', label: { en: 'History', fr: 'Histoire' } },
+          { value: 'world', label: { en: 'World', fr: 'Monde' } },
+          { value: 'pop', label: { en: 'Pop & Music', fr: 'Pop & Ciné' } },
+          { value: 'sport', label: { en: 'Sport', fr: 'Sport' } },
+          { value: 'food', label: { en: 'Food', fr: 'Cuisine' } },
         ],
       },
       {
@@ -662,8 +677,8 @@ export const GAMES = [
     players: '1–12',
     name: { en: 'Where in the World?', fr: 'Où dans le monde ?' },
     tagline: {
-      en: 'See a photo of a real place and pick its name from four choices. Quick and correct wins.',
-      fr: 'Découvrez la photo d’un vrai lieu et choisissez son nom parmi quatre. Rapide et juste gagne.',
+      en: 'See a photo of a real place and pick its name from four choices.',
+      fr: 'Découvrez la photo d’un vrai lieu et choisissez son nom parmi quatre.',
     },
     defaultSettings: {
       difficulties: ['easy'],

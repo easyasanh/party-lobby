@@ -1311,6 +1311,16 @@ export default function HandAndBrain({
         return;
       }
 
+      // Save snapshot for Undo (keep up to 40 plies)
+      const prevUndo = Array.isArray(st.undoStack) ? st.undoStack : [];
+      const snap = {
+        pos: st.pos,
+        lastMove: st.lastMove || null,
+        historyLen: Array.isArray(st.history) ? st.history.length : 0,
+        clocks: st.clocks || null,
+      };
+      const nextUndoStack = [...prevUndo, snap].slice(-40);
+
       const now = Date.now();
       const nextClocks = { ...(st.clocks || { wMs: 0, bMs: 0, lastTickAt: 0 }) };
       if (st.clockMinutes > 0 && nextClocks.lastTickAt > 0) {
@@ -1363,6 +1373,7 @@ export default function HandAndBrain({
         calledBy: '',
         lastMove: { from: matched.from, to: matched.to, captured: Boolean(nextPos.captured) },
         history,
+        undoStack: nextUndoStack,
         clocks: nextClocks,
         result,
       });
@@ -1500,6 +1511,36 @@ export default function HandAndBrain({
         resumeBoard && st.hasStartedMatch && st.clocks
           ? { ...st.clocks, lastTickAt: Date.now() }
           : { wMs: clockMs, bMs: clockMs, lastTickAt: Date.now() },
+      undoStack: resumeBoard && st.hasStartedMatch ? st.undoStack || [] : [],
+      result: null,
+    });
+  };
+
+  const handleUndoMove = async () => {
+    const st = gameStateRef.current;
+    if (!isHost || !st) return;
+    const stack = Array.isArray(st.undoStack) ? [...st.undoStack] : [];
+    if (stack.length === 0) return;
+
+    // In Co-op vs Bot, pop back to White's turn so we undo both bot reply + human move
+    let snap = stack.pop();
+    if (st.mode === 'coop_ai' && snap?.pos?.turn === 'b' && stack.length > 0) {
+      snap = stack.pop();
+    }
+    if (!snap || !snap.pos) return;
+
+    const trimmedHistory = Array.isArray(st.history) ? st.history.slice(0, snap.historyLen || 0) : [];
+    await writeState({
+      ...st,
+      phase: 'PLAYING',
+      pos: snap.pos,
+      subPhase: 'BRAIN_PICK',
+      calledPiece: '',
+      calledBy: '',
+      lastMove: snap.lastMove || null,
+      history: trimmedHistory,
+      clocks: snap.clocks ? { ...snap.clocks, lastTickAt: Date.now() } : st.clocks,
+      undoStack: stack,
       result: null,
     });
   };
@@ -1907,6 +1948,15 @@ export default function HandAndBrain({
             <button type="button" className="hb-btn hb-btn-sm hb-btn-cream" onClick={() => initSetup(true)}>
               <Users size={14} /> {L.teamsBtn}
             </button>
+            {Array.isArray(gameState.undoStack) && gameState.undoStack.length > 0 && (
+              <button
+                type="button"
+                className="hb-btn hb-btn-sm hb-btn-cream"
+                onClick={handleUndoMove}
+              >
+                <RotateCcw size={13} /> {lang === 'fr' ? 'Annuler' : 'Undo'}
+              </button>
+            )}
             {gameState.phase === 'PLAYING' && (
               <>
                 <button
