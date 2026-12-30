@@ -734,4 +734,50 @@ export const GAMES = [
       },
     ],
   },
+  {
+    id: 'fibbage',
+    native: true,
+    accent: '#E59F3C',
+    players: '2–10',
+    name: { en: 'Fibbage', fr: 'Fibbage' },
+    tagline: {
+      en: 'Invent convincing lies to fill in the blank of a weird true fact. Spot the truth and fool your friends.',
+      fr: 'Inventez des mensonges crédibles pour compléter un fait insolite. Trouvez la vérité et piégez vos amis.',
+    },
+    defaultSettings: {
+      rounds: 7,
+      writeSeconds: 60,
+      voteSeconds: 30,
+    },
+    settingsSchema: [
+      {
+        key: 'rounds',
+        label: { en: 'Rounds', fr: 'Manches' },
+        options: [
+          { value: 5, label: { en: '5', fr: '5' } },
+          { value: 7, label: { en: '7 (Classic)', fr: '7 (Classique)' } },
+          { value: 9, label: { en: '9', fr: '9' } },
+        ],
+      },
+      {
+        key: 'writeSeconds',
+        label: { en: 'Write Timer', fr: 'Écriture' },
+        options: [
+          { value: 45, label: { en: '45s', fr: '45s' } },
+          { value: 60, label: { en: '60s', fr: '60s' } },
+          { value: 90, label: { en: '90s', fr: '90s' } },
+          { value: 0, label: { en: 'Off', fr: 'Aucun' } },
+        ],
+      },
+      {
+        key: 'voteSeconds',
+        label: { en: 'Vote Timer', fr: 'Vote' },
+        options: [
+          { value: 30, label: { en: '30s', fr: '30s' } },
+          { value: 45, label: { en: '45s', fr: '45s' } },
+          { value: 0, label: { en: 'Off', fr: 'Aucun' } },
+        ],
+      },
+    ],
+  },
 ];
