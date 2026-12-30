@@ -155,10 +155,27 @@ export const GAMES = [
       gameMode: 'custom',
       winTarget: 10,
       audioSource: 'itunes',
+      themePack: 'all',
       decades: ['1960s', '1970s', '1980s', '1990s', '2000s', '2010s', '2020s'],
       genres: ['Pop', 'Rock', 'Hip-Hop', 'R&B/Soul', 'Dance', 'Indie/Alt'],
     },
     settingsSchema: [
+      {
+        key: 'themePack',
+        label: { en: 'Theme Pack', fr: 'Pack thématique' },
+        options: [
+          { value: 'all', label: { en: 'All Hits', fr: 'Tous les hits' } },
+          { value: 'uk', label: { en: 'UK Bangers', fr: 'Hits UK' } },
+          { value: 'french', label: { en: 'French Classics', fr: 'Classiques FR' } },
+          { value: 'soundtracks', label: { en: 'Movies & Musicals', fr: 'Films & BO' } },
+          { value: 'throwbacks', label: { en: '90s & 00s', fr: 'Années 90-2000' } },
+          { value: 'golden', label: { en: '60s–80s Oldies', fr: '60s–80s' } },
+          { value: 'floorfillers', label: { en: 'Party Anthems', fr: 'Soirée / Dance' } },
+          { value: 'rock', label: { en: 'Rock & Indie', fr: 'Rock & Indie' } },
+          { value: 'hiphop_rnb', label: { en: 'Hip-Hop & R&B', fr: 'Hip-Hop & R&B' } },
+          { value: 'modern', label: { en: 'Modern (2015+)', fr: 'Récents (2015+)' } },
+        ],
+      },
       {
         key: 'gameMode',
         label: { en: 'Game Mode', fr: 'Mode de jeu' },
