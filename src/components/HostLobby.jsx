@@ -28,6 +28,7 @@ import {
   Megaphone,
   MapPin,
   Drama,
+  Zap,
 } from 'lucide-react';
 import { GAMES } from '../gamesCatalog';
 import { LobbyHostNet, generateRoomCode } from '../net/lobbyNet';
@@ -60,6 +61,7 @@ const GAME_ICONS = {
   articulate: Megaphone,
   geoguess: MapPin,
   fibbage: Drama,
+  quiplash: Zap,
 };
 
 export default function HostLobby({ initialRoomCode, lang, onLangChange, onGameActiveChange, onBack }) {

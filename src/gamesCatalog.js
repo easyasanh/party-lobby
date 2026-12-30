@@ -780,4 +780,50 @@ export const GAMES = [
       },
     ],
   },
+  {
+    id: 'quiplash',
+    native: true,
+    accent: '#2EC4B6',
+    players: '3–10',
+    name: { en: 'Quiplash', fr: 'Quiplash' },
+    tagline: {
+      en: 'Head-to-head comedy battles. Two players answer the same prompt, everyone else votes for the funniest.',
+      fr: 'Duels d’humour face à face. Deux joueurs répondent à la même question, les autres votent pour la plus drôle.',
+    },
+    defaultSettings: {
+      rounds: 3,
+      writeSeconds: 60,
+      voteSeconds: 25,
+    },
+    settingsSchema: [
+      {
+        key: 'rounds',
+        label: { en: 'Rounds', fr: 'Manches' },
+        options: [
+          { value: 2, label: { en: '2', fr: '2' } },
+          { value: 3, label: { en: '3 (Classic)', fr: '3 (Classique)' } },
+          { value: 4, label: { en: '4', fr: '4' } },
+        ],
+      },
+      {
+        key: 'writeSeconds',
+        label: { en: 'Write Timer', fr: 'Écriture' },
+        options: [
+          { value: 45, label: { en: '45s', fr: '45s' } },
+          { value: 60, label: { en: '60s', fr: '60s' } },
+          { value: 90, label: { en: '90s', fr: '90s' } },
+          { value: 0, label: { en: 'Off', fr: 'Aucun' } },
+        ],
+      },
+      {
+        key: 'voteSeconds',
+        label: { en: 'Vote Timer', fr: 'Vote' },
+        options: [
+          { value: 25, label: { en: '25s', fr: '25s' } },
+          { value: 35, label: { en: '35s', fr: '35s' } },
+          { value: 0, label: { en: 'Off', fr: 'Aucun' } },
+        ],
+      },
+    ],
+  },
 ];
