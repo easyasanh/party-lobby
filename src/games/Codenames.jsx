@@ -2178,6 +2178,7 @@ export default function Codenames({
   const [clueWord, setClueWord] = useState('');
   const [clueCount, setClueCount] = useState(2);
   const [clueError, setClueError] = useState('');
+  const [selectedCardIdx, setSelectedCardIdx] = useState(null);
   const [hideKeycard, setHideKeycard] = useState(false);
   const [visibleToastId, setVisibleToastId] = useState(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -2627,6 +2628,7 @@ export default function Codenames({
         subPhase: 'GUESS',
         currentClue: clueObj,
         guessesUsed: 0,
+        candidates: {},
         clueHistory: history,
         lastEvent: {
           id: `clue-${Date.now()}`,
@@ -2652,6 +2654,7 @@ export default function Codenames({
       subPhase: 'CLUE',
       currentClue: null,
       guessesUsed: 0,
+      candidates: {},
       lastEvent: {
         id: `endturn-${Date.now()}`,
         kind: 'endTurn',
@@ -2741,6 +2744,14 @@ export default function Codenames({
         }
       }
 
+      // Clear candidate pin on revealed card (or all candidates if turn ended)
+      let nextCandidates = {};
+      if (phase === 'PLAYING' && nextActiveTeam === activeTeam && nextSubPhase === 'GUESS') {
+        Object.entries(st.candidates || {}).forEach(([k, v]) => {
+          if (String(k) !== String(cardIdx) && v) nextCandidates[k] = v;
+        });
+      }
+
       // On GAME_OVER, populate full keyMap types onto public board so everyone sees the complete reveal
       const finalBoard =
         phase === 'GAME_OVER'
@@ -2758,6 +2769,7 @@ export default function Codenames({
         remaining,
         currentClue: nextClue,
         guessesUsed: nextGuessesUsed,
+        candidates: nextCandidates,
         clueHistory: nextHistory,
         board: finalBoard,
         winner,
@@ -2844,6 +2856,33 @@ export default function Codenames({
           verbal: Boolean(action.verbal),
           byName: pname,
           byLang: action.lang || 'en',
+        });
+      } else if (action.type === 'TOGGLE_CANDIDATE' && st.phase === 'PLAYING' && st.subPhase === 'GUESS') {
+        const activeIds = st.teams?.[st.activeTeam] || [];
+        const activeSpy = st.spymasters?.[st.activeTeam];
+        const isOnlyPlayerOnTeam = activeIds.length <= 1;
+        const allowed = activeIds.includes(pid) && (pid !== activeSpy || isOnlyPlayerOnTeam);
+        const idx = Number(action.cardIdx);
+        if (!allowed || Number.isNaN(idx) || idx < 0 || idx >= 25 || st.board?.[idx]?.revealed) return;
+        const nextCandidates = {};
+        Object.entries(st.candidates || {}).forEach(([k, v]) => {
+          if (v && typeof v === 'object') nextCandidates[k] = { ...v };
+        });
+        const cardPins = nextCandidates[idx] || {};
+        if (cardPins[pid]) {
+          delete cardPins[pid];
+        } else {
+          cardPins[pid] = {
+            name: pname,
+            color: playerMap[pid]?.color || '#e59f3c',
+          };
+        }
+        if (Object.keys(cardPins).length > 0) nextCandidates[idx] = cardPins;
+        else delete nextCandidates[idx];
+        await writeState({
+          ...st,
+          candidates: nextCandidates,
+          updatedAt: Date.now(),
         });
       } else if (action.type === 'GUESS_CARD' && st.phase === 'PLAYING' && st.subPhase === 'GUESS') {
         const activeIds = st.teams?.[st.activeTeam] || [];
@@ -3020,9 +3059,10 @@ export default function Codenames({
     );
   };
 
-  const renderPublicBoard = ({ interactive = false, onCardClick }) => {
+  const renderPublicBoard = ({ interactive = false, onCardClick, selectedIdx = null }) => {
     const board = gameState?.board || [];
     const isGameOver = gameState?.phase === 'GAME_OVER';
+    const candidates = gameState?.candidates || {};
 
     return (
       <div className="cn-board-wrap">
@@ -3031,6 +3071,8 @@ export default function Codenames({
             const wordText = card.word?.[safeLang] || card.word?.en || '';
             const showType = card.revealed || isGameOver ? card.type : null;
             const clickable = interactive && !card.revealed && !isGameOver;
+            const pins = !card.revealed && !isGameOver ? Object.values(candidates[card.idx] || {}) : [];
+            const isSelected = selectedIdx === card.idx && clickable;
 
             const classes = ['cn-card'];
             if (showType) classes.push(`is-${showType}`);
@@ -3042,9 +3084,51 @@ export default function Codenames({
                 key={card.idx}
                 type="button"
                 className={classes.join(' ')}
+                style={isSelected ? { outline: '3px solid #e59f3c', outlineOffset: '-2px' } : undefined}
                 disabled={!clickable}
                 onClick={() => clickable && onCardClick?.(card.idx)}
               >
+                {pins.length > 0 && (
+                  <span
+                    style={{
+                      position: 'absolute',
+                      top: 3,
+                      left: 4,
+                      display: 'flex',
+                      gap: 3,
+                      flexWrap: 'wrap',
+                      maxWidth: 'calc(100% - 8px)',
+                    }}
+                  >
+                    {pins.map((pin, pi) => (
+                      <span
+                        key={pi}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 3,
+                          padding: '1px 5px',
+                          background: '#111312',
+                          color: '#f4ebd9',
+                          borderRadius: 3,
+                          fontSize: '9px',
+                          fontWeight: 900,
+                          lineHeight: 1.2,
+                        }}
+                      >
+                        <span
+                          style={{
+                            width: 6,
+                            height: 6,
+                            borderRadius: '50%',
+                            background: pin.color || '#e59f3c',
+                          }}
+                        />
+                        {String(pin.name || '').slice(0, 7)}
+                      </span>
+                    ))}
+                  </span>
+                )}
                 {showType === 'assassin' && (
                   <span className="cn-card-badge">
                     <Skull size={16} />
@@ -3648,14 +3732,40 @@ export default function Codenames({
 
             {renderPublicBoard({
               interactive: canGuess,
-              onCardClick: (idx) => sendAction({ type: 'GUESS_CARD', cardIdx: idx }),
+              selectedIdx: selectedCardIdx,
+              onCardClick: (idx) => {
+                setSelectedCardIdx((prev) => (prev === idx ? null : idx));
+                sendAction({ type: 'TOGGLE_CANDIDATE', cardIdx: idx });
+              },
             })}
+
+            {canGuess && selectedCardIdx !== null && gameState?.board?.[selectedCardIdx] && !gameState.board[selectedCardIdx].revealed && (
+              <button
+                type="button"
+                className={`cn-btn ${myTeam === 'crimson' ? 'cn-btn-crimson' : 'cn-btn-ochre'}`}
+                onClick={() => {
+                  const idx = selectedCardIdx;
+                  setSelectedCardIdx(null);
+                  hapticSuccess();
+                  sendAction({ type: 'GUESS_CARD', cardIdx: idx });
+                }}
+              >
+                <Check size={16} />
+                <span>
+                  {lang === 'fr' ? 'Valider' : 'Confirm Guess'}:{' '}
+                  {gameState.board[selectedCardIdx].word?.[safeLang] || gameState.board[selectedCardIdx].word?.en}
+                </span>
+              </button>
+            )}
 
             {canGuess && (
               <button
                 type="button"
                 className="cn-btn cn-btn-cream"
-                onClick={() => sendAction({ type: 'END_TURN' })}
+                onClick={() => {
+                  setSelectedCardIdx(null);
+                  sendAction({ type: 'END_TURN' });
+                }}
               >
                 <SkipForward size={16} />
                 <span>{L.endTurn}</span>
