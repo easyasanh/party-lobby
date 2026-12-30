@@ -1711,49 +1711,22 @@ export default function HandAndBrain({
                 <h2 style={{ margin: '0 0 3px', fontFamily: 'Space Grotesk, sans-serif', fontSize: '1.25rem' }}>{L.setupTitle}</h2>
                 <p style={{ margin: 0, fontSize: '0.86rem', fontWeight: 600, opacity: 0.85 }}>{L.setupSub}</p>
               </div>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <button
-                  type="button"
-                  className={`hb-btn hb-btn-sm ${gameState.mode === 'teams' ? '' : 'hb-btn-cream'}`}
-                  onClick={() =>
-                    writeState({
-                      ...gameState,
-                      mode: 'teams',
-                      assignments: buildAutoAssignments(activePlayers, 'teams'),
-                    })
-                  }
-                >
-                  <Users size={14} /> {L.modeTeams}
-                </button>
-                <button
-                  type="button"
-                  className={`hb-btn hb-btn-sm ${gameState.mode === 'coop_ai' ? '' : 'hb-btn-cream'}`}
-                  onClick={() =>
-                    writeState({
-                      ...gameState,
-                      mode: 'coop_ai',
-                      assignments: buildAutoAssignments(activePlayers, 'coop_ai'),
-                    })
-                  }
-                >
-                  <Bot size={14} /> {L.modeBot}
-                </button>
-                {[0, 5, 10].map((cm) => (
-                  <button
-                    key={cm}
-                    type="button"
-                    className={`hb-btn hb-btn-sm ${Number(gameState.clockMinutes) === cm ? 'hb-btn-mint' : 'hb-btn-cream'}`}
-                    onClick={() =>
-                      writeState({
-                        ...gameState,
-                        clockMinutes: cm,
-                        clocks: { wMs: cm * 60000, bMs: cm * 60000, lastTickAt: 0 },
-                      })
-                    }
-                  >
-                    <Clock size={13} /> {cm === 0 ? L.clockOff : `${cm}m`}
-                  </button>
-                ))}
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                <span className="hb-pill hb-pill-ochre">
+                  {gameState.mode === 'coop_ai' ? L.modeBot : L.modeTeams}
+                </span>
+                <span className="hb-pill hb-pill-mint">
+                  {Number(gameState.clockMinutes) === 0 ? L.clockOff : `${gameState.clockMinutes}m`}
+                </span>
+                {gameState.mode === 'coop_ai' && (
+                  <span className="hb-pill">
+                    {gameState.botDifficulty === 'casual'
+                      ? L.botCasual
+                      : gameState.botDifficulty === 'sharp'
+                      ? L.botSharp
+                      : L.botClub}
+                  </span>
+                )}
               </div>
             </div>
 
@@ -1783,18 +1756,13 @@ export default function HandAndBrain({
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
                   <strong>{gameState.mode === 'coop_ai' ? L.botTeamName : L.blackTeam}</strong>
                   {gameState.mode === 'coop_ai' ? (
-                    <div style={{ display: 'flex', gap: 5 }}>
-                      {['casual', 'club', 'sharp'].map((lv) => (
-                        <button
-                          key={lv}
-                          type="button"
-                          className={`hb-btn hb-btn-sm ${gameState.botDifficulty === lv ? '' : 'hb-btn-cream'}`}
-                          onClick={() => writeState({ ...gameState, botDifficulty: lv })}
-                        >
-                          {lv === 'casual' ? L.botCasual : lv === 'club' ? L.botClub : L.botSharp}
-                        </button>
-                      ))}
-                    </div>
+                    <span className="hb-pill hb-pill-ochre">
+                      {gameState.botDifficulty === 'casual'
+                        ? L.botCasual
+                        : gameState.botDifficulty === 'sharp'
+                        ? L.botSharp
+                        : L.botClub}
+                    </span>
                   ) : (
                     <span className="hb-pill">{bRoster.all.length}</span>
                   )}

@@ -2198,41 +2198,10 @@ export default function Articulate({
                       ))}
                     </div>
 
-                    <div className="art-seg-group">
-                      <span className="art-seg-label">{L.trackLen}</span>
-                      {[18, 24, 32].map((sp) => (
-                        <button
-                          key={sp}
-                          type="button"
-                          className={`art-seg-btn ${targetSpaces === sp ? 'is-on' : ''}`}
-                          onClick={() =>
-                            writeState({ ...gs, targetSpaces: sp, updatedAt: Date.now() })
-                          }
-                        >
-                          {sp}
-                        </button>
-                      ))}
-                    </div>
-
-                    <div className="art-seg-group">
-                      <span className="art-seg-label">{L.turnTimer}</span>
-                      {[30, 45].map((sec) => (
-                        <button
-                          key={sec}
-                          type="button"
-                          className={`art-seg-btn ${(gs.turnSeconds || 30) === sec ? 'is-on' : ''}`}
-                          onClick={() =>
-                            writeState({
-                              ...gs,
-                              turnSeconds: sec,
-                              remainingSeconds: sec,
-                              updatedAt: Date.now(),
-                            })
-                          }
-                        >
-                          {sec}s
-                        </button>
-                      ))}
+                    <div className="art-seg-group" style={{ opacity: 0.9 }}>
+                      <span className="art-seg-label" style={{ marginRight: 0 }}>
+                        {targetSpaces} {L.spaces} · {gs.turnSeconds || 30}s
+                      </span>
                     </div>
                   </div>
 

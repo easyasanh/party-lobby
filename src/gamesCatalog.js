@@ -155,6 +155,7 @@ export const GAMES = [
       gameMode: 'custom',
       winTarget: 10,
       audioSource: 'itunes',
+      decades: [1960, 1970, 1980, 1990, 2000, 2010, 2020],
     },
     settingsSchema: [
       {
@@ -180,6 +181,20 @@ export const GAMES = [
         options: [
           { value: 'itunes', label: { en: 'Free Previews', fr: 'Extraits gratuits' } },
           { value: 'spotify', label: { en: 'Spotify Premium', fr: 'Spotify Premium' } },
+        ],
+      },
+      {
+        key: 'decades',
+        multiSelect: true,
+        label: { en: 'Decades', fr: 'Décennies' },
+        options: [
+          { value: 1960, label: { en: '60s', fr: '60s' } },
+          { value: 1970, label: { en: '70s', fr: '70s' } },
+          { value: 1980, label: { en: '80s', fr: '80s' } },
+          { value: 1990, label: { en: '90s', fr: '90s' } },
+          { value: 2000, label: { en: '00s', fr: '00s' } },
+          { value: 2010, label: { en: '10s', fr: '10s' } },
+          { value: 2020, label: { en: '20s', fr: '20s' } },
         ],
       },
     ],
@@ -234,6 +249,7 @@ export const GAMES = [
       rounds: 10,
       pack: 'all',
       voteSeconds: 25,
+      showVoterBreakdown: true,
     },
     settingsSchema: [
       {
@@ -253,6 +269,24 @@ export const GAMES = [
           { value: 'family', label: { en: 'Wholesome', fr: 'Sympa' } },
           { value: 'chaos', label: { en: 'Party Chaos', fr: 'Chaos' } },
           { value: 'deep', label: { en: 'Spicy / Deep', fr: 'Pimenté' } },
+        ],
+      },
+      {
+        key: 'voteSeconds',
+        label: { en: 'Vote Timer', fr: 'Chrono' },
+        options: [
+          { value: 15, label: { en: '15s', fr: '15s' } },
+          { value: 25, label: { en: '25s', fr: '25s' } },
+          { value: 40, label: { en: '40s', fr: '40s' } },
+          { value: 0, label: { en: 'Off', fr: 'Aucun' } },
+        ],
+      },
+      {
+        key: 'showVoterBreakdown',
+        label: { en: 'Show Who Voted', fr: 'Afficher les votes' },
+        options: [
+          { value: true, label: { en: 'On', fr: 'Oui' } },
+          { value: false, label: { en: 'Off', fr: 'Non' } },
         ],
       },
     ],

@@ -260,9 +260,9 @@ export default function GeoGuess({
     if (isHost && !hostInitRef.current) {
       hostInitRef.current = true;
       remove(ref(db, `${base}/guesses`)).catch(() => {});
-      writeState({
+      const initial = {
         gameId: `geo_${Date.now()}`,
-        phase: 'INTRO',
+        phase: 'LOADING',
         round: 0,
         difficulties: normalizeDiffs(settings?.difficulties),
         rounds: Number(settings?.rounds) || 8,
@@ -273,7 +273,10 @@ export default function GeoGuess({
         totals: {},
         results: {},
         used: [],
-      });
+      };
+      writeState(initial);
+      // Launch straight into Round 1 using lobby settings (no extra Start menu)
+      setTimeout(() => startRound(initial), 0);
     }
     const u1 = onValue(ref(db, `${base}/state`), (snap) => {
       const v = snap.val();

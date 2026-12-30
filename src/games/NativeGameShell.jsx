@@ -57,11 +57,13 @@ export default function NativeGameShell({
   const awardedMatchesRef = useRef(new Set());
 
   const iframeKey = `${gameId}-${roomCode}-${role}`;
-  const initialIframeLangRef = useRef({ key: '', lang });
+  const initialIframeLangRef = useRef({ key: '', lang, expected: 0 });
   if (initialIframeLangRef.current.key !== iframeKey) {
-    initialIframeLangRef.current = { key: iframeKey, lang };
+    const onlineCount = (players || []).filter((p) => p && p.connected !== false).length;
+    initialIframeLangRef.current = { key: iframeKey, lang, expected: onlineCount };
   }
   const initialIframeLang = initialIframeLangRef.current.lang;
+  const initialExpectedPlayers = initialIframeLangRef.current.expected;
 
   const gameMeta = GAMES.find((g) => g.id === gameId);
   const gameTitle = gameMeta ? gameMeta.name[lang] || gameMeta.name.en : gameId;
@@ -138,14 +140,14 @@ export default function NativeGameShell({
     const ver = typeof __BUILD_VERSION__ !== 'undefined' ? __BUILD_VERSION__ : '';
     const query =
       role === 'host'
-        ? `?host=1&room=${encodeURIComponent(roomCode)}&from=lobby&embed=1&lang=${encodeURIComponent(initialIframeLang)}&v=${ver}`
+        ? `?host=1&room=${encodeURIComponent(roomCode)}&from=lobby&embed=1&expected=${initialExpectedPlayers}&lang=${encodeURIComponent(initialIframeLang)}&v=${ver}`
         : `?room=${encodeURIComponent(roomCode)}&pid=${encodeURIComponent(
             me?.id || ''
           )}&name=${encodeURIComponent(me?.name || '')}&color=${encodeURIComponent(
             me?.color || '#3A86FF'
           )}&lang=${encodeURIComponent(initialIframeLang)}&from=lobby&embed=1&v=${ver}`;
     return `${gameMeta.embeddedPath}${query}`;
-  }, [Component, gameMeta?.embeddedPath, role, roomCode, me?.id, me?.name, me?.color, initialIframeLang]);
+  }, [Component, gameMeta?.embeddedPath, role, roomCode, me?.id, me?.name, me?.color, initialIframeLang, initialExpectedPlayers]);
 
   // Unified top bar matching the Game Selector layout (consistent icons & positions everywhere, zero bottom floating buttons)
   const renderUnifiedBar = () => (
