@@ -2326,7 +2326,6 @@ export default function Codenames({
     writeState(initial).catch(() => {});
   }, [isHost, statePath, inboxPath, writeSecretKey, writeState]);
 
-  const clueTimerSec = Number(settings?.clueTimer) || 0;
   const makeTurnEnd = () => (clueTimerSec > 0 ? Date.now() + clueTimerSec * 1000 : 0);
 
   // Clear local card selection whenever the turn, phase, or game changes
