@@ -2722,22 +2722,28 @@ export default function Codenames({
         phase = 'GAME_OVER';
         winner = otherTeam;
         winReason = 'opponent_cleared';
-      } else if (cardType === activeTeam) {
+      } else {
         const clueCountVal = st.currentClue?.count;
         const isUnlimited = st.currentClue?.verbal || clueCountVal === 'inf';
-        const maxGuesses = isUnlimited ? Infinity : Number(clueCountVal || 1) + 1;
-        if (nextGuessesUsed >= maxGuesses) {
-          nextActiveTeam = otherTeam;
-          nextSubPhase = 'CLUE';
-          nextClue = null;
-          nextGuessesUsed = 0;
+        const clueNum = Number(clueCountVal || 1);
+        if (cardType === activeTeam) {
+          const maxGuesses = isUnlimited ? Infinity : clueNum + 1;
+          if (nextGuessesUsed >= maxGuesses) {
+            nextActiveTeam = otherTeam;
+            nextSubPhase = 'CLUE';
+            nextClue = null;
+            nextGuessesUsed = 0;
+          }
+        } else {
+          // On a multi-word clue (count >= 2 or unlimited), don't skip the rest of the team's guesses on a miss
+          const maxAfterMiss = isUnlimited ? Infinity : clueNum;
+          if (clueNum <= 1 || nextGuessesUsed >= maxAfterMiss) {
+            nextActiveTeam = otherTeam;
+            nextSubPhase = 'CLUE';
+            nextClue = null;
+            nextGuessesUsed = 0;
+          }
         }
-      } else {
-        // Opponent card or Neutral bystander -> end turn immediately
-        nextActiveTeam = otherTeam;
-        nextSubPhase = 'CLUE';
-        nextClue = null;
-        nextGuessesUsed = 0;
       }
 
       // Track correctly guessed words under the active clue in clueHistory
