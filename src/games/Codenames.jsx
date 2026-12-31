@@ -2326,6 +2326,14 @@ export default function Codenames({
     writeState(initial).catch(() => {});
   }, [isHost, statePath, inboxPath, writeSecretKey, writeState]);
 
+  const clueTimerSec = Number(settings?.clueTimer) || 0;
+  const makeTurnEnd = () => (clueTimerSec > 0 ? Date.now() + clueTimerSec * 1000 : 0);
+
+  // Clear local card selection whenever the turn, phase, or game changes
+  useEffect(() => {
+    setSelectedCardIdx(null);
+  }, [gameState?.gameId, gameState?.activeTeam, gameState?.subPhase, gameState?.phase]);
+
   // Auto-dismiss floating event toast after 2.6 seconds
   useEffect(() => {
     const ev = gameState?.lastEvent;
@@ -2504,6 +2512,8 @@ export default function Codenames({
         },
         currentClue: null,
         guessesUsed: 0,
+        candidates: {},
+        turnEndsAt: makeTurnEnd(),
         board: publicBoard,
         clueHistory: [],
         lastEvent: {
@@ -2629,6 +2639,7 @@ export default function Codenames({
         currentClue: clueObj,
         guessesUsed: 0,
         candidates: {},
+        turnEndsAt: makeTurnEnd(),
         clueHistory: history,
         lastEvent: {
           id: `clue-${Date.now()}`,
@@ -2655,6 +2666,7 @@ export default function Codenames({
       currentClue: null,
       guessesUsed: 0,
       candidates: {},
+      turnEndsAt: makeTurnEnd(),
       lastEvent: {
         id: `endturn-${Date.now()}`,
         kind: 'endTurn',
@@ -2744,12 +2756,18 @@ export default function Codenames({
       }
 
       // Clear candidate pin on revealed card (or all candidates if turn ended)
-      let nextCandidates = {};
+      // Use 'c_' prefixed keys so Firebase RTDB never coerces numeric keys into a sparse array
+      const nextCandidates = {};
       if (phase === 'PLAYING' && nextActiveTeam === activeTeam && nextSubPhase === 'GUESS') {
+        const revealedKey = `c_${cardIdx}`;
         Object.entries(st.candidates || {}).forEach(([k, v]) => {
-          if (String(k) !== String(cardIdx) && v) nextCandidates[k] = v;
+          if (k !== revealedKey && k !== String(cardIdx) && v && typeof v === 'object') {
+            nextCandidates[k.startsWith('c_') ? k : `c_${k}`] = v;
+          }
         });
       }
+
+      const turnFlipped = nextActiveTeam !== activeTeam || nextSubPhase !== st.subPhase;
 
       // On GAME_OVER, populate full keyMap types onto public board so everyone sees the complete reveal
       const finalBoard =
@@ -2769,6 +2787,7 @@ export default function Codenames({
         currentClue: nextClue,
         guessesUsed: nextGuessesUsed,
         candidates: nextCandidates,
+        turnEndsAt: phase === 'GAME_OVER' ? 0 : turnFlipped ? makeTurnEnd() : st.turnEndsAt || 0,
         clueHistory: nextHistory,
         board: finalBoard,
         winner,
@@ -2865,9 +2884,13 @@ export default function Codenames({
         if (!allowed || Number.isNaN(idx) || idx < 0 || idx >= 25 || st.board?.[idx]?.revealed) return;
         const nextCandidates = {};
         Object.entries(st.candidates || {}).forEach(([k, v]) => {
-          if (v && typeof v === 'object') nextCandidates[k] = { ...v };
+          if (v && typeof v === 'object') {
+            const normKey = k.startsWith('c_') ? k : `c_${k}`;
+            nextCandidates[normKey] = { ...v };
+          }
         });
-        const cardPins = nextCandidates[idx] || {};
+        const cKey = `c_${idx}`;
+        const cardPins = nextCandidates[cKey] || {};
         if (cardPins[pid]) {
           delete cardPins[pid];
         } else {
@@ -2876,8 +2899,8 @@ export default function Codenames({
             color: playerMap[pid]?.color || '#e59f3c',
           };
         }
-        if (Object.keys(cardPins).length > 0) nextCandidates[idx] = cardPins;
-        else delete nextCandidates[idx];
+        if (Object.keys(cardPins).length > 0) nextCandidates[cKey] = cardPins;
+        else delete nextCandidates[cKey];
         await writeState({
           ...st,
           candidates: nextCandidates,
@@ -2977,7 +3000,9 @@ export default function Codenames({
 
   const renderToast = () => {
     const ev = gameState?.lastEvent;
-    if (!ev || gameState?.phase === 'TEAM_SETUP') return null;
+    if (!ev || !visibleToastId || ev.id !== visibleToastId || gameState?.phase === 'TEAM_SETUP') {
+      return null;
+    }
 
     if (ev.kind === 'reveal') {
       const w = ev.word?.[safeLang] || ev.word?.en || '';
@@ -3070,7 +3095,10 @@ export default function Codenames({
             const wordText = card.word?.[safeLang] || card.word?.en || '';
             const showType = card.revealed || isGameOver ? card.type : null;
             const clickable = interactive && !card.revealed && !isGameOver;
-            const pins = !card.revealed && !isGameOver ? Object.values(candidates[card.idx] || {}) : [];
+            const rawPins = candidates[`c_${card.idx}`] || candidates[card.idx] || {};
+            const pins = !card.revealed && !isGameOver && rawPins && typeof rawPins === 'object'
+              ? Object.values(rawPins).filter((p) => p && typeof p === 'object')
+              : [];
             const isSelected = selectedIdx === card.idx && clickable;
 
             const classes = ['cn-card'];
