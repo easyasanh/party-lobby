@@ -2737,10 +2737,9 @@ export default function Codenames({
       if (cardType === activeTeam && nextHistory.length > 0) {
         const lastClue = nextHistory[nextHistory.length - 1];
         if (lastClue.team === activeTeam) {
-          lastClue.correctWords.push({
-            en: card.wordEn || card.word,
-            fr: card.wordFr || card.word,
-          });
+          const enStr = typeof card.word === 'string' ? card.word : card.word?.en || card.word?.fr || '';
+          const frStr = typeof card.word === 'string' ? card.word : card.word?.fr || card.word?.en || '';
+          lastClue.correctWords.push({ en: enStr, fr: frStr });
         }
       }
 
@@ -3460,11 +3459,21 @@ export default function Codenames({
                     {clueDisplayWord(h)} · {h.count === 'inf' ? '∞' : h.count}
                   </span>
                   {Array.isArray(h.correctWords) &&
-                    h.correctWords.map((cw, ci) => (
-                      <span key={ci} className="cn-history-guess">
-                        ✓ {lang === 'fr' ? cw.fr || cw.en : cw.en || cw.fr}
-                      </span>
-                    ))}
+                    h.correctWords.map((cw, ci) => {
+                      const label =
+                        typeof cw === 'string'
+                          ? cw
+                          : typeof cw?.en === 'string' || typeof cw?.fr === 'string'
+                          ? (lang === 'fr' ? cw.fr || cw.en : cw.en || cw.fr)
+                          : (lang === 'fr'
+                              ? cw?.fr?.fr || cw?.en?.fr || cw?.en?.en
+                              : cw?.en?.en || cw?.fr?.en) || '';
+                      return label ? (
+                        <span key={ci} className="cn-history-guess">
+                          ✓ {label}
+                        </span>
+                      ) : null;
+                    })}
                 </span>
               ))}
             </div>
